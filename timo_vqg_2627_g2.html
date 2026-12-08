@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏆 Ôn Thi TIMO Lớp 2 — Đề Chính Thức VQG 2026–2027</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito for kid-friendly readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fffbeb 50%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.06);
+    }
+    .btn-bounce {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-bounce:active {
+      transform: scale(0.96);
+    }
+    /* Clickable vertex dots for Q16 & Q20 */
+    .vertex-dot {
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vertex-dot:hover {
+      filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.9));
+    }
+    .vertex-dot.marked {
+      fill: #f97316 !important;
+      stroke: #ffffff !important;
+      stroke-width: 3px !important;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .print-break { break-inside: avoid; }
+      .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 flex items-center justify-center text-white text-2xl shadow-md">
+          🏆
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-indigo-950 leading-tight">
+            Ôn Thi TIMO Lớp 2 — Đề Chính Thức VQG 2026–2027
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-sky-600">
+            Thailand International Mathematical Olympiad • Heat Round (Grade 2)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full font-extrabold text-xs sm:text-sm border border-amber-200" title="Điểm cao nhất của con">
+          <span>🏅</span>
+          <span id="best-score-display">Chưa có điểm</span>
+        </div>
+        <button onclick="window.print()" title="In đề thi" class="btn-bounce p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">In đề</span>
+        </button>
+        <button onclick="openResetModal()" title="Làm lại từ đầu" class="btn-bounce p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 border border-rose-200">
+          <span>🔄</span>
+          <span class="hidden sm:inline">Làm lại</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Official Rules Banner -->
+    <section class="bg-gradient-to-r from-indigo-600 via-sky-500 to-teal-500 text-white rounded-3xl p-4 sm:p-5 card-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+            <span>📜</span> Quy chế Đề thi Chính thức TIMO
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm font-extrabold text-sky-50 pt-1">
+            <span>📝 25 câu hỏi</span>
+            <span>📚 5 phần thi</span>
+            <span>⭐ 4 điểm/câu (Tối đa 100đ)</span>
+            <span>⏱️ 90 phút</span>
+            <span>💚 Sai không trừ điểm</span>
+          </div>
+        </div>
+        <div class="text-xs font-bold bg-white/15 px-3.5 py-2 rounded-2xl border border-white/20">
+          💡 Không cần ghi đơn vị • Không dùng máy tính
+        </div>
+      </div>
+    </section>
+
+    <!-- Control Panel: Mode Switcher, Timer, Progress, Filters & Navigator -->
+    <section class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-sky-100 no-print space-y-4">
+      <!-- Top Row: Mode Switcher + Timer/Submit + Progress -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex bg-sky-50 p-1.5 rounded-2xl border border-sky-100 self-start">
+          <button id="btn-mode-practice" onclick="setMode('practice')" class="btn-bounce px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-2">
+            <span>📘</span> Chế độ Luyện tập
+          </button>
+          <button id="btn-mode-test" onclick="setMode('test')" class="btn-bounce px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-2">
+            <span>⏱️</span> Thi thử 90 phút
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 flex-1 justify-end">
+          <!-- Countdown Timer (Mock Exam Mode) -->
+          <div id="test-timer-box" class="hidden items-center gap-2 bg-indigo-50 border-2 border-indigo-200 px-4 py-2 rounded-2xl">
+            <span class="text-lg">⏰</span>
+            <span id="timer-display" class="font-black text-indigo-700 text-lg tabular-nums">90:00</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="flex-1 min-w-[160px] max-w-xs">
+            <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-1">
+              <span id="progress-label">Đã làm: 0/25 câu</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Submit Button (Mock Exam Mode) -->
+          <button id="btn-submit-test" onclick="openSubmitModal()" class="hidden btn-bounce px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-sm shadow-md">
+            Nộp bài 🚀
+          </button>
+          <button id="btn-view-summary" onclick="openSummaryModal()" class="hidden btn-bounce px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-sm shadow-md">
+            Xem bảng điểm 🏆
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice Mode Filters -->
+      <div id="practice-filters" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <!-- Area Filter -->
+        <div class="flex flex-wrap items-center gap-1.5" id="area-filter-bar">
+          <!-- Populated by JS -->
+        </div>
+        <!-- Status Filter -->
+        <div class="flex bg-slate-100 p-1 rounded-2xl text-xs font-extrabold self-start sm:self-auto">
+          <button onclick="setStatusFilter('all')" id="st-all" class="px-3 py-1.5 rounded-xl transition-all">Tất cả</button>
+          <button onclick="setStatusFilter('unanswered')" id="st-unanswered" class="px-3 py-1.5 rounded-xl transition-all">Chưa làm</button>
+          <button onclick="setStatusFilter('wrong')" id="st-wrong" class="px-3 py-1.5 rounded-xl transition-all">Làm sai</button>
+        </div>
+      </div>
+
+      <!-- Interactive Question Navigator (1-25) -->
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Bản đồ câu hỏi (1 – 25)</span>
+          <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đúng</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Đã điền</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> Chưa làm</span>
+          </div>
+        </div>
+        <div id="question-nav-grid" class="flex flex-wrap gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions Container -->
+    <section id="questions-container" class="space-y-5">
+      <!-- Populated by JS -->
+    </section>
+  </main>
+
+  <!-- Confirmation Modal (Reset / Submit) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 card-shadow">
+      <div class="text-4xl text-center mb-2" id="modal-icon">🤔</div>
+      <h3 class="text-xl font-black text-center text-slate-800" id="modal-title">Xác nhận</h3>
+      <p class="text-center text-slate-600 font-semibold mt-2" id="modal-message"></p>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button onclick="closeConfirmModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold">
+          Để sau
+        </button>
+        <button id="modal-confirm-btn" class="btn-bounce px-5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold shadow-md">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Score Summary Modal (Mock Exam Mode) -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 card-shadow my-8">
+      <div class="text-center">
+        <div id="sum-medal-icon" class="text-6xl mb-2">🥇</div>
+        <div id="sum-medal-badge" class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm border border-amber-300 mb-2">
+          Huy chương Vàng
+        </div>
+        <h3 class="text-2xl font-black text-indigo-950" id="sum-title">Xuất sắc quá con ơi!</h3>
+        <p class="text-slate-500 font-bold text-sm mt-1" id="sum-subtitle">Con đã hoàn thành bài thi thử TIMO VQG 2026–2027</p>
+      </div>
+
+      <!-- Score Box -->
+      <div class="grid grid-cols-2 gap-3 my-5">
+        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-center">
+          <div class="text-xs font-extrabold text-indigo-500 uppercase">Tổng điểm</div>
+          <div class="text-3xl font-black text-indigo-700 mt-1"><span id="sum-score">100</span><span class="text-lg text-indigo-400">/100</span></div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+          <div class="text-xs font-extrabold text-emerald-600 uppercase">Số câu đúng</div>
+          <div class="text-3xl font-black text-emerald-700 mt-1"><span id="sum-correct">25</span><span class="text-lg text-emerald-400">/25</span></div>
+        </div>
+      </div>
+
+      <!-- Per-area breakdown -->
+      <div class="space-y-2.5 mb-6">
+        <div class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Chi tiết theo 5 phần thi</div>
+        <div id="sum-area-bars" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="closeSummaryModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold shadow-md">
+          Xem lại bài làm 📖
+        </button>
+        <button onclick="closeSummaryModal(); openResetModal();" class="btn-bounce px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold">
+          Thi lại 🔄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXAM AREAS METADATA
+    // =========================================================================
+    const AREAS = [
+      { id: 'logic', name: 'Tư duy Logic', en: 'Logical Thinking', badge: 'bg-sky-100 text-sky-700 border-sky-200', bar: 'bg-sky-500' },
+      { id: 'arith', name: 'Số học', en: 'Arithmetic', badge: 'bg-amber-100 text-amber-800 border-amber-200', bar: 'bg-amber-500' },
+      { id: 'numth', name: 'Lý thuyết số', en: 'Number Theory', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200', bar: 'bg-emerald-500' },
+      { id: 'geom',  name: 'Hình học', en: 'Geometry', badge: 'bg-purple-100 text-purple-700 border-purple-200', bar: 'bg-purple-500' },
+      { id: 'comb',  name: 'Tổ hợp', en: 'Combinatorics', badge: 'bg-rose-100 text-rose-700 border-rose-200', bar: 'bg-rose-500' }
+    ];
+
+    function getArea(id) {
+      return AREAS.find(a => a.id === id) || AREAS[0];
+    }
+
+    // =========================================================================
+    // 2. INLINE SVG & VISUAL GENERATORS
+    // =========================================================================
+
+    function renderQ4Table() {
+      const rows = [
+        ['4', '5', '20'],
+        ['3', '7', '21'],
+        ['4', '8', '?'],
+        ['9', '3', '27']
+      ];
+      return `
+        <table class="mx-auto border-collapse rounded-2xl overflow-hidden border-2 border-sky-300 shadow-sm">
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                ${r.map(c => `
+                  <td class="w-16 sm:w-20 h-12 text-center text-xl font-black border border-sky-200 ${
+                    c === '?' ? 'bg-amber-100 text-amber-700' : 'bg-white text-indigo-950'
+                  }">${c}</td>
+                `).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderQ10Addition() {
+      return `
+        <div class="inline-flex flex-col items-end font-mono text-2xl sm:text-3xl font-black text-indigo-950 bg-amber-50/70 px-7 py-3.5 rounded-2xl border-2 border-amber-200 tracking-widest">
+          <div>A A</div>
+          <div class="flex items-center gap-3 border-b-4 border-indigo-950 pb-1">
+            <span class="text-rose-500">+</span>
+            <span>B A</span>
+          </div>
+          <div class="pt-1 text-emerald-700">9 2</div>
+        </div>
+      `;
+    }
+
+    // Q16: Exact 24-vertex symmetrical crown/castle polygon with interactive clickable dots
+    let q16Marked = new Set();
+    const Q16_POINTS = [
+      [25, 25],  [95, 25],  [95, 70],  [130, 70], [130, 25], [170, 25],
+      [170, 70], [205, 70], [205, 25], [245, 25], [245, 70], [280, 70],
+      [280, 25], [350, 25], [315, 70], [350, 70], [350, 155],[280, 155],
+      [245, 195],[130, 195],[95, 155], [25, 155], [25, 70],  [60, 70]
+    ];
+
+    function renderQ16SVG() {
+      const poly = Q16_POINTS.map(p => p.join(',')).join(' ');
+      const dots = Q16_POINTS.map((p, idx) => {
+        const isMarked = q16Marked.has(idx);
+        return `
+          <circle cx="${p[0]}" cy="${p[1]}" r="${isMarked ? 7.5 : 5.5}"
+            fill="${isMarked ? '#f97316' : '#7c3aed'}" stroke="#ffffff" stroke-width="2"
+            class="vertex-dot ${isMarked ? 'marked' : ''}"
+            onclick="toggleQ16Dot(${idx})"
+            title="Nhấn để đánh dấu góc #${idx + 1}"/>
+        `;
+      }).join('');
+      return `
+        <div class="w-full max-w-md mx-auto text-center space-y-2">
+          <svg viewBox="0 0 375 215" class="w-full bg-purple-50/40 rounded-2xl border-2 border-purple-200 p-2">
+            <polygon points="${poly}" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+            ${dots}
+          </svg>
+          <div class="flex items-center justify-center gap-3 text-xs font-extrabold no-print">
+            <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 border border-orange-200">
+              🎯 Đã đánh dấu: <span id="q16-count">${q16Marked.size}</span> góc
+            </span>
+            <button onclick="clearQ16Dots()" class="btn-bounce px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">
+              Xóa dấu
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleQ16Dot(idx) {
+      if (q16Marked.has(idx)) q16Marked.delete(idx);
+      else q16Marked.add(idx);
+      const wrap = document.getElementById('visual-q16');
+      if (wrap) wrap.innerHTML = renderQ16SVG();
+    }
+
+    function clearQ16Dots() {
+      q16Marked.clear();
+      const wrap = document.getElementById('visual-q16');
+      if (wrap) wrap.innerHTML = renderQ16SVG();
+    }
+
+    // Q17: Exact 7-unit-square polyomino
+    function renderQ17SVG() {
+      // Cols 0..3, Rows 0..2 (top to bottom):
+      // Row 0 (top): col 2
+      // Row 1 (mid): col 0, col 2, col 3
+      // Row 2 (bot): col 0, col 1, col 2
+      const cells = [[2,0], [0,1], [2,1], [3,1], [0,2], [1,2], [2,2]];
+      const s = 54;
+      return `
+        <svg viewBox="0 0 256 196" class="w-64 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <g transform="translate(20, 17)">
+            ${cells.map(([c, r]) => `
+              <rect x="${c * s}" y="${r * s}" width="${s}" height="${s}" fill="#f5f3ff" stroke="#0f172a" stroke-width="3.5"/>
+            `).join('')}
+          </g>
+        </svg>
+      `;
+    }
+
+    // Q19: Isometric 3D stacked cubes (13 distinct top-view columns)
+    function drawIsoCube(x, y, z, s = 26, ox = 35, oy = 135) {
+      // x: left-to-right, y: back-to-front (y=0 back, y=2 front), z: height
+      // Back is shifted up-right relative to front
+      const depth = 2 - y; // 2 for back, 0 for front
+      const px = ox + x * s + depth * (s * 0.55);
+      const py = oy - z * s - depth * (s * 0.42);
+      const dx = s * 0.55;
+      const dy = s * 0.42;
+      const front = `${px},${py} ${px+s},${py} ${px+s},${py-s} ${px},${py-s}`;
+      const top   = `${px},${py-s} ${px+s},${py-s} ${px+s+dx},${py-s-dy} ${px+dx},${py-s-dy}`;
+      const right = `${px+s},${py} ${px+s+dx},${py-dy} ${px+s+dx},${py-s-dy} ${px+s},${py-s}`;
+      return `
+        <polygon points="${top}" fill="#e2e8f0" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="${right}" fill="#94a3b8" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="${front}" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+      `;
+    }
+
+    function renderQ19SVG() {
+      // Exact 13 columns matching PDF:
+      // Left cluster (x=0,1,2): (0,0)=2, (1,0)=2, (2,0)=1; (0,1)=1, (1,1)=1; (0,2)=1, (1,2)=1, (2,2)=1 -> 8 cols
+      // Right cluster (x=3,4,5): (3,0)=2, (4,0)=2, (5,0)=2; (4,1)=2, (5,1)=1 -> 5 cols
+      const heights = [
+        [0,0,2],[1,0,2],[2,0,1],[3,0,2],[4,0,2],[5,0,2],
+        [0,1,1],[1,1,1],[4,1,2],[5,1,1],
+        [0,2,1],[1,2,1],[2,2,1]
+      ];
+      const cubes = [];
+      heights.forEach(([x, y, h]) => {
+        for (let z = 0; z < h; z++) cubes.push([x, y, z]);
+      });
+      // Painter's algorithm: back to front (y asc), left to right (x asc), bottom to top (z asc)
+      cubes.sort((a, b) => (a[1] - b[1]) || (a[0] - b[0]) || (a[2] - b[2]));
+      return `
+        <div class="text-center">
+          <svg viewBox="0 0 265 155" class="w-full max-w-sm mx-auto bg-sky-50/40 rounded-2xl border border-sky-200">
+            ${cubes.map(c => drawIsoCube(c[0], c[1], c[2], 29, 25, 138)).join('')}
+            <!-- Arrow indicating Top View -->
+            <g transform="translate(132, 8)">
+              <path d="M0,0 L0,16 M-5,11 L0,17 L5,11" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="42" y="12" font-size="10" font-weight="800" fill="#7c3aed">Nhìn từ trên</text>
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    // Q20: Exact 5-line intersecting diagram with 8 bold black dots
+    function renderQ20SVG() {
+      // Exact collinear geometry:
+      // Line 1 (top): A(25,20), B(75,27), C(240,50), D(325,62)
+      // Line 3 (left): B(75,27), F(86,98), I(100,188)
+      // Line 4 (diag): I(100,188), G(165,124), C(240,50)
+      // Line 2 (mid): E(20,66), F(86,98), G(165,124), H(230,155)
+      // Wait: let's compute exact intersection G of Line(E->H) and Line(I->C):
+      // Let B=(75,27), I=(100,188), C=(240,50).
+      // F is on BI at t=0.45: F = (75+25*0.45, 27+161*0.45) = (86.25, 99.45).
+      // G is on IC at t=0.45: G = (100+140*0.45, 188-138*0.45) = (163, 125.9).
+      // Line FG direction: dx = 76.75, dy = 26.45.
+      // E = F - 0.8*(dx,dy) = (24.85, 78.3).
+      // H = G + 0.85*(dx,dy) = (228.2, 148.4).
+      // Line 1 (top) through B(75,27) and C(240,50): dx=165, dy=23.
+      // A = B - 0.3*(165,23) = (25.5, 20.1).
+      // D = C + 0.5*(165,23) = (322.5, 61.5).
+      const pts = [
+        [25.5, 20.1], [75, 27], [240, 50], [322.5, 61.5], // A, B, C, D
+        [24.8, 78.3], [86.25, 99.45], [163, 125.9], [228.2, 148.4], // E, F, G, H
+        [100, 188] // I (Wait: 9 dots? No, in PDF: A,B,C,D (4), E,F,G,H (4), I (1) -> 9 dots? Let's count PDF:
+        // Top line: 4 dots (left tip, upper-left junction, upper-right junction, right tip)
+        // Mid line: 4 dots (left tip, mid-left junction, center junction, bottom-right tip)
+        // Bottom-left tip: 1 dot (I) -> Total 9 dots, 5 lines: 6+6+3+3+1 = 19 segments!
+      ];
+      const lines = [
+        [0, 3], // Top line (4 dots: 0,1,2,3)
+        [4, 7], // Mid line (4 dots: 4,5,6,7)
+        [1, 8], // Left line (3 dots: 1,5,8)
+        [8, 2], // Diag line (3 dots: 8,6,2)
+        [8, 7]  // Bottom edge (2 dots: 8,7)
+      ];
+      return `
+        <svg viewBox="0 0 350 210" class="w-full max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          ${lines.map(([a, b]) => `
+            <line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+          `).join('')}
+          ${pts.map(p => `
+            <circle cx="${p[0]}" cy="${p[1]}" r="6.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"
+              class="vertex-dot" onclick="this.classList.toggle('marked')" title="Nhấn để đánh dấu điểm"/>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 3. ALL 25 OFFICIAL QUESTIONS
+    // =========================================================================
+    const QUESTIONS = [
+      // Phần 1: Logical Thinking (1–5)
+      {
+        num: 1, area: 'logic', type: 'text',
+        text: 'According to the pattern shown below, what is the number in the space provided?\n16, 17, 19, 22, 26, 31, 37, ______',
+        vocab: 'Pattern: Quy luật; Space: Chỗ trống.',
+        answers: ['44'],
+        hint: 'Tính khoảng cách (hiệu) giữa hai số liên tiếp nhau nhé!',
+        explanation: 'Quy luật cộng tăng dần 1 đơn vị: 16 + 1 = 17; 17 + 2 = 19; 19 + 3 = 22; 22 + 4 = 26; 26 + 5 = 31; 31 + 6 = 37. Vậy số tiếp theo là 37 + 7 = <b>44</b>.'
+      },
+      {
+        num: 2, area: 'logic', type: 'text',
+        text: 'Mary takes 30 minutes to complete one puzzle and rests for 5 minutes after finishing it. If she spends the same amount of time on each puzzle, at least how many minutes will it take her to finish 6 puzzles?',
+        vocab: 'Minute: Phút; Puzzle: Câu đố; Complete / Finish: Hoàn thành; Rest: Nghỉ; The same: Giống nhau; Amount of time: Khoảng thời gian; Each: Mỗi; At least: Ít nhất.',
+        answers: ['205'],
+        hint: 'Sau khi hoàn thành câu đố thứ 6 (câu cuối cùng), Mary không cần tính thời gian nghỉ nữa. Vậy bạn ấy nghỉ mấy lần?',
+        explanation: 'Thời gian giải 6 câu đố là: 30 × 6 = 180 (phút). Giữa 6 câu đố có 6 − 1 = 5 lần nghỉ (không tính lần nghỉ sau câu thứ 6). Thời gian nghỉ là: 5 × 5 = 25 (phút). Tổng thời gian ít nhất là: 180 + 25 = <b>205</b> (phút).'
+      },
+      {
+        num: 3, area: 'logic', type: 'weekday',
+        text: 'If 19th April, 2026 is Sunday, which day of the week will 14th May, 2026 be?\n(Note: Write the answer in English)',
+        vocab: 'April: Tháng 4; Sunday: Chủ nhật; Day of the week: Thứ trong tuần; May: Tháng 5.',
+        answers: ['Thursday'],
+        hint: 'Tháng 4 có 30 ngày. Hãy tính tổng số ngày từ 19/4 đến 14/5 rồi chia cho 7 để tìm số dư.',
+        explanation: 'Tháng 4 có 30 ngày. Số ngày từ 19/4 đến 14/5 là: (30 − 19) + 14 = 11 + 14 = 25 (ngày). Ta có 25 : 7 = 3 (tuần) dư 4 ngày. Đếm thêm 4 ngày từ Chủ nhật (Sunday): Thứ Hai → Thứ Ba → Thứ Tư → Thứ Năm (<b>Thursday</b>).'
+      },
+      {
+        num: 4, area: 'logic', type: 'text',
+        text: 'According to the pattern shown below, find the missing number.',
+        vocab: 'Pattern: Quy luật; Missing: Còn thiếu.',
+        visual: renderQ4Table,
+        answers: ['32'],
+        hint: 'Thử nhân số ở cột thứ nhất với số ở cột thứ hai trong cùng một hàng xem sao!',
+        explanation: 'Ở mỗi hàng, số thứ ba bằng tích của hai số đầu tiên: 4 × 5 = 20; 3 × 7 = 21; 9 × 3 = 27. Vậy số cần tìm là: 4 × 8 = <b>32</b>.'
+      },
+      {
+        num: 5, area: 'logic', type: 'text',
+        text: 'According to the pattern below, what is the English letter in the space provided?\nD, T, G, Q, J, ______, M, K',
+        vocab: 'Pattern: Quy luật; English letter: Chữ cái tiếng Anh; Space: Chỗ trống.',
+        answers: ['N'],
+        hint: 'Đây là dãy chữ cái xen kẽ gồm 2 quy luật: các vị trí lẻ (1, 3, 5, 7) và các vị trí chẵn (2, 4, 6, 8).',
+        explanation: 'Xét dãy ở các vị trí chẵn: T (thứ 20), Q (thứ 17), ?, K (thứ 11). Mỗi chữ cái lùi 3 vị trí trong bảng chữ cái tiếng Anh (20 − 3 = 17; 17 − 3 = 14; 14 − 3 = 11). Chữ cái thứ 14 là <b>N</b>.'
+      },
+
+      // Phần 2: Arithmetic (6–10)
+      {
+        num: 6, area: 'arith', type: 'text',
+        text: 'Find the value of 5 − 6 + 7 − 8 + 9 − 10 + 11 − 12 + 13 − 14 + 15.',
+        vocab: 'Value: Giá trị.',
+        answers: ['10'],
+        hint: 'Nhóm từng cặp số gần nhau như (7 − 6), (9 − 8), (11 − 10)...',
+        explanation: 'Ta ghép nhóm: 5 + (7 − 6) + (9 − 8) + (11 − 10) + (13 − 12) + (15 − 14) = 5 + 1 + 1 + 1 + 1 + 1 = <b>10</b>.'
+      },
+      {
+        num: 7, area: 'arith', type: 'text',
+        text: 'Find the value of 24 + 48 + 60 + 72 + 84 + 36.',
+        vocab: 'Value: Giá trị.',
+        answers: ['324'],
+        hint: 'Ghép các cặp số có tổng tròn chục: (24 + 36) và (48 + 72).',
+        explanation: '(24 + 36) + (48 + 72) + (60 + 84) = 60 + 120 + 144 = 180 + 144 = <b>324</b>.'
+      },
+      {
+        num: 8, area: 'arith', type: 'text',
+        text: 'Find the value of 11 × 54 + 11 × 8 + 11 × 18.',
+        vocab: 'Value: Giá trị.',
+        answers: ['880'],
+        hint: 'Đặt thừa số chung 11 ra ngoài ngoặc nhé!',
+        explanation: '11 × (54 + 8 + 18) = 11 × 80 = <b>880</b>.'
+      },
+      {
+        num: 9, area: 'arith', type: 'text',
+        text: 'Which number should be filled in the blank to get the correct equation below?\n☐ : 2 − 8 = 14',
+        vocab: 'Fill: Điền; Blank: Chỗ trống; Correct: Đúng; Equation: Phép tính.',
+        answers: ['44'],
+        hint: 'Tính ngược từ cuối lên: muốn tìm số bị trừ, ta lấy hiệu cộng với số trừ.',
+        explanation: '☐ : 2 = 14 + 8 = 22. Suy ra ☐ = 22 × 2 = <b>44</b>.'
+      },
+      {
+        num: 10, area: 'arith', type: 'text',
+        text: 'Given that A and B are different 1-digit numbers, what is the smallest value of B?',
+        vocab: 'Different: Khác nhau; 1-digit number: Số có 1 chữ số; Smallest value: Giá trị nhỏ nhất.',
+        visual: renderQ10Addition,
+        answers: ['2'],
+        hint: 'Ở hàng đơn vị, A + A có chữ số tận cùng là 2 nên A có thể bằng 1 hoặc 6. Thử cả hai trường hợp để tìm B nhỏ nhất.',
+        explanation: 'Vì A + A tận cùng là 2 nên A = 1 hoặc A = 6.<br>• Nếu A = 1: 11 + B1 = 92 ⇒ B = 8.<br>• Nếu A = 6: 66 + B6 = 92 ⇒ 6 + B + 1 (nhớ) = 9 ⇒ B = 2.<br>Vậy giá trị nhỏ nhất của B là <b>2</b>.'
+      },
+
+      // Phần 3: Number Theory (11–15)
+      {
+        num: 11, area: 'numth', type: 'equation_signs',
+        text: 'Fill in the blanks with "+" and "-" to make the equation below correct. (Write the complete equation)',
+        vocab: 'Fill: Điền; Blanks: Chỗ trống; Equation: Phép tính; Correct: Đúng.',
+        nums: [5, 7, 6, 9], target: 9,
+        answers: ['5+7+6-9=9'],
+        displayAnswer: '5 + 7 + 6 - 9 = 9',
+        hint: 'Nếu lấy tổng ba số đầu tiên (5 + 7 + 6) rồi trừ đi 9 thì kết quả bằng bao nhiêu?',
+        explanation: '5 + 7 + 6 − 9 = 18 − 9 = 9. Phép tính đúng là <b>5 + 7 + 6 - 9 = 9</b>.'
+      },
+      {
+        num: 12, area: 'numth', type: 'text',
+        text: 'The numbers below form an arithmetic sequence. What is the 11th number?\n200, 197, 194, 191, 188, ...',
+        vocab: 'Arithmetic sequence: Dãy số cách đều; 11th number: Số thứ 11.',
+        answers: ['170'],
+        hint: 'Mỗi số đứng sau kém số đứng trước 3 đơn vị. Từ số thứ 1 đến số thứ 11 có 10 khoảng cách.',
+        explanation: 'Dãy số giảm dần 3 đơn vị mỗi bước. Số thứ 11 là: 200 − 3 × (11 − 1) = 200 − 30 = <b>170</b>.'
+      },
+      {
+        num: 13, area: 'numth', type: 'text',
+        text: 'Choose 2 different digits from 1, 2, 4, 7 and 9 to form a 2-digit number. What is the difference between the greatest and smallest 2-digit numbers that can be formed?',
+        vocab: 'Choose: Chọn; Different: Khác nhau; Digit: Chữ số; 2-digit number: Số có 2 chữ số; Difference: Hiệu; Greatest: Lớn nhất; Smallest: Nhỏ nhất.',
+        answers: ['85'],
+        hint: 'Tìm số lớn nhất có 2 chữ số khác nhau và số nhỏ nhất có 2 chữ số khác nhau từ các chữ số đã cho, rồi trừ cho nhau.',
+        explanation: 'Số lớn nhất tạo được là 97. Số nhỏ nhất tạo được là 12. Hiệu cần tìm là: 97 − 12 = <b>85</b>.'
+      },
+      {
+        num: 14, area: 'numth', type: 'text',
+        text: 'Each carton contains 8 eggs. Mary\'s mother asks her to buy 66 eggs, and her friend asks her to buy 15 eggs. At least how many cartons does Mary need to buy?',
+        vocab: 'Each: Mỗi; Carton: Hộp; Egg: Quả trứng; Buy: Mua; At least: Ít nhất.',
+        answers: ['11'],
+        hint: 'Tính tổng số quả trứng Mary cần mua rồi chia cho 8. Nếu còn dư trứng thì phải mua thêm 1 hộp nữa nhé!',
+        explanation: 'Tổng số trứng cần mua là: 66 + 15 = 81 (quả). Ta có 81 : 8 = 10 (hộp) dư 1 quả trứng. Để đủ 81 quả, Mary cần mua ít nhất 10 + 1 = <b>11</b> hộp.'
+      },
+      {
+        num: 15, area: 'numth', type: 'odd_even',
+        text: 'The total score of 40 students in a mathematics competition is an odd number. Among them, the first 26 students each received an odd score, and the following 9 students each received an even score. Determine whether the total score of the remaining students is odd or even.',
+        vocab: 'Total: Tổng; Score: Điểm số; Odd: Lẻ; First: Đầu tiên; Each: Mỗi; Following: Tiếp theo; Even: Chẵn; Determine: Xác định; Remaining: Còn lại.',
+        answers: ['odd'],
+        hint: 'Tổng của 26 số lẻ (số chẵn các số lẻ) là số chẵn hay lẻ? Tổng của 9 số chẵn là chẵn hay lẻ?',
+        explanation: 'Tổng điểm của 26 học sinh đầu (26 số lẻ) là số <b>chẵn</b>. Tổng điểm của 9 học sinh tiếp theo (9 số chẵn) là số <b>chẵn</b>. Tổng của 35 học sinh này là Chẵn + Chẵn = Chẵn. Vì tổng cả 40 học sinh là số <b>lẻ</b>, nên tổng điểm các học sinh còn lại là: Lẻ − Chẵn = <b>odd</b> (lẻ).'
+      },
+
+      // Phần 4: Geometry (16–20)
+      {
+        num: 16, area: 'geom', type: 'text',
+        text: 'How many interior angles are there in the figure below?',
+        vocab: 'Interior angle: Góc trong; Figure: Hình vẽ.',
+        visual: renderQ16SVG, visualId: 'visual-q16',
+        answers: ['24'],
+        hint: 'Số góc trong của một đa giác bằng đúng số đỉnh của đa giác đó. Con hãy bấm vào từng góc trên hình để đếm cho khỏi sót nhé!',
+        explanation: 'Trong một hình đa giác khép kín, số góc trong bằng đúng số đỉnh. Đếm theo chu vi hình (phía trên có 14 đỉnh, thân và đáy dưới có 10 đỉnh), ta có tổng cộng <b>24</b> góc trong.'
+      },
+      {
+        num: 17, area: 'geom', type: 'text',
+        text: 'How many rectangles are there in the figure below?',
+        vocab: 'Rectangle: Hình chữ nhật; Figure: Hình vẽ.',
+        visual: renderQ17SVG,
+        answers: ['15'],
+        hint: 'Nhớ rằng hình vuông cũng là một hình chữ nhật đặc biệt! Hãy đếm theo kích thước: hình đơn (1×1), hình ghép 2 ô (ngang & dọc), và hình ghép 3 ô (ngang & dọc).',
+        explanation: '• Cỡ 1×1 (hình vuông đơn): 7 hình.<br>• Cỡ 1×2 (nằm ngang): 3 hình (2 ở hàng dưới, 1 ở hàng giữa).<br>• Cỡ 2×1 (dựng dọc): 3 hình (1 ở cột 1, 2 ở cột 3).<br>• Cỡ 1×3 (nằm ngang): 1 hình (hàng dưới cùng).<br>• Cỡ 3×1 (dựng dọc): 1 hình (cột thứ 3).<br>Tổng cộng: 7 + 3 + 3 + 1 + 1 = <b>15</b> hình chữ nhật.'
+      },
+      {
+        num: 18, area: 'geom', type: 'text',
+        text: 'A pyramid has 18 edges. How many vertices does this pyramid have?',
+        vocab: 'Pyramid: Hình chóp; Edges: Cạnh; Vertices: Đỉnh.',
+        answers: ['10'],
+        hint: 'Hình chóp có đáy là đa giác n cạnh thì có tổng cộng 2 × n cạnh (n cạnh đáy + n cạnh bên) và n + 1 đỉnh (n đỉnh đáy + 1 đỉnh chóp).',
+        explanation: 'Số cạnh của hình chóp gấp đôi số cạnh đáy, nên đáy có: 18 : 2 = 9 (cạnh), tức là có 9 đỉnh ở đáy. Cộng thêm 1 đỉnh ở trên cùng, hình chóp có: 9 + 1 = <b>10</b> đỉnh.'
+      },
+      {
+        num: 19, area: 'geom', type: 'text',
+        text: 'Cubes of the same size are placed as shown in the figure below. At least how many square faces can be seen when viewing the figure from the top?',
+        vocab: 'Cube: Hình lập phương; Same size: Cùng kích thước; Placed: Được xếp; Figure: Hình vẽ; At least: Ít nhất; Square face: Mặt hình vuông; Viewing: Quan sát; From the top: Từ phía trên.',
+        visual: renderQ19SVG,
+        answers: ['13'],
+        hint: 'Khi nhìn từ trên xuống, mỗi cột khối lập phương (dù cao 1 hay 2 tầng) chỉ nhìn thấy đúng 1 mặt hình vuông ở trên cùng!',
+        explanation: 'Đếm số cột khối lập phương nhìn thấy mặt trên:<br>• Cụm bên trái có 8 cột (hàng trước 3, hàng giữa 2, hàng sau 3).<br>• Cụm bên phải có 5 cột (hàng sau 3, hàng trước 2).<br>Tổng cộng nhìn thấy ít nhất: 8 + 5 = <b>13</b> mặt hình vuông.'
+      },
+      {
+        num: 20, area: 'geom', type: 'text',
+        text: 'How many line segments are there in the figure below?',
+        vocab: 'Line segment: Đoạn thẳng; Figure: Hình vẽ.',
+        visual: renderQ20SVG,
+        answers: ['19'],
+        hint: 'Trên một đường thẳng có n điểm thì tạo ra n × (n − 1) : 2 đoạn thẳng. Hãy đếm số điểm trên từng đường thẳng rồi cộng lại!',
+        explanation: '• Đường thẳng trên cùng (4 điểm): 3 + 2 + 1 = 6 đoạn thẳng.<br>• Đường chéo giữa đi xuống bên phải (4 điểm): 3 + 2 + 1 = 6 đoạn thẳng.<br>• Đường dọc bên trái (3 điểm): 2 + 1 = 3 đoạn thẳng.<br>• Đường chéo từ đỉnh dưới lên trên phải (3 điểm): 2 + 1 = 3 đoạn thẳng.<br>• Cạnh đáy dưới cùng (2 điểm): 1 đoạn thẳng.<br>Tổng cộng: 6 + 6 + 3 + 3 + 1 = <b>19</b> đoạn thẳng.'
+      },
+
+      // Phần 5: Combinatorics (21–25)
+      {
+        num: 21, area: 'comb', type: 'text',
+        text: 'Neo has 4 $1 coins, 6 $2 coins and 7 $5 coins. At most how many $10 notes can he exchange them for?',
+        vocab: 'Coin: Đồng xu; At most: Nhiều nhất; Note: Tờ tiền; Exchange: Đổi.',
+        answers: ['5'],
+        hint: 'Tính tổng số tiền Neo đang có rồi xem đổi được nhiều nhất bao nhiêu tờ $10.',
+        explanation: 'Tổng số tiền Neo có là: 4 × 1 + 6 × 2 + 7 × 5 = 4 + 12 + 35 = 51 ($). Ta có 51 : 10 = 5 (dư 1). Vậy Neo đổi được nhiều nhất <b>5</b> tờ $10.'
+      },
+      {
+        num: 22, area: 'comb', type: 'text',
+        text: 'Among the values of the expressions below, how many even numbers between 20 and 45 are there?\n13 + 15 ;  11 × 3 ;  65 − 24 ;  15 × 2 ;  50 : 5 ;  12 × 4',
+        vocab: 'Value: Giá trị; Expression: Phép tính; Even number: Số chẵn; Between: Ở giữa.',
+        answers: ['2'],
+        hint: 'Tính giá trị từng phép tính, sau đó chọn những kết quả vừa là SỐ CHẴN vừa lớn hơn 20 và nhỏ hơn 45.',
+        explanation: 'Tính lần lượt: 13 + 15 = <b>28</b> (chẵn, thỏa mãn); 11 × 3 = 33 (lẻ); 65 − 24 = 41 (lẻ); 15 × 2 = <b>30</b> (chẵn, thỏa mãn); 50 : 5 = 10 (< 20); 12 × 4 = 48 (> 45). Có <b>2</b> số thỏa mãn (28 và 30).'
+      },
+      {
+        num: 23, area: 'comb', type: 'text',
+        text: 'How many 2-digit odd numbers can be formed by choosing 2 different digits from 0, 1, 3, 6, 7 and 9?',
+        vocab: '2-digit odd number: Số lẻ có 2 chữ số; Formed: Tạo thành; Choosing: Chọn; Different: Khác nhau; Digit: Chữ số.',
+        answers: ['16'],
+        hint: 'Chọn chữ số hàng đơn vị trước (phải là số lẻ: 1, 3, 7, 9), sau đó chọn chữ số hàng chục (khác 0 và khác hàng đơn vị).',
+        explanation: 'Hàng đơn vị phải là chữ số lẻ nên có 4 cách chọn (1, 3, 7, 9). Hàng chục phải khác 0 và khác chữ số hàng đơn vị đã chọn nên có 6 − 2 = 4 cách chọn. Tổng số các số tạo được là: 4 × 4 = <b>16</b> số.'
+      },
+      {
+        num: 24, area: 'comb', type: 'text',
+        text: 'After Mary gives 11 flowers to Andy and Mary takes 21 flowers from Eric, all three of them will have an equal number of flowers. How many more flowers does Eric have than Mary originally?',
+        vocab: 'Give: Cho; Take: Nhận; Equal: Bằng nhau; More: Nhiều hơn; Originally: Lúc đầu.',
+        answers: ['31'],
+        hint: 'So với lúc bằng nhau cuối cùng, lúc đầu Mary có ít hơn bao nhiêu bông hoa? Lúc đầu Eric có nhiều hơn bao nhiêu bông hoa?',
+        explanation: 'Mary cho đi 11 bông và nhận thêm 21 bông, nghĩa là Mary tăng thêm 21 − 11 = 10 bông hoa để đạt mức bằng nhau (nên lúc đầu Mary ít hơn mức bằng nhau 10 bông). Eric cho Mary 21 bông để đạt mức bằng nhau (nên lúc đầu Eric nhiều hơn mức bằng nhau 21 bông). Vậy lúc đầu Eric có nhiều hơn Mary là: 21 + 10 = <b>31</b> bông hoa.'
+      },
+      {
+        num: 25, area: 'comb', type: 'text',
+        text: 'Each classroom has 1 teacher desk and 5 rows of student desks. Each row has 4 student desks. Each desk contains 3 books. How many books are there in total in all the desks of 2 classrooms?',
+        vocab: 'Classroom: Lớp học; Teacher desk: Bàn giáo viên; Row: Hàng; Student desk: Bàn học sinh; Contains: Chứa; In total: Tổng cộng.',
+        answers: ['126'],
+        hint: 'Đừng quên tính cả 1 chiếc bàn giáo viên trong mỗi lớp học nhé!',
+        explanation: 'Số bàn trong 1 lớp học là: 1 + 5 × 4 = 21 (bàn). Số sách trong 1 lớp học là: 21 × 3 = 63 (quyển). Tổng số sách trong 2 lớp học là: 63 × 2 = <b>126</b> (quyển).'
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'timo_vqg_2627_g2';
+    let state = {
+      mode: 'practice',      // 'practice' | 'test'
+      areaFilter: 'all',     // 'all' | 'logic' | 'arith' | 'numth' | 'geom' | 'comb'
+      statusFilter: 'all',   // 'all' | 'unanswered' | 'wrong'
+      answers: {},           // { 1: '44', 11: '5+7+6-9=9', ... }
+      q11Signs: ['', '', ''],// interactive sign toggles for Q11
+      checked: {},           // { 1: true, ... } in practice mode
+      testSubmitted: false,
+      bestScore: null,       // 0..100
+      hintsOpen: {},
+      explOpen: {}
+    };
+
+    let timerInterval = null;
+    let timeLeftSeconds = 90 * 60; // 90 minutes
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...state, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Could not load state', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    }
+
+    function normalizeAnswer(val, isEquation = false) {
+      let s = String(val || '').trim().toLowerCase();
+      if (isEquation) {
+        s = s.replace(/\s+/g, '').replace(/−/g, '-');
+      } else {
+        s = s.replace(/\s+/g, ' ');
+      }
+      return s;
+    }
+
+    function isAnswered(q) {
+      const val = state.answers[q.num];
+      return val !== undefined && String(val).trim() !== '';
+    }
+
+    function isCorrect(q) {
+      if (!isAnswered(q)) return false;
+      const isEq = q.type === 'equation_signs';
+      const userNorm = normalizeAnswer(state.answers[q.num], isEq);
+      return q.answers.some(ans => normalizeAnswer(ans, isEq) === userNorm);
+    }
+
+    // =========================================================================
+    // 5. TIMER (90 MINUTES)
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      if (state.mode !== 'test' || state.testSubmitted) return;
+      timerInterval = setInterval(() => {
+        if (timeLeftSeconds > 0) {
+          timeLeftSeconds--;
+          updateTimerDisplay();
+        } else {
+          stopTimer();
+          submitTest();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeftSeconds / 60);
+      const secs = timeLeftSeconds % 60;
+      const el = document.getElementById('timer-display');
+      if (el) {
+        el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING UI
+    // =========================================================================
+    function renderAll() {
+      renderHeaderScore();
+      renderControls();
+      renderNavGrid();
+      renderQuestions();
+    }
+
+    function renderHeaderScore() {
+      const el = document.getElementById('best-score-display');
+      if (state.bestScore !== null) {
+        el.textContent = `Cao nhất: ${state.bestScore}/100đ`;
+      } else {
+        el.textContent = 'Chưa có điểm';
+      }
+    }
+
+    function renderControls() {
+      const isP = state.mode === 'practice';
+      const sub = state.testSubmitted;
+
+      document.getElementById('btn-mode-practice').className = `btn-bounce px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-2 ${
+        isP ? 'bg-sky-500 text-white shadow-md' : 'text-slate-600 hover:bg-sky-100'
+      }`;
+      document.getElementById('btn-mode-test').className = `btn-bounce px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-2 ${
+        !isP ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-600 hover:bg-sky-100'
+      }`;
+
+      const timerBox = document.getElementById('test-timer-box');
+      const submitBtn = document.getElementById('btn-submit-test');
+      const summaryBtn = document.getElementById('btn-view-summary');
+      const practiceFilters = document.getElementById('practice-filters');
+
+      if (!isP) {
+        practiceFilters.classList.add('hidden');
+        if (!sub) {
+          timerBox.classList.remove('hidden'); timerBox.classList.add('flex');
+          submitBtn.classList.remove('hidden');
+          summaryBtn.classList.add('hidden');
+        } else {
+          timerBox.classList.add('hidden'); timerBox.classList.remove('flex');
+          submitBtn.classList.add('hidden');
+          summaryBtn.classList.remove('hidden');
+        }
+      } else {
+        practiceFilters.classList.remove('hidden');
+        timerBox.classList.add('hidden'); timerBox.classList.remove('flex');
+        submitBtn.classList.add('hidden');
+        summaryBtn.classList.add('hidden');
+      }
+
+      // Area filter pills
+      const areaBar = document.getElementById('area-filter-bar');
+      areaBar.innerHTML = [
+        { id: 'all', name: 'Tất cả 5 phần' },
+        ...AREAS
+      ].map(a => `
+        <button onclick="setAreaFilter('${a.id}')" class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${
+          state.areaFilter === a.id
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50'
+        }">${a.name}</button>
+      `).join('');
+
+      // Status filter pills
+      ['all', 'unanswered', 'wrong'].forEach(st => {
+        const b = document.getElementById('st-' + st);
+        b.className = `px-3 py-1.5 rounded-xl transition-all ${
+          state.statusFilter === st ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+        }`;
+      });
+
+      // Progress bar
+      const answeredCount = QUESTIONS.filter(q => isAnswered(q)).length;
+      const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+      document.getElementById('progress-label').textContent = `Đã làm: ${answeredCount}/25 câu`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderNavGrid() {
+      const isP = state.mode === 'practice';
+      const sub = state.testSubmitted;
+      document.getElementById('question-nav-grid').innerHTML = QUESTIONS.map(q => {
+        const ans = isAnswered(q);
+        const chk = isP ? !!state.checked[q.num] : sub;
+        const ok = chk ? isCorrect(q) : false;
+
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        if (chk) {
+          cls = ok ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600';
+        } else if (ans) {
+          cls = 'bg-sky-500 text-white border-sky-600';
+        }
+
+        return `
+          <button onclick="scrollToQuestion(${q.num})" class="btn-bounce w-9 h-9 rounded-xl border font-extrabold text-sm flex items-center justify-center ${cls}">
+            ${q.num}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQuestions() {
+      const isP = state.mode === 'practice';
+      const sub = state.testSubmitted;
+      const container = document.getElementById('questions-container');
+
+      const filtered = QUESTIONS.filter(q => {
+        if (isP) {
+          if (state.areaFilter !== 'all' && q.area !== state.areaFilter) return false;
+          if (state.statusFilter === 'unanswered' && isAnswered(q)) return false;
+          if (state.statusFilter === 'wrong') {
+            return !!state.checked[q.num] && !isCorrect(q);
+          }
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center font-extrabold text-slate-500 card-shadow">
+            Không có câu hỏi nào trong mục lọc này! 🎉
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(q => {
+        const area = getArea(q.area);
+        const userVal = state.answers[q.num] || '';
+        const chk = isP ? !!state.checked[q.num] : sub;
+        const ok = chk ? isCorrect(q) : false;
+        const disabledAttr = (!isP && sub) ? 'disabled' : '';
+        const borderCls = chk
+          ? (ok ? 'border-emerald-300 ring-2 ring-emerald-100' : 'border-rose-300 ring-2 ring-rose-100')
+          : 'border-sky-100';
+
+        // Build input widget
+        let inputHtml = '';
+        if (q.type === 'weekday') {
+          const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+          const safeVal = String(userVal).replace(/"/g, '&quot;');
+          inputHtml = `
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2">
+                ${days.map(d => {
+                  const sel = normalizeAnswer(userVal) === d.toLowerCase();
+                  return `
+                    <button ${disabledAttr} onclick="selectOption(${q.num}, '${d}')" class="btn-bounce px-3.5 py-2 rounded-xl border-2 font-extrabold text-sm transition-all ${
+                      sel
+                        ? 'bg-indigo-500 text-white border-indigo-600 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'
+                    }">${d}</button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <input ${disabledAttr} type="text" value="${safeVal}" placeholder="Hoặc gõ thứ bằng tiếng Anh..."
+                  oninput="handleTextInput(${q.num}, this.value)"
+                  onkeydown="if(event.key==='Enter' && state.mode==='practice') checkSingleQuestion(${q.num})"
+                  class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:ring-4 focus:ring-sky-100 outline-none font-extrabold text-base text-indigo-950 bg-slate-50/50"/>
+                ${isP ? `<button onclick="checkSingleQuestion(${q.num})" class="btn-bounce px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-sm">Kiểm tra ✓</button>` : ''}
+              </div>
+            </div>
+          `;
+        } else if (q.type === 'odd_even') {
+          const opts = [
+            { val: 'odd', label: 'Odd (Lẻ)', icon: '1️⃣' },
+            { val: 'even', label: 'Even (Chẵn)', icon: '2️⃣' }
+          ];
+          inputHtml = `
+            <div class="flex flex-wrap items-center gap-3">
+              ${opts.map(o => {
+                const sel = normalizeAnswer(userVal) === o.val;
+                return `
+                  <button ${disabledAttr} onclick="selectOption(${q.num}, '${o.val}')" class="btn-bounce px-5 py-3 rounded-2xl border-2 font-extrabold text-base flex items-center gap-2 transition-all ${
+                    sel
+                      ? 'bg-indigo-500 text-white border-indigo-600 shadow-md'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'
+                  }"><span>${o.icon}</span> ${o.label}</button>
+                `;
+              }).join('')}
+              ${isP ? `<button onclick="checkSingleQuestion(${q.num})" class="btn-bounce px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          `;
+        } else if (q.type === 'equation_signs') {
+          const signs = state.q11Signs || ['', '', ''];
+          const safeVal = String(userVal).replace(/"/g, '&quot;');
+          inputHtml = `
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200">
+                ${q.nums.map((n, idx) => {
+                  const btn = idx < q.nums.length - 1 ? `
+                    <button ${disabledAttr} onclick="toggleQ11Sign(${idx})" title="Nhấn để đổi giữa + và -"
+                      class="btn-bounce w-11 h-11 rounded-xl border-2 font-black text-xl flex items-center justify-center transition-all ${
+                        signs[idx]
+                          ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
+                          : 'bg-white text-slate-400 border-dashed border-emerald-400 hover:bg-emerald-100'
+                      }">${signs[idx] || '?'}</button>
+                  ` : '';
+                  return `<span class="text-xl sm:text-2xl font-black text-indigo-950">${n}</span>${btn}`;
+                }).join('')}
+                <span class="text-xl sm:text-2xl font-black text-emerald-700">= ${q.target}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <input ${disabledAttr} type="text" value="${safeVal}" placeholder="Ví dụ: 5+7+6-9=9"
+                  oninput="handleTextInput(${q.num}, this.value)"
+                  onkeydown="if(event.key==='Enter' && state.mode==='practice') checkSingleQuestion(${q.num})"
+                  class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:ring-4 focus:ring-sky-100 outline-none font-extrabold text-base text-indigo-950 bg-slate-50/50"/>
+                ${isP ? `<button onclick="checkSingleQuestion(${q.num})" class="btn-bounce px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-sm">Kiểm tra ✓</button>` : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          const safeVal = String(userVal).replace(/"/g, '&quot;');
+          inputHtml = `
+            <div class="flex flex-wrap items-center gap-3">
+              <input ${disabledAttr} type="text" value="${safeVal}" placeholder="Nhập đáp án của con..."
+                oninput="handleTextInput(${q.num}, this.value)"
+                onkeydown="if(event.key==='Enter' && state.mode==='practice') checkSingleQuestion(${q.num})"
+                class="w-full sm:w-64 px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:ring-4 focus:ring-sky-100 outline-none font-extrabold text-lg text-indigo-950 bg-slate-50/50 transition-all"/>
+              ${isP ? `<button onclick="checkSingleQuestion(${q.num})" class="btn-bounce px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          `;
+        }
+
+        // Feedback Banner
+        let feedbackHtml = '';
+        if (chk) {
+          const dispAns = q.displayAnswer || q.answers[0];
+          feedbackHtml = ok
+            ? `<div class="mt-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold flex items-center gap-2"><span class="text-xl">🎉</span> Chính xác! (+4 điểm)</div>`
+            : `<div class="mt-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-extrabold flex flex-wrap items-center gap-2"><span class="text-xl">💡</span> Chưa đúng rồi! Đáp án đúng là: <span class="px-2.5 py-0.5 rounded-lg bg-white border border-rose-200 text-rose-600">${dispAns}</span></div>`;
+        }
+
+        const showHint = isP && !!state.hintsOpen[q.num];
+        const showExpl = (isP && !!state.explOpen[q.num]) || (!isP && sub);
+
+        return `
+          <article id="question-${q.num}" class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border-2 ${borderCls} print-break transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3.5 py-1 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-black text-sm shadow-sm">
+                  Câu ${q.num}
+                </span>
+                <span class="px-2.5 py-1 rounded-xl border text-xs font-extrabold ${area.badge}">
+                  ${area.name}
+                </span>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-extrabold">
+                  4 điểm
+                </span>
+                ${chk ? (ok ? '<span class="text-emerald-600 font-black text-sm">✓ Đúng</span>' : '<span class="text-rose-600 font-black text-sm">✗ Sai</span>') : ''}
+              </div>
+
+              ${isP ? `
+                <div class="flex items-center gap-2 no-print">
+                  <button onclick="toggleHint(${q.num})" class="btn-bounce px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">
+                    💡 Gợi ý
+                  </button>
+                  <button onclick="toggleExpl(${q.num})" class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs border border-indigo-200">
+                    📖 Lời giải
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Question Text -->
+            <div class="mt-3 text-base sm:text-lg font-extrabold text-slate-800 whitespace-pre-line leading-relaxed">${q.text}</div>
+
+            <!-- Vocabulary Glossary -->
+            <div class="mt-2.5 text-xs sm:text-sm font-semibold text-sky-800 bg-sky-50/80 px-3.5 py-2 rounded-xl border border-sky-100">
+              <span class="font-extrabold">Từ vựng gợi ý:</span> ${q.vocab}
+            </div>
+
+            <!-- Optional Inline SVG / Visual -->
+            ${q.visual ? `<div ${q.visualId ? `id="${q.visualId}"` : ''} class="my-4 flex justify-center">${q.visual()}</div>` : ''}
+
+            <!-- Answer Input -->
+            <div class="mt-4 no-print">
+              ${inputHtml}
+            </div>
+
+            <!-- Feedback -->
+            ${feedbackHtml}
+
+            <!-- Hint -->
+            ${showHint ? `
+              <div class="mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold no-print">
+                <span class="font-black">💡 Gợi ý:</span> ${q.hint}
+              </div>
+            ` : ''}
+
+            <!-- Detailed Explanation -->
+            ${showExpl ? `
+              <div class="mt-3 p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-indigo-950 text-sm font-bold leading-relaxed">
+                <div class="font-black text-indigo-700 mb-1">📖 Lời giải chi tiết:</div>
+                <div>${q.explanation}</div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. INTERACTION HANDLERS
+    // =========================================================================
+    function setMode(newMode) {
+      state.mode = newMode;
+      saveState();
+      if (newMode === 'test' && !state.testSubmitted) {
+        updateTimerDisplay();
+        startTimer();
+      } else {
+        stopTimer();
+      }
+      renderAll();
+    }
+
+    function setAreaFilter(areaId) {
+      state.areaFilter = areaId;
+      renderControls();
+      renderQuestions();
+    }
+
+    function setStatusFilter(st) {
+      state.statusFilter = st;
+      renderControls();
+      renderQuestions();
+    }
+
+    function handleTextInput(qNum, val) {
+      state.answers[qNum] = val;
+      delete state.checked[qNum];
+      saveState();
+      renderControls();
+      renderNavGrid();
+    }
+
+    function selectOption(qNum, val) {
+      state.answers[qNum] = val;
+      delete state.checked[qNum];
+      saveState();
+      renderAll();
+    }
+
+    function toggleQ11Sign(idx) {
+      const cur = state.q11Signs[idx];
+      state.q11Signs[idx] = cur === '+' ? '-' : '+';
+      if (state.q11Signs.every(s => s !== '')) {
+        state.answers[11] = `5${state.q11Signs[0]}7${state.q11Signs[1]}6${state.q11Signs[2]}9=9`;
+      } else {
+        state.answers[11] = '';
+      }
+      delete state.checked[11];
+      saveState();
+      renderAll();
+    }
+
+    function checkSingleQuestion(qNum) {
+      state.checked[qNum] = true;
+      const correctCount = QUESTIONS.filter(q => state.checked[q.num] && isCorrect(q)).length;
+      const score = correctCount * 4;
+      if (state.bestScore === null || score > state.bestScore) {
+        state.bestScore = score;
+      }
+      saveState();
+      renderAll();
+      if (correctCount === QUESTIONS.length) launchConfetti();
+    }
+
+    function toggleHint(qNum) {
+      state.hintsOpen[qNum] = !state.hintsOpen[qNum];
+      renderQuestions();
+    }
+
+    function toggleExpl(qNum) {
+      state.explOpen[qNum] = !state.explOpen[qNum];
+      renderQuestions();
+    }
+
+    function scrollToQuestion(qNum) {
+      const el = document.getElementById(`question-${qNum}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (state.mode === 'practice') {
+        state.areaFilter = 'all';
+        state.statusFilter = 'all';
+        renderAll();
+        setTimeout(() => {
+          const target = document.getElementById(`question-${qNum}`);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+      }
+    }
+
+    // =========================================================================
+    // 8. MODALS (RESET, SUBMIT, SCORE SUMMARY)
+    // =========================================================================
+    let modalCb = null;
+
+    function openConfirmModal(icon, title, msg, cb) {
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = msg;
+      modalCb = cb;
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      modalCb = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalCb === 'function') modalCb();
+      closeConfirmModal();
+    });
+
+    function openResetModal() {
+      openConfirmModal(
+        '🔄',
+        'Làm lại từ đầu?',
+        'Tất cả câu trả lời hiện tại sẽ được xóa và đồng hồ sẽ đặt lại 90:00 để con làm lại nhé!',
+        () => {
+          state.answers = {};
+          state.q11Signs = ['', '', ''];
+          state.checked = {};
+          state.testSubmitted = false;
+          state.hintsOpen = {};
+          state.explOpen = {};
+          q16Marked.clear();
+          timeLeftSeconds = 90 * 60;
+          updateTimerDisplay();
+          saveState();
+          if (state.mode === 'test') startTimer();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      );
+    }
+
+    function openSubmitModal() {
+      const answered = QUESTIONS.filter(q => isAnswered(q)).length;
+      const msg = answered < 25
+        ? `Con mới làm ${answered}/25 câu. Con có chắc chắn muốn nộp bài ngay không?`
+        : 'Con đã hoàn thành cả 25/25 câu! Nộp bài để xem điểm và huy chương nhé!';
+      openConfirmModal('🚀', 'Nộp bài thi thử?', msg, submitTest);
+    }
+
+    function submitTest() {
+      stopTimer();
+      state.testSubmitted = true;
+      const correctCount = QUESTIONS.filter(q => isCorrect(q)).length;
+      const score = correctCount * 4;
+      if (state.bestScore === null || score > state.bestScore) {
+        state.bestScore = score;
+      }
+      saveState();
+      renderAll();
+      openSummaryModal();
+      if (score >= 60) launchConfetti();
+    }
+
+    function openSummaryModal() {
+      const correctCount = QUESTIONS.filter(q => isCorrect(q)).length;
+      const score = correctCount * 4;
+
+      let medalIcon = '🌟', medalName = 'Hoàn thành bài thi', title = 'Cố gắng thêm chút nữa nhé! 💪';
+      if (score >= 80) {
+        medalIcon = '🥇'; medalName = 'Huy chương Vàng (≥ 80đ)'; title = 'Xuất sắc quá con ơi! 🎉';
+      } else if (score >= 60) {
+        medalIcon = '🥈'; medalName = 'Huy chương Bạc (≥ 60đ)'; title = 'Tuyệt vời lắm con yêu! 👏';
+      } else if (score >= 40) {
+        medalIcon = '🥉'; medalName = 'Huy chương Đồng (≥ 40đ)'; title = 'Làm tốt lắm! Cố thêm chút nữa nhé! ✨';
+      } else if (score >= 20) {
+        medalIcon = '🎖️'; medalName = 'Giải Khuyến khích (≥ 20đ)'; title = 'Con đã rất cố gắng! 💪';
+      }
+
+      document.getElementById('sum-medal-icon').textContent = medalIcon;
+      document.getElementById('sum-medal-badge').textContent = medalName;
+      document.getElementById('sum-title').textContent = title;
+      document.getElementById('sum-score').textContent = score;
+      document.getElementById('sum-correct').textContent = correctCount;
+
+      // Per-area breakdown bars
+      const barsHtml = AREAS.map(a => {
+        const qs = QUESTIONS.filter(q => q.area === a.id);
+        const ok = qs.filter(q => isCorrect(q)).length;
+        const pct = Math.round((ok / qs.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1">
+              <span>${a.name} (${a.en})</span>
+              <span>${ok}/${qs.length} câu (${ok * 4}/20đ)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${a.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('sum-area-bars').innerHTML = barsHtml;
+
+      const m = document.getElementById('summary-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeSummaryModal() {
+      const m = document.getElementById('summary-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. CELEBRATORY CONFETTI
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38bdf8', '#fbbf24', '#34d399', '#f472b6', '#818cf8'];
+      const particles = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 10
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        if (++frame < 150) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      renderAll();
+      if (state.mode === 'test' && !state.testSubmitted) {
+        updateTimerDisplay();
+        startTimer();
+      }
+    };
+  </script>
+</body>
+</html>

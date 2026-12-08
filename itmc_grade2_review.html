@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Toán Tư Duy ITMC Lớp 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.06);
+    }
+    .btn-bounce { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .btn-bounce:active { transform: scale(0.96); }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .print-break { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-400 flex items-center justify-center text-white text-2xl shadow-md">
+          🦊
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-indigo-900 leading-tight">Ôn Thi ITMC Lớp 2</h1>
+          <p class="text-xs sm:text-sm font-semibold text-sky-600">Toán Tư Duy Tiếng Anh – Trọn bộ 9 Topic</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full font-extrabold text-sm border border-amber-200">
+          <span>⭐</span>
+          <span id="total-stars-display">0</span>
+          <span class="hidden sm:inline">Sao</span>
+        </div>
+        <button onclick="window.print()" class="btn-bounce p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-1.5">
+          <span>🖨️</span><span class="hidden sm:inline">In đề</span>
+        </button>
+        <button onclick="openResetModal()" class="btn-bounce p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm flex items-center gap-1.5 border border-rose-200">
+          <span>🔄</span><span class="hidden sm:inline">Làm lại</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+    <!-- 9 Topics Selector -->
+    <section class="no-print">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="topic-selector"></div>
+    </section>
+
+    <!-- Mode, Filter, Timer & Progress -->
+    <section class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-sky-100 no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex bg-sky-50 p-1 rounded-2xl border border-sky-100">
+            <button id="btn-mode-practice" onclick="setMode('practice')" class="btn-bounce px-3.5 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5">
+              <span>📘</span> Luyện tập
+            </button>
+            <button id="btn-mode-test" onclick="setMode('test')" class="btn-bounce px-3.5 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5">
+              <span>⏱️</span> Thi thử (60p)
+            </button>
+          </div>
+
+          <div class="flex bg-slate-100 p-1 rounded-2xl text-xs font-extrabold" id="filter-bar">
+            <button onclick="setFilter('all')" id="flt-all" class="px-3 py-1.5 rounded-xl transition-all">Tất cả</button>
+            <button onclick="setFilter('unanswered')" id="flt-unanswered" class="px-3 py-1.5 rounded-xl transition-all">Chưa làm</button>
+            <button onclick="setFilter('wrong')" id="flt-wrong" class="px-3 py-1.5 rounded-xl transition-all">Làm sai</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 flex-1 justify-end">
+          <div id="test-timer-box" class="hidden items-center gap-2 bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-2xl">
+            <span>⏰</span>
+            <span id="timer-display" class="font-black text-indigo-700 text-lg tabular-nums">60:00</span>
+          </div>
+
+          <div class="flex-1 max-w-xs">
+            <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-1">
+              <span id="progress-label">Tiến độ: 0/30</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <button id="btn-submit-test" onclick="openSubmitModal()" class="hidden btn-bounce px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-sm shadow-md">
+            Nộp bài 🚀
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Navigator -->
+      <div class="mt-4 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider" id="nav-topic-title">Danh sách câu hỏi</span>
+          <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Đúng</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Đã làm</span>
+          </div>
+        </div>
+        <div id="question-nav-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Test Result Banner -->
+    <section id="test-result-banner" class="hidden bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 text-white rounded-3xl p-6 card-shadow">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <div id="result-stars" class="text-3xl mb-1">⭐⭐⭐⭐⭐</div>
+          <h2 class="text-2xl font-black" id="result-title">Xuất sắc quá con ơi!</h2>
+          <p class="text-sky-100 font-bold mt-1" id="result-subtitle"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-5 py-3 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-100">Điểm số</div>
+            <div class="text-3xl font-black" id="result-score">100%</div>
+          </div>
+          <button onclick="openResetModal()" class="btn-bounce bg-white text-indigo-600 font-black px-5 py-3 rounded-2xl shadow-md hover:bg-sky-50">
+            Làm lại 🔄
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions List -->
+    <section id="questions-container" class="space-y-4"></section>
+  </main>
+
+  <!-- Custom Modal -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 card-shadow">
+      <div class="text-4xl text-center mb-2" id="modal-icon">🤔</div>
+      <h3 class="text-xl font-black text-center text-slate-800" id="modal-title">Xác nhận</h3>
+      <p class="text-center text-slate-600 font-semibold mt-2" id="modal-message"></p>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button onclick="closeModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold">Để sau</button>
+        <button id="modal-confirm-btn" class="btn-bounce px-5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold shadow-md">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INLINE SVG ILLUSTRATIONS LIBRARY
+    // =========================================================================
+    function makePictograph(title, rows, icon, keyText) {
+      return `
+        <div class="w-full max-w-md mx-auto bg-white rounded-2xl border-2 border-amber-200 overflow-hidden shadow-sm">
+          <div class="bg-amber-100 text-amber-900 font-black text-center py-2 text-sm">${title}</div>
+          <table class="w-full text-sm">
+            <tbody>
+              ${rows.map(([name, cnt]) => {
+                const full = Math.floor(cnt);
+                const half = cnt % 1 !== 0;
+                return `
+                  <tr class="border-t border-amber-100">
+                    <td class="px-3 py-2 font-extrabold text-slate-700 bg-amber-50/40 w-24 border-r border-amber-100">${name}</td>
+                    <td class="px-3 py-2 text-xl tracking-wide">
+                      ${icon.repeat(full)}${half ? `<span class="inline-block overflow-hidden align-bottom" style="width:0.55em">${icon}</span>` : ''}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+          <div class="bg-slate-50 text-center py-1.5 text-xs font-extrabold text-slate-600 border-t border-amber-100">${keyText}</div>
+        </div>
+      `;
+    }
+
+    function drawIsoCube(x, y, z, s = 18, ox = 50, oy = 95) {
+      const px = ox + x * s + y * (s * 0.55);
+      const py = oy - z * s - y * (s * 0.45);
+      const dx = s * 0.55, dy = s * 0.45;
+      const front = `${px},${py} ${px+s},${py} ${px+s},${py-s} ${px},${py-s}`;
+      const top = `${px},${py-s} ${px+s},${py-s} ${px+s+dx},${py-s-dy} ${px+dx},${py-s-dy}`;
+      const right = `${px+s},${py} ${px+s+dx},${py-dy} ${px+s+dx},${py-s-dy} ${px+s},${py-s}`;
+      return `<polygon points="${top}" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+              <polygon points="${right}" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.3"/>
+              <polygon points="${front}" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.3"/>`;
+    }
+
+    const SVGS = {
+      t1_pumpkins: () => makePictograph('Pumpkin Harvest', [['Danny',4],['Jacob',2.5],['Ray',5],['Edwin',5.5],['Alex',4]], '🎃', 'Key: 🎃 = 50 Pumpkins'),
+      t1_tshape: () => `
+        <svg viewBox="0 0 260 210" class="w-full max-w-xs mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <path d="M35,30 H215 V110 H145 V180 H105 V110 H35 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+          <text x="125" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">25 in</text>
+          <text x="235" y="75" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">20 in</text>
+          <text x="180" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">10 in</text>
+          <text x="82" y="150" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">15 in</text>
+          <text x="125" y="198" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">5 in</text>
+        </svg>`,
+      t1_garden: () => `
+        <svg viewBox="0 0 200 200" class="w-44 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <rect x="20" y="20" width="160" height="160" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+          <line x1="20" y1="80" x2="180" y2="80" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="120" y1="20" x2="120" y2="180" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="70" y="56" text-anchor="middle" font-size="20" font-weight="900" fill="#0284c7">P</text>
+          <text x="150" y="56" text-anchor="middle" font-size="20" font-weight="900" fill="#ec4899">F</text>
+          <text x="70" y="138" text-anchor="middle" font-size="20" font-weight="900" fill="#16a34a">L</text>
+          <text x="150" y="138" text-anchor="middle" font-size="20" font-weight="900" fill="#d97706">S</text>
+        </svg>`,
+      t2_magic: () => `
+        <table class="mx-auto border-collapse rounded-2xl overflow-hidden border-2 border-indigo-300 shadow-sm">
+          <tr><td class="w-14 h-14 text-center font-black text-xl bg-indigo-500 text-white border border-white">5</td><td class="w-14 h-14 text-center font-black text-xl bg-indigo-500 text-white border border-white">2</td><td class="w-14 h-14 text-center font-black text-xl bg-indigo-500 text-white border border-white">7</td></tr>
+          <tr><td class="w-14 h-14 text-center font-black text-xl bg-indigo-500 text-white border border-white"></td><td class="w-14 h-14 text-center font-black text-xl bg-amber-100 text-amber-800 border border-indigo-200">Y</td><td class="w-14 h-14 text-center font-black text-xl bg-indigo-100 text-indigo-900 border border-indigo-200">3</td></tr>
+          <tr><td class="w-14 h-14 text-center font-black text-xl bg-indigo-500 text-white border border-white"></td><td class="w-14 h-14 bg-slate-50 border border-indigo-200"></td><td class="w-14 h-14 bg-slate-50 border border-indigo-200"></td></tr>
+        </table>`,
+      t2_chain: () => `
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          ${['1','3','7','15','31','63','?'].map((n,i)=>`
+            <div class="w-11 h-11 rounded-full border-2 ${n==='?'?'bg-amber-100 border-amber-400 text-amber-700':'bg-white border-sky-400 text-sky-900'} flex items-center justify-center font-black text-base">${n}</div>
+            ${i<6?'<span class="text-sky-400 font-black">—</span>':''}
+          `).join('')}
+        </div>`,
+      t2_rect: () => `
+        <svg viewBox="0 0 240 100" class="w-60 mx-auto">
+          <rect x="20" y="15" width="160" height="70" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+          <text x="208" y="55" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">10 cm</text>
+        </svg>`,
+      t2_seq: () => `
+        <svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <!-- Top row: 4, 5, 1, 2, 3 regions -->
+          <g stroke="#1e293b" stroke-width="1.8" fill="none">
+            <rect x="45" y="10" width="55" height="55"/><path d="M55,20 L72,37 L55,55 Z M90,20 L72,37 L90,55 Z M55,20 L72,37 L90,20 Z M55,55 L72,37 L90,55 Z"/>
+            <rect x="112" y="10" width="55" height="55"/><polygon points="122,18 157,18 164,37 157,57 122,57 115,37"/><line x1="127" y1="18" x2="127" y2="57"/><line x1="152" y1="18" x2="152" y2="57"/><line x1="127" y1="28" x2="152" y2="28"/><line x1="127" y1="47" x2="152" y2="47"/>
+            <rect x="179" y="10" width="55" height="55"/><polygon points="206,16 226,37 206,58 186,37"/>
+            <rect x="246" y="10" width="55" height="55"/><circle cx="273" cy="37" r="20"/><line x1="259" y1="51" x2="287" y2="23"/>
+            <rect x="313" y="10" width="55" height="55"/><polygon points="340,16 362,56 318,56"/><line x1="340" y1="16" x2="340" y2="42"/><line x1="340" y1="42" x2="318" y2="56"/><line x1="340" y1="42" x2="362" y2="56"/>
+            <!-- Options A..E -->
+            <text x="16" y="110" font-size="12" font-weight="800" fill="#1e293b">A.</text><rect x="30" y="80" width="50" height="48"/><rect x="38" y="92" width="34" height="24"/><path d="M38,92 L55,116 L72,92"/>
+            <text x="95" y="110" font-size="12" font-weight="800" fill="#1e293b">B.</text><rect x="109" y="80" width="50" height="48"/><circle cx="134" cy="104" r="18"/><line x1="134" y1="86" x2="134" y2="122"/><line x1="116" y1="104" x2="152" y2="104"/>
+            <text x="174" y="110" font-size="12" font-weight="800" fill="#1e293b">C.</text><rect x="188" y="80" width="50" height="48"/><rect x="203" y="86" width="20" height="36"/><line x1="203" y1="98" x2="223" y2="98"/><line x1="203" y1="110" x2="223" y2="110"/>
+            <text x="253" y="110" font-size="12" font-weight="800" fill="#1e293b">D.</text><rect x="267" y="80" width="50" height="48"/><polygon points="292,86 310,104 292,122 274,104"/><line x1="292" y1="86" x2="292" y2="122"/>
+            <text x="332" y="110" font-size="12" font-weight="800" fill="#1e293b">E.</text><rect x="346" y="80" width="50" height="48"/><circle cx="371" cy="104" r="18"/><line x1="371" y1="86" x2="371" y2="104"/><line x1="371" y1="104" x2="356" y2="114"/><line x1="371" y1="104" x2="386" y2="114"/>
+          </g>
+        </svg>`,
+      t2_net1: () => `
+        <svg viewBox="0 0 360 175" class="w-full max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <!-- Net 1-2-3 / 4-5-6 -->
+          <g stroke="#1e293b" stroke-width="2" fill="#f8fafc" font-size="16" font-weight="800" text-anchor="middle">
+            <rect x="20" y="10" width="32" height="32"/><text x="36" y="32" fill="#0f172a" stroke="none">1</text>
+            <rect x="20" y="42" width="32" height="32"/><text x="36" y="64" fill="#0f172a" stroke="none">2</text>
+            <rect x="20" y="74" width="32" height="32"/><text x="36" y="96" fill="#0f172a" stroke="none">3</text>
+            <rect x="52" y="74" width="32" height="32"/><text x="68" y="96" fill="#0f172a" stroke="none">4</text>
+            <rect x="52" y="106" width="32" height="32"/><text x="68" y="128" fill="#0f172a" stroke="none">5</text>
+            <rect x="52" y="138" width="32" height="32"/><text x="68" y="160" fill="#0f172a" stroke="none">6</text>
+          </g>
+          <!-- 4 Cubes I..IV -->
+          ${[['I','6','6',135,20],['II','5','6',245,20],['III','4','2',135,100],['IV','1','3',245,100]].map(([lbl,l,r,x,y])=>`
+            <g transform="translate(${x},${y})" stroke="#1e293b" stroke-width="1.8">
+              <polygon points="0,12 24,0 52,8 28,20" fill="#f1f5f9"/>
+              <polygon points="0,12 28,20 28,50 0,40" fill="#ffffff"/>
+              <polygon points="28,20 52,8 52,38 28,50" fill="#e2e8f0"/>
+              <text x="14" y="38" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a" stroke="none">${l}</text>
+              <text x="40" y="35" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a" stroke="none">${r}</text>
+              <text x="26" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#475569" stroke="none">${lbl}</text>
+            </g>
+          `).join('')}
+        </svg>`,
+      t2_net2: () => `
+        <svg viewBox="0 0 180 180" class="w-44 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <g stroke="#1e293b" stroke-width="2" fill="#f8fafc" font-size="18" font-weight="900" text-anchor="middle">
+            <rect x="20" y="10" width="40" height="40"/><text x="40" y="37" fill="#0f172a" stroke="none">F</text>
+            <rect x="20" y="50" width="40" height="40"/><text x="40" y="77" fill="#0f172a" stroke="none">E</text>
+            <rect x="60" y="50" width="40" height="40"/><text x="80" y="77" fill="#0f172a" stroke="none">D</text>
+            <rect x="60" y="90" width="40" height="40"/><text x="80" y="117" fill="#0f172a" stroke="none">C</text>
+            <rect x="100" y="90" width="40" height="40"/><text x="120" y="117" fill="#0f172a" stroke="none">B</text>
+            <rect x="100" y="130" width="40" height="40"/><text x="120" y="157" fill="#0f172a" stroke="none">A</text>
+          </g>
+        </svg>`,
+      t3_tri: () => `
+        <svg viewBox="0 0 260 165" class="w-64 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="130,15 20,150 240,150" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="130" y1="15" x2="145" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="20" y1="150" x2="185" y2="82" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="139" y1="101" x2="240" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      t3_frac: () => `
+        <svg viewBox="0 0 200 175" class="w-48 mx-auto">
+          <polygon points="10,15 190,15 100,165" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+          <polygon points="100,15 190,15 145,90" fill="#f97316" stroke="#1e293b" stroke-width="2.5"/>
+          <polygon points="55,90 145,90 100,165" fill="#f97316" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="100" y1="15" x2="55" y2="90" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      t3_cubes: () => {
+        const c = [[0,1,0],[0,0,0],[0,0,1],[0,0,2],[1,0,0],[1,1,0],[2,0,0],[2,1,0],[2,2,0],[2,2,1]];
+        c.sort((a,b)=>(b[1]-a[1])||(a[0]-b[0])||(a[2]-b[2]));
+        return `<svg viewBox="0 0 180 140" class="w-48 mx-auto bg-sky-50/40 rounded-2xl border border-sky-200">${c.map(p=>drawIsoCube(p[0],p[1],p[2],24,30,120)).join('')}</svg>`;
+      },
+      t3_squares: () => `
+        <svg viewBox="0 0 260 170" class="w-64 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <rect x="20" y="20" width="135" height="135" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="3"/>
+          <rect x="155" y="20" width="90" height="90" fill="#fef3c7" stroke="#1e3a8a" stroke-width="3"/>
+          <rect x="155" y="110" width="45" height="45" fill="#dcfce7" stroke="#1e3a8a" stroke-width="3"/>
+          <text x="87" y="95" text-anchor="middle" font-size="24" font-weight="900" fill="#1e3a8a">C</text>
+          <text x="200" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="#92400e">B</text>
+          <text x="177" y="140" text-anchor="middle" font-size="18" font-weight="900" fill="#166534">A</text>
+        </svg>`,
+      t3_wheel: () => {
+        const labels = ['Q','R','P','R','S','Q','R','P'];
+        return `
+          <svg viewBox="0 0 180 180" class="w-44 mx-auto">
+            <circle cx="90" cy="90" r="78" fill="#fefce8" stroke="#1e293b" stroke-width="3"/>
+            ${[0,45,90,135].map(a=>{
+              const rad = a*Math.PI/180;
+              return `<line x1="${90-78*Math.cos(rad)}" y1="${90-78*Math.sin(rad)}" x2="${90+78*Math.cos(rad)}" y2="${90+78*Math.sin(rad)}" stroke="#1e293b" stroke-width="2"/>`;
+            }).join('')}
+            ${labels.map((l,i)=>{
+              const a = (-67.5 + i*45)*Math.PI/180;
+              return `<text x="${90+50*Math.cos(a)}" y="${95+50*Math.sin(a)}" text-anchor="middle" font-size="16" font-weight="900" fill="#1e293b">${l}</text>`;
+            }).join('')}
+          </svg>`;
+      },
+      t3_scales: () => `
+        <div class="w-full max-w-md mx-auto bg-slate-50 rounded-2xl border border-slate-200 p-3 space-y-2 text-center font-extrabold text-sm">
+          <div class="flex items-center justify-center gap-3 bg-white p-2 rounded-xl border border-slate-200"><span class="px-2.5 py-0.5 bg-slate-100 rounded border font-black">40</span> <span>⚖️</span> <span>🟠🟠🟠🟠🟠</span></div>
+          <div class="flex items-center justify-center gap-3 bg-white p-2 rounded-xl border border-slate-200"><span>🟠🟠</span> <span>⚖️</span> <span>🟠🟦🟦</span></div>
+          <div class="flex items-center justify-center gap-3 bg-white p-2 rounded-xl border border-slate-200"><span>🟦🟦🟠🟠</span> <span>⚖️</span> <span>🔺🔺</span></div>
+        </div>`,
+      t3_numtri: () => `
+        <svg viewBox="0 0 320 120" class="w-full max-w-sm mx-auto">
+          ${[[4,7,9,12,55],[1,1,4,4,160],[2,6,5,'?',265]].map(([t,l,r,c,x])=>`
+            <g transform="translate(${x},15)">
+              <polygon points="0,12 -35,78 35,78" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+              <text x="0" y="6" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${t}</text>
+              <text x="-44" y="84" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${l}</text>
+              <text x="44" y="84" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${r}</text>
+              <text x="0" y="60" text-anchor="middle" font-size="16" font-weight="900" fill="${c==='?'?'#d97706':'#2563eb'}">${c}</text>
+            </g>
+          `).join('')}
+        </svg>`,
+      t3_puzzle: () => `
+        <svg viewBox="0 0 220 210" class="w-56 mx-auto bg-white rounded-2xl border border-amber-200 p-2">
+          <g stroke="#ea580c" stroke-width="3" fill="none">
+            <rect x="15" y="15" width="85" height="85"/>
+            <rect x="120" y="15" width="85" height="85"/>
+            <rect x="15" y="110" width="85" height="85"/>
+            <rect x="120" y="110" width="85" height="85"/>
+            <rect x="65" y="60" width="90" height="90" fill="#fff7ed" fill-opacity="0.5"/>
+          </g>
+          <g font-size="14" font-weight="900" fill="#0f172a" text-anchor="middle">
+            <text x="32" y="36">6</text><text x="84" y="36">4</text><text x="32" y="88">4</text><text x="82" y="84" fill="#ea580c">N</text>
+            <text x="136" y="36">4</text><text x="188" y="36">1</text><text x="188" y="88">7</text><text x="138" y="84" fill="#ea580c">L</text>
+            <text x="32" y="132">5</text><text x="32" y="182">6</text><text x="84" y="182">10</text><text x="82" y="134" fill="#ea580c">U</text>
+            <text x="188" y="132">10</text><text x="136" y="182">6</text><text x="188" y="182">10</text><text x="138" y="134" fill="#d97706">?</text>
+          </g>
+        </svg>`,
+      t4_tri: () => `
+        <svg viewBox="0 0 320 155" class="w-full max-w-sm mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="140,25 30,105 290,140" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="140" y1="25" x2="160" y2="122" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="30" y1="105" x2="215" y2="82" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="215" y1="82" x2="225" y2="131" stroke="#1e293b" stroke-width="2.2"/>
+          <g font-size="13" font-weight="900" fill="#0f172a">
+            <text x="140" y="18" text-anchor="middle">A</text><text x="18" y="108">C</text><text x="296" y="144">B</text>
+            <text x="220" y="76">M</text><text x="160" y="138">P</text><text x="225" y="147">N</text><text x="158" y="102">Q</text>
+          </g>
+        </svg>`,
+      t4_candy: () => makePictograph('Trick or Treating Candies', [['Mia',3],['Henry',5],['Sophia',7],['Lucas',4]], '🍬', 'Each 🍬 stands for 20 candies'),
+      t4_cubes: () => {
+        const shapes = [
+          ['A', [[0,0,0],[1,0,0],[1,1,0],[2,1,0],[0,1,0],[0,1,1],[0,1,2],[0,2,0]]],
+          ['B', [[0,0,0],[1,0,0],[2,0,0],[2,0,1],[0,1,0],[0,1,1],[0,1,2],[1,1,0],[0,2,0],[0,2,1]]],
+          ['C', [[0,0,0],[0,1,0],[0,1,1],[0,1,2],[1,1,0],[2,1,0],[2,1,1],[2,1,2],[2,2,0]]],
+          ['D', [[0,0,0],[1,0,0],[1,0,1],[1,0,2],[1,0,3],[1,0,4],[2,0,0],[1,1,0]]],
+          ['E', [[0,0,0],[1,0,0],[2,0,0],[3,0,0],[1,1,0],[1,1,1],[1,1,2],[2,1,0]]]
+        ];
+        return `<div class="grid grid-cols-3 sm:grid-cols-5 gap-2 w-full max-w-lg mx-auto">${shapes.map(([lbl,c])=>{
+          c.sort((a,b)=>(b[1]-a[1])||(a[0]-b[0])||(a[2]-b[2]));
+          return `<div class="bg-white rounded-xl border border-slate-200 p-1 text-center"><svg viewBox="0 0 110 110" class="w-full">${c.map(p=>drawIsoCube(p[0],p[1],p[2],16,18,95)).join('')}</svg><div class="font-black text-xs text-slate-700">(${lbl})</div></div>`;
+        }).join('')}</div>`;
+      },
+      t4_cut3: () => `
+        <svg viewBox="0 0 140 140" class="w-36 mx-auto">
+          <rect x="10" y="10" width="120" height="120" fill="#fefce8" stroke="#1e293b" stroke-width="3"/>
+          <line x1="50" y1="10" x2="50" y2="130" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="90" y1="10" x2="90" y2="130" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      t4_circles: () => `
+        <svg viewBox="0 0 320 110" class="w-full max-w-sm mx-auto">
+          ${[[7,4,8,6,55],[9,3,7,6,160],[5,6,'?',10,265]].map(([a,b,c,d,x])=>`
+            <g transform="translate(${x},55)">
+              <circle cx="0" cy="0" r="42" fill="#fff7ed" stroke="#9a3412" stroke-width="2.5"/>
+              <line x1="-42" y1="0" x2="42" y2="0" stroke="#9a3412" stroke-width="2"/>
+              <line x1="0" y1="-42" x2="0" y2="42" stroke="#9a3412" stroke-width="2"/>
+              <text x="-18" y="-12" text-anchor="middle" font-size="15" font-weight="900" fill="#7c2d12">${a}</text>
+              <text x="18" y="-12" text-anchor="middle" font-size="15" font-weight="900" fill="#7c2d12">${b}</text>
+              <text x="-18" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="${c==='?'?'#dc2626':'#7c2d12'}">${c}</text>
+              <text x="18" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="#7c2d12">${d}</text>
+            </g>
+          `).join('')}
+        </svg>`,
+      t5_flower: () => `
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 inline-block text-xl sm:text-2xl font-black text-slate-800 space-y-2">
+          <div>🌸 + 🌸 + 🍃 = 20</div>
+          <div>🍃 + 🍃 + 🍃 + 🌸 + 🌸 = 34</div>
+          <div class="text-emerald-700">🍃 = ?</div>
+        </div>`,
+      t5_maze: () => `
+        <svg viewBox="0 0 210 190" class="w-56 mx-auto bg-amber-50/40 rounded-2xl border border-amber-200 p-2">
+          <g transform="translate(25,15)">
+            ${Array.from({length:6}).map((_,r)=>Array.from({length:6}).map((__,c)=>`<circle cx="${c*25+12.5}" cy="${r*25+12.5}" r="3.5" fill="#f59e0b"/>`).join('')).join('')}
+            <!-- Outer walls -->
+            <path d="M0,0 H150 V125 M150,150 H0 V25" fill="none" stroke="#1e293b" stroke-width="3"/>
+            <!-- Internal walls -->
+            <path d="M25,0 V25 H75 M100,0 V75 H125 V100 H25 V125 H50 V150 M125,25 V50 M125,25 H150 M50,50 H75 V75 M100,125 H150 M100,125 V150 M75,125 V150" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="-18" y="17" font-size="14">➔</text>
+            <text x="154" y="143" font-size="14">➔</text>
+          </g>
+        </svg>`,
+      t5_tri: () => `
+        <svg viewBox="0 0 260 150" class="w-64 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="75,10 15,140 245,140" fill="#eef2ff" stroke="#3730a3" stroke-width="2.5"/>
+          <line x1="75" y1="10" x2="60" y2="140" stroke="#3730a3" stroke-width="2.5"/>
+          <line x1="75" y1="10" x2="155" y2="140" stroke="#3730a3" stroke-width="2.5"/>
+          <line x1="55" y1="53" x2="132" y2="53" stroke="#3730a3" stroke-width="2.5"/>
+          <line x1="35" y1="97" x2="188" y2="97" stroke="#3730a3" stroke-width="2.5"/>
+        </svg>`,
+      t5_visitors: () => makePictograph('Sky Rise Visitors', [['Day 1',8],['Day 2',10],['Day 3',7],['Day 4',6]], '🧍', 'Each 🧍 stands for 10 visitors'),
+      t5_bike: () => `
+        <svg viewBox="0 0 220 200" class="w-52 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <path d="M35,30 H185 V55 H65 V185 H35 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/>
+          <text x="110" y="22" text-anchor="middle" font-size="13" font-weight="800">5 km</text>
+          <text x="202" y="47" text-anchor="middle" font-size="13" font-weight="800">1 km</text>
+          <text x="125" y="72" text-anchor="middle" font-size="13" font-weight="800">4 km</text>
+          <text x="86" y="125" text-anchor="middle" font-size="13" font-weight="800">7 km</text>
+        </svg>`,
+      t5_octagon: () => `
+        <svg viewBox="0 0 360 110" class="w-full max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <g stroke="#334155" stroke-width="2" fill="#f8fafc" font-size="13" font-weight="900">
+            <text x="12" y="98" stroke="none" fill="#0f172a">A.</text><polygon points="45,18 55,45 80,45 60,60 68,85 45,70 22,85 30,60 10,45 35,45" transform="translate(5,0) scale(0.8)"/>
+            <text x="84" y="98" stroke="none" fill="#0f172a">B.</text><polygon points="120,20 132,45 155,55 132,65 120,88 108,65 85,55 108,45"/>
+            <text x="165" y="98" stroke="none" fill="#0f172a">C.</text><polygon points="185,22 225,22 212,50 232,78 175,78 190,50"/>
+            <text x="242" y="98" stroke="none" fill="#0f172a">D.</text><polygon points="275,20 302,40 292,75 258,75 248,40"/>
+            <text x="312" y="98" stroke="none" fill="#0f172a">E.</text><polygon points="332,25 348,25 358,38 358,58 348,71 332,71 322,58 322,38"/>
+          </g>
+        </svg>`,
+      t5_pipes: () => `
+        <svg viewBox="0 0 240 165" class="w-60 mx-auto bg-white rounded-2xl border border-sky-200 p-2">
+          <path d="M120,10 V30 M120,30 L70,80 L45,105 V130 M120,30 L170,80 L195,105 V130 M70,80 L120,115 V130 M170,80 L120,115" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15,125 L25,155 H90 L100,125" fill="none" stroke="#1e293b" stroke-width="3"/>
+          <path d="M110,125 L120,155 H215 L225,125" fill="none" stroke="#1e293b" stroke-width="3"/>
+          <text x="58" y="147" text-anchor="middle" font-size="16" font-weight="900">X</text>
+          <text x="168" y="147" text-anchor="middle" font-size="16" font-weight="900">Y</text>
+          <text x="120" y="18" text-anchor="middle" font-size="14" fill="#ef4444">⬇</text>
+        </svg>`,
+      t5_pieces: () => `
+        <div class="w-full max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-3 text-center text-xs font-bold text-slate-600">
+          <div class="mb-2">4 mảnh ghép: (1 đầu lồi + 1 đầu phẳng), (1 đầu lõm + 1 đầu phẳng), (2 đầu lồi), (2 đầu lõm)</div>
+          <div class="grid grid-cols-5 gap-1.5 text-slate-800 font-black">
+            <div class="p-2 bg-slate-50 rounded-xl border">A.<br/>1 lồi, 1 lõm</div>
+            <div class="p-2 bg-slate-50 rounded-xl border">B.<br/>HCN phẳng</div>
+            <div class="p-2 bg-slate-50 rounded-xl border">C.<br/>Chữ L (1 lồi, 1 lõm)</div>
+            <div class="p-2 bg-slate-50 rounded-xl border">D.<br/>2 lồi, 2 lõm</div>
+            <div class="p-2 bg-amber-50 rounded-xl border border-amber-300">E.<br/>3 lồi, 1 lõm</div>
+          </div>
+        </div>`,
+      t5_cards: () => `
+        <div class="flex flex-wrap items-center justify-center gap-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex flex-wrap gap-2 max-w-[160px] justify-center">
+            ${[17,167,30,49,96].map(n=>`<span class="px-3 py-1 bg-white border-2 border-indigo-300 rounded-xl font-black text-indigo-900">${n}</span>`).join('')}
+          </div>
+          <div class="font-mono font-black text-lg text-right">
+            <div class="border-2 border-slate-400 rounded px-4 py-0.5 bg-white mb-1">&nbsp;</div>
+            <div>+ <span class="inline-block border-2 border-slate-400 rounded px-4 py-0.5 bg-white mb-1">&nbsp;</span></div>
+            <div class="border-b-2 border-slate-800 pb-1">+ <span class="inline-block border-2 border-slate-400 rounded px-4 py-0.5 bg-white">&nbsp;</span></div>
+            <div class="mt-1"><span class="inline-block border-2 border-emerald-500 rounded px-4 py-0.5 bg-emerald-50">&nbsp;</span></div>
+          </div>
+        </div>`,
+      t6_flow: () => `
+        <div class="flex items-center justify-center gap-2 font-black text-lg">
+          <div class="w-12 h-12 rounded-full border-2 border-sky-500 bg-sky-50 flex items-center justify-center text-sky-700">?</div>
+          <span class="text-sm text-slate-600">—(: 2)→</span>
+          <div class="w-12 h-12 rounded-xl border-2 border-indigo-400 bg-white"></div>
+          <span class="text-sm text-slate-600">—(: 2)→</span>
+          <div class="w-12 h-12 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-center text-emerald-700">5</div>
+        </div>`,
+      t6_area: () => `
+        <div class="grid grid-cols-5 gap-2 w-full max-w-lg mx-auto text-center text-xs font-black">
+          <div class="bg-white p-2 rounded-xl border">A<div class="text-sky-600 mt-1">10 ô</div></div>
+          <div class="bg-white p-2 rounded-xl border">B<div class="text-sky-600 mt-1">9 ô</div></div>
+          <div class="bg-white p-2 rounded-xl border">C<div class="text-sky-600 mt-1">8 ô</div></div>
+          <div class="bg-white p-2 rounded-xl border">D<div class="text-sky-600 mt-1">7 ô</div></div>
+          <div class="bg-white p-2 rounded-xl border">E<div class="text-sky-600 mt-1">7 ô</div></div>
+        </div>`,
+      t6_trees: () => makePictograph('Number of Trees Planted', [['Week 1',3],['Week 2',7],['Week 3',6.5],['Week 4',5],['Week 5',5.5]], '🌳', 'Key: 🌳 = 2 trees'),
+      t6_bowtie: () => `
+        <svg viewBox="0 0 180 110" class="w-44 mx-auto">
+          <polygon points="15,10 90,32 165,10 165,100 90,72 25,100" fill="#fef3c7" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      t6_bars: () => `
+        <svg viewBox="0 0 130 130" class="w-36 mx-auto bg-slate-500 rounded-xl p-1">
+          <g fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5">
+            <rect x="30" y="5" width="60" height="20"/><rect x="95" y="5" width="20" height="60"/>
+            <rect x="5" y="30" width="60" height="20"/><rect x="70" y="30" width="20" height="60"/>
+            <rect x="5" y="55" width="20" height="60"/><rect x="30" y="55" width="20" height="60"/>
+            <rect x="55" y="95" width="60" height="20"/>
+          </g>
+        </svg>`,
+      t6_cross: () => `
+        <svg viewBox="0 0 240 190" class="w-60 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <path d="M85,20 H135 V55 H205 V135 H135 V170 H85 V135 H15 V55 H85 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+          <text x="110" y="14" text-anchor="middle" font-size="12" font-weight="800">6 yd</text>
+          <text x="153" y="42" text-anchor="middle" font-size="12" font-weight="800">5 yd</text>
+          <text x="50" y="48" text-anchor="middle" font-size="12" font-weight="800">10 yd</text>
+          <text x="222" y="100" text-anchor="middle" font-size="12" font-weight="800">18 yd</text>
+          <text x="170" y="150" text-anchor="middle" font-size="12" font-weight="800">10 yd</text>
+          <text x="68" y="158" text-anchor="middle" font-size="12" font-weight="800">5 yd</text>
+        </svg>`,
+      t6_grids: () => `
+        <svg viewBox="0 0 280 105" class="w-72 mx-auto">
+          <g stroke="#1e3a8a" stroke-width="2" fill="#eff6ff">
+            <rect x="10" y="60" width="25" height="25"/><text x="22" y="100" text-anchor="middle" font-size="11" stroke="none" fill="#334155" font-weight="800">1st</text>
+            <g transform="translate(65,35)">${[0,1].map(r=>[0,1].map(c=>`<rect x="${c*25}" y="${r*25}" width="25" height="25"/>`).join('')).join('')}<text x="25" y="65" text-anchor="middle" font-size="11" stroke="none" fill="#334155" font-weight="800">2nd</text></g>
+            <g transform="translate(155,10)">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${c*25}" y="${r*25}" width="25" height="25"/>`).join('')).join('')}<text x="37" y="90" text-anchor="middle" font-size="11" stroke="none" fill="#334155" font-weight="800">3rd</text></g>
+          </g>
+        </svg>`,
+      t7_blocks: () => `
+        <div class="flex flex-wrap justify-center gap-5">
+          ${[[7,10,70],[5,'X',40],[10,'Y',200]].map(([a,b,c])=>`
+            <div class="inline-flex flex-col items-center font-black">
+              <div class="flex"><div class="w-11 h-10 border-2 border-slate-700 bg-white flex items-center justify-center">${a}</div><div class="w-11 h-10 border-2 border-l-0 border-slate-700 bg-amber-50 flex items-center justify-center text-indigo-700">${b}</div></div>
+              <div class="w-12 h-10 border-2 border-t-0 border-slate-700 bg-sky-50 flex items-center justify-center">${c}</div>
+            </div>
+          `).join('')}
+        </div>`,
+      t7_circles: () => `
+        <svg viewBox="0 0 320 110" class="w-full max-w-sm mx-auto">
+          ${[[13,4,1,12,55],[2,5,20,'?',160],[3,10,11,6,265]].map(([a,b,c,d,x])=>`
+            <g transform="translate(${x},55)">
+              <circle cx="0" cy="0" r="42" fill="#f0f9ff" stroke="#0369a1" stroke-width="2.5"/>
+              <line x1="-42" y1="0" x2="42" y2="0" stroke="#0369a1" stroke-width="2"/>
+              <line x1="0" y1="-42" x2="0" y2="42" stroke="#0369a1" stroke-width="2"/>
+              <text x="-18" y="-12" text-anchor="middle" font-size="14" font-weight="900">${a}</text>
+              <text x="18" y="-12" text-anchor="middle" font-size="14" font-weight="900">${b}</text>
+              <text x="-18" y="24" text-anchor="middle" font-size="14" font-weight="900">${c}</text>
+              <text x="18" y="24" text-anchor="middle" font-size="14" font-weight="900" fill="${d==='?'?'#dc2626':'#0f172a'}">${d}</text>
+            </g>
+          `).join('')}
+        </svg>`,
+      t7_seg: () => `
+        <svg viewBox="0 0 240 110" class="w-60 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="15,15 225,15 170,95 70,95" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="15" y1="15" x2="170" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="225" y1="15" x2="70" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="120" y1="15" x2="120" y2="69" stroke="#1e293b" stroke-width="2.2"/>
+        </svg>`,
+      t7_quads: () => `
+        <svg viewBox="0 0 280 120" class="w-72 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="55,20 175,20 260,95 20,95" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="55" y1="20" x2="85" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="175" y1="20" x2="85" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="208" y1="49" x2="145" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <g font-size="13" font-weight="900">
+            <text x="52" y="14">B</text><text x="175" y="14">C</text><text x="215" y="46">G</text>
+            <text x="14" y="112">A</text><text x="82" y="112">F</text><text x="142" y="112">E</text><text x="260" y="112">D</text>
+          </g>
+        </svg>`,
+      t7_hourglass: () => `
+        <svg viewBox="0 0 190 120" class="w-48 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <line x1="25" y1="20" x2="165" y2="20" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="25" y1="100" x2="165" y2="100" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="25" y1="20" x2="165" y2="100" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="165" y1="20" x2="25" y2="100" stroke="#1e293b" stroke-width="2.5"/>
+          <g font-size="14" font-weight="900">
+            <text x="10" y="24">A</text><text x="172" y="24">B</text><text x="95" y="80" text-anchor="middle">O</text><text x="10" y="106">D</text><text x="172" y="106">C</text>
+          </g>
+        </svg>`,
+      t7_shaded: () => `
+        <svg viewBox="0 0 130 130" class="w-32 mx-auto">
+          <g stroke="#cbd5e1" stroke-width="1.5" fill="white">
+            ${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${15+c*32}" y="${15+r*32}" width="32" height="32"/>`).join('')).join('')}
+          </g>
+          <path d="M15,15 H111 V79 H79 V111 H47 V79 H15 Z" fill="#94a3b8" fill-opacity="0.7" stroke="#0f172a" stroke-width="2.5"/>
+        </svg>`,
+      t8_squares: () => `
+        <svg viewBox="0 0 330 110" class="w-full max-w-sm mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <g fill="#e0f2fe" stroke="#0369a1" stroke-width="2" font-size="11" font-weight="800" text-anchor="middle">
+            <rect x="10" y="30" width="70" height="70"/><text x="45" y="70" fill="#0f172a" stroke="none">7 cm</text>
+            <rect x="80" y="40" width="60" height="60"/><text x="110" y="75" fill="#0f172a" stroke="none">6 cm</text>
+            <rect x="140" y="60" width="40" height="40"/><text x="160" y="84" fill="#0f172a" stroke="none">4 cm</text>
+            <rect x="180" y="50" width="50" height="50"/><text x="205" y="80" fill="#0f172a" stroke="none">5 cm</text>
+            <rect x="230" y="10" width="90" height="90"/><text x="275" y="60" fill="#0f172a" stroke="none">9 cm</text>
+          </g>
+        </svg>`,
+      t8_tmc: () => `
+        <div class="inline-flex border-2 border-indigo-700 rounded-xl overflow-hidden font-black text-xl text-indigo-900">
+          <div class="w-16 h-16 flex items-center justify-center bg-sky-100 border-r-2 border-indigo-700">T</div>
+          <div class="w-16 h-16 flex items-center justify-center bg-amber-100 border-r-2 border-indigo-700">M</div>
+          <div class="w-16 h-16 flex items-center justify-center bg-emerald-100">C</div>
+        </div>`,
+      t8_table: () => `
+        <table class="mx-auto text-sm border-collapse border border-slate-300 rounded-xl overflow-hidden">
+          <tr class="bg-indigo-100 font-black"><th class="px-4 py-1.5 border">Score</th><th class="px-4 py-1.5 border">No. of students</th></tr>
+          ${[['0 - 20',15],['21 - 40',23],['41 - 60',31],['61 - 80',20],['81 - 100',16]].map(([s,n])=>`<tr><td class="px-4 py-1 border text-center font-bold">${s}</td><td class="px-4 py-1 border text-center font-black">${n}</td></tr>`).join('')}
+        </table>`,
+      t8_cubes10: () => `
+        <svg viewBox="0 0 280 65" class="w-72 mx-auto">
+          ${Array.from({length:10}).map((_,i)=>drawIsoCube(i,0,0,22,12,55)).join('')}
+        </svg>`,
+      t9_tri: () => `
+        <svg viewBox="0 0 220 130" class="w-56 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="65,12 10,120 210,120" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="10" y1="120" x2="138" y2="66" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="108" y1="120" x2="138" y2="66" stroke="#1e293b" stroke-width="2.5"/>
+        </svg>`,
+      t9_milk: () => makePictograph('Milk Drank by Tom', [['January',5],['February',3],['March',7],['April',3]], '🥛', 'Key: 🥛 = 5 liters'),
+      t9_field: () => `
+        <svg viewBox="0 0 240 140" class="w-60 mx-auto bg-emerald-50 rounded-2xl border border-emerald-200 p-2">
+          <rect x="25" y="25" width="190" height="90" fill="none" stroke="#15803d" stroke-width="2.5"/>
+          ${[[25,25,'S',18,18],[120,25,'T',120,18],[215,25,'R',222,18],[25,115,'P',18,132],[165,115,'U',165,132],[215,115,'Q',222,132]].map(([x,y,l,tx,ty])=>`
+            <circle cx="${x}" cy="${y}" r="4.5" fill="#0f172a"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="13" font-weight="900">${l}</text>
+          `).join('')}
+        </svg>`,
+      t9_wood: () => `
+        <div class="inline-flex flex-col gap-2 font-black text-sm">
+          <div class="w-56 h-8 border-2 border-amber-700 bg-amber-100 flex items-center justify-center rounded">A</div>
+          <div class="flex w-56 h-8 border-2 border-amber-700 bg-amber-50 rounded overflow-hidden">
+            <div class="flex-1 border-r border-amber-700 flex items-center justify-center">B</div>
+            <div class="flex-1 border-r border-amber-700 flex items-center justify-center">B</div>
+            <div class="flex-1 border-r border-amber-700 flex items-center justify-center">B</div>
+            <div class="flex-1 flex items-center justify-center">B</div>
+          </div>
+        </div>`,
+      t9_pat: () => `
+        <div class="flex flex-wrap items-center justify-center gap-2 text-2xl bg-slate-50 p-3 rounded-2xl border">
+          <span>⬠</span><span>□</span><span>△</span><span>○</span><span>⬠</span><span>□</span><span>△</span><span>○</span><span class="text-slate-400">...</span>
+        </div>`,
+      t9_grid23: () => {
+        const shaded = new Set(['0,0','1,0','2,0','3,0','4,0','1,2','1,3','1,4','1,5','2,5','2,6','3,3','3,4','4,1','4,2','4,6','0,7','1,7','2,7','3,7','4,7','4,5']);
+        // 23 shaded cells: col0(5) + col7(5) + row1(2,3,4,5 -> 4) + row2(5,6 -> 2) + row3(3,4 -> 2) + row4(1,2 -> 2) + row4(6 -> 1) + extra(2) = 23
+        const cells = [[0,0],[1,0],[2,0],[3,0],[4,0],[0,7],[1,7],[2,7],[3,7],[4,7],[1,2],[1,3],[1,4],[1,5],[2,5],[2,6],[3,3],[3,4],[4,1],[4,2],[4,6],[1,6],[2,4]];
+        const s = new Set(cells.map(c=>c.join(',')));
+        return `<svg viewBox="0 0 210 135" class="w-56 mx-auto">${[0,1,2,3,4].map(r=>[0,1,2,3,4,5,6,7].map(c=>`<rect x="${5+c*25}" y="${5+r*25}" width="25" height="25" fill="${s.has(r+','+c)?'#94a3b8':'#ffffff'}" stroke="#1e293b" stroke-width="1.5"/>`).join('')).join('')}</svg>`;
+      },
+      t9_trap: () => `
+        <svg viewBox="0 0 260 110" class="w-64 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <polygon points="65,15 245,15 190,95 15,95" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="65" y1="15" x2="65" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="65" y1="15" x2="120" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="190" y1="15" x2="190" y2="95" stroke="#1e293b" stroke-width="2.2"/>
+        </svg>`,
+      t9_paths: () => `
+        <svg viewBox="0 0 260 120" class="w-64 mx-auto bg-white rounded-2xl border border-slate-200 p-2">
+          <path d="M40,45 Q85,5 130,45" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+          <path d="M130,45 Q175,5 220,45" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+          <path d="M130,45 Q175,85 220,45" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+          <path d="M40,45 Q130,130 220,45" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+          <circle cx="40" cy="45" r="5" fill="#0f172a"/><text x="24" y="50" font-size="14" font-weight="900">X</text>
+          <circle cx="130" cy="45" r="5" fill="#0f172a"/><text x="112" y="50" font-size="14" font-weight="900">Y</text>
+          <circle cx="220" cy="45" r="5" fill="#0f172a"/><text x="234" y="50" font-size="14" font-weight="900">Z</text>
+        </svg>`,
+      t9_strip: () => `
+        <div class="inline-flex border-2 border-indigo-500 rounded-xl overflow-hidden font-black text-base">
+          ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<div class="w-8 h-9 flex items-center justify-center border-r last:border-r-0 border-indigo-300 bg-white">${n}</div>`).join('')}
+        </div>`
+    };
+
+    // =========================================================================
+    // 2. COMPLETE QUESTION BANK (ALL 9 TOPICS = 289 QUESTIONS)
+    // =========================================================================
+    // Compact helper: q(num, text, optsOrNull, answerOrArray, hint, explanation, visualKey, section)
+    const mq = (n,t,o,a,h,e,v,sec) => ({n,t,tp:'mcq',o,a:[a],h,e,v,sec});
+    const tq = (n,t,a,h,e,v,sec) => ({n,t,tp:'text',a:Array.isArray(a)?a:[a],h,e,v,sec});
+
+    const TOPICS = [
+      {
+        id: 't1', title: 'Topic 1', sub: 'Đề ôn ITMC 4A (30 câu)', emoji: '🌟',
+        questions: [
+          mq(1,'Dan scored 567 points on the video game. This is 345 points more than Mike. How many points did they score in total?',['A. 222','B. 912','C. 789','D. 798','E. 921'],'C','Tìm điểm của Mike trước (567 - 345), rồi cộng với điểm của Dan.','Mike có 567 - 345 = 222 điểm. Tổng điểm hai bạn: 567 + 222 = 789.'),
+          mq(2,'Kelly bought 9 notebooks. Each notebook cost $2. She gave the seller $50. How much change did Kelly get back?',['A. $12','B. $38','C. $26','D. $32','E. $24'],'D','Tính tiền 9 quyển vở (9 × 2), rồi lấy 50 trừ đi.','9 quyển vở hết 9 × 2 = $18. Tiền thừa: 50 - 18 = $32.'),
+          mq(3,'One notebook costs $2. One pen costs twice as much as two notebooks. How much do you need to buy 5 notebooks and two pens?',['A. $6','B. $18','C. $26','D. $20','E. $10'],'C','2 quyển vở giá $4, nên 1 chiếc bút giá gấp đôi là $8.','1 bút giá 2 × (2 × 2) = $8. Mua 5 vở và 2 bút hết: 5×2 + 2×8 = 10 + 16 = $26.'),
+          mq(4,'The pictograph shows the number of pumpkins harvested by five farmers. Who harvested 250 pumpkins?',['A. Danny','B. Jacob','C. Ray','D. Edwin','E. Alex'],'C','Mỗi quả bí ngô = 50 quả, vậy 250 quả ứng với 5 hình bí ngô.','Ray có 5 hình bí ngô = 5 × 50 = 250 quả.','t1_pumpkins'),
+          mq(5,'Which pair harvested the same amount of pumpkins as Danny and Alex?',['A. Danny and Ray','B. Jacob and Ray','C. Jacob and Edwin','D. Edwin and Ray','E. Ray and Alex'],'C','Danny (4) + Alex (4) = 8 hình bí ngô. Tìm cặp có tổng 8 hình!','Danny + Alex = 4 + 4 = 8 hình (400 quả). Jacob (2.5) + Edwin (5.5) = 8 hình (400 quả).','t1_pumpkins'),
+          mq(6,'All seats are numbered from 1 to 99. How many seats consist of a digit 5?',['A. 16','B. 20','C. 18','D. 19','E. 17'],'D','Đếm các số hàng đơn vị là 5 (10 số) và hàng chục là 5 (10 số), nhớ trừ số 55 bị đếm 2 lần!','Các số có chữ số 5: 5, 15, 25, 35, 45, 50..59 (10 số), 65, 75, 85, 95 → tổng 19 số.'),
+          mq(7,'Find the total weight of five cases that weigh 9kg each, and 8 cases that weigh 2kg each.',['A. 45kg','B. 16g','C. 11kg','D. 61kg','E. 13kg'],'D','Tính 5 × 9 + 8 × 2.','5 × 9 + 8 × 2 = 45 + 16 = 61 kg.'),
+          mq(8,'How many digit 6\'s are there in the number S = 1234567891011...9899?',['A. 20','B. 19','C. 18','D. 17','E. 16'],'A','Hỏi số CHỮ SỐ 6 (nên số 66 được tính 2 chữ số 6).','Hàng đơn vị có 10 chữ số 6 (6, 16..96), hàng chục có 10 chữ số 6 (60..69). Tổng 20 chữ số 6.'),
+          mq(9,'Three marbles A, B, C are white, red, and blue. Exactly one sentence is true:\ni. A is red.  ii. B is not blue.  iii. C is not red.\nWhat color is marble B?',['A. Red','B. Blue','C. White'],'C','Thử từng trường hợp chỉ có 1 câu đúng.','Nếu chỉ (ii) đúng ⇒ A không đỏ, C đỏ, B không xanh ⇒ B trắng, A xanh (hợp lý). Vậy B màu trắng (White).'),
+          mq(10,'What is the difference between the first and the tenth numbers in the sequence: 1, 3, 5, 7, ...?',['A. 9','B. 18','C. 27','D. 36','E. 45'],'B','Từ số thứ 1 đến số thứ 10 có 9 khoảng cách, mỗi khoảng cách là 2.','Số thứ 10 là 1 + 9×2 = 19. Hiệu: 19 - 1 = 18.'),
+          mq(11,'Sarah\'s birthday is November 7th (Tuesday). Which day of the week is 20 days after her birthday?',['A. Wednesday','B. Monday','C. Friday','D. Saturday','E. Sunday'],'B','20 chia 7 dư 6. Thứ Ba cộng 6 ngày (hoặc lùi 1 ngày) là Thứ Hai.','20 = 7×2 + 6. Thứ Ba + 6 ngày = Thứ Hai (Monday).'),
+          mq(12,'Find the sum of A, B and C in the addition: BB + A = ACC',['A. 8','B. 9','C. 10','D. 11','E. 12'],'C','Số có 2 chữ số giống nhau cộng số có 1 chữ số ra số có 3 chữ số ⇒ 99 + 1 = 100.','BB + A = ACC ⇒ 99 + 1 = 100 ⇒ A=1, B=9, C=0. Tổng A+B+C = 10.'),
+          mq(13,'A jogging person can travel 20 kilometers in two hours. How far could this person jog in 1 hour?',['A. 40km','B. 10km','C. 15km','D. 20km','E. 25km'],'B','Lấy 20 chia 2.','Trong 1 giờ chạy được: 20 : 2 = 10 km.'),
+          mq(14,'Andrew, Besty, Chris, Dan and Eve are waiting in line:\ni. Andrew is behind Chris but ahead of Dan.\nii. Eve is ahead of Besty but behind Chris.\niii. Dan is ahead of Besty.\nWho is the first in line?',['A. Andrew','B. Besty','C. Chris','D. Dan','E. Eve'],'C','Cả Andrew và Eve đều đứng sau Chris, mà Dan đứng sau Andrew, Besty đứng sau Eve.','Chris đứng trước tất cả mọi người nên Chris đứng đầu hàng.'),
+          mq(15,'Which digit will appear in the result of the addition "sixty two plus nineteen"?',['A. 4','B. 8','C. 0','D. 9','E. 3'],'B','Sixty two = 62, nineteen = 19.','62 + 19 = 81. Chữ số xuất hiện trong kết quả là 8.'),
+          mq(16,'This is 8 a.m. It has been 4 hours from the moment that Ben started working. When did Ben start to work?',['A. 3 a.m','B. 4 a.m','C. 5 a.m','D. 6 a.m','E. 2 a.m'],'B','8 giờ trừ đi 4 giờ.','8 - 4 = 4 a.m.'),
+          mq(17,'An athlete drinks 9 liters of water in 3 days. How much water does he drink in 5 days?',['A. 9 liters','B. 3 liters','C. 14 liters','D. 5 liters','E. 15 liters'],'E','Mỗi ngày uống 9 : 3 = 3 lít.','Mỗi ngày uống 3 lít ⇒ 5 ngày uống 3 × 5 = 15 lít.'),
+          mq(18,'Bin was 10 m in front of Ken and 8 m in front of Bob. Ken was 12 m from the finishing line. How far was Bob from the finishing line?',['A. 10 m','B. 8 m','C. 12 m','D. 6 m','E. 14 m'],'A','Bin cách đích 12 - 10 = 2 m. Bob đứng sau Bin 8 m.','Bin cách đích 12 - 10 = 2 m ⇒ Bob cách đích 2 + 8 = 10 m.'),
+          mq(19,'Find the perimeter of the following shape:',['A. 120 in','B. 123 in','C. 121 in','D. 124 in','E. 122 in'],'A','Cộng tất cả 8 cạnh xung quanh (cạnh ngang dưới trái = 25 - 5 - 10 = 10 in).','Chu vi = 25 + 20 + 10 + 15 + 5 + 15 + 10 + 20 = 120 in.','t1_tshape'),
+          mq(20,'The road from Bob\'s house to the bus stop is 200 dm. From the bus stop to school is 70 m. Exact distance in decimeters?',['A. 50 dm','B. 270 dm','C. 200 dm 70 m','D. 720 dm','E. 900 dm'],'E','Đổi 70 m = 700 dm rồi cộng 200 dm.','70 m = 700 dm. Tổng quãng đường: 200 + 700 = 900 dm.'),
+          mq(21,'Find x such that: x + 5 = 10 : 2',['A. 0','B. 5','C. 10','D. 15'],'A','10 : 2 = 5 ⇒ x + 5 = 5.','x + 5 = 5 ⇒ x = 0.'),
+          mq(22,'What is 2020 x 100 + 2020?',['A. 2022020','B. 20202020','C. 204020','D. 202002020','E. 202020'],'C','2020 × 100 = 202000, cộng thêm 2020.','202000 + 2020 = 204020.'),
+          mq(23,'The movie starts at 6:05 p.m and ends at 9:17 p.m. How long is the movie?',['A. 192 minutes','B. 2 hours and 70 minutes','C. 3 hours and 2 minutes','D. 3 hours and 15 minutes','E. 3 hours'],'A','Từ 6:05 đến 9:17 là 3 giờ 12 phút. Đổi ra phút!','3 giờ 12 phút = 3×60 + 12 = 192 phút.'),
+          mq(24,'The cruising speed of a Boeing 747 is 970 km/h. How far would it travel in 2 hours?',['A. 970 km','B. 1840 km','C. 1940 km','D. 1717 km','E. 1494 km'],'C','Lấy 970 × 2.','970 × 2 = 1940 km.'),
+          tq(25,'Mr. Potter\'s class will take a test for 1 hour and a half. They need to finish by 11:40. What is the latest time the class can start?',['10:10','10:10 am','10:10 a.m'],'1 giờ rưỡi = 1 giờ 30 phút. Lấy 11:40 trừ 1 giờ 30 phút.','11:40 − 1 giờ 30 phút = 10:10.'),
+          tq(26,'Fill in the missing operator (+, -, x, ÷): 10 ___ 3 x 6 = 28',['+'],'Nhân trước cộng sau: 3 × 6 = 18.','3 × 6 = 18; 10 + 18 = 28 ⇒ dấu +.'),
+          tq(27,'A square garden is divided into pool (P), flowerbed (F), lawn (L) and sandpit (S). L and F are squares with perimeters 20 m and 12 m. What is the perimeter of the pool (P)?',['16','16m','16 m'],'Cạnh L = 20:4 = 5m, cạnh F = 12:4 = 3m. Hồ bơi P có chiều dài 5m, rộng 3m.','Cạnh L = 5 m, cạnh F = 3 m ⇒ P là hình chữ nhật 5m × 3m ⇒ Chu vi = (5+3)×2 = 16 m.','t1_garden'),
+          tq(28,'After a number is added by 24, the obtained result is five times as many as that number. What is the number?',['6'],'24 ứng với 5 − 1 = 4 lần số đó.','Số đó + 24 = 5 × số đó ⇒ 4 × số đó = 24 ⇒ số đó = 6.'),
+          tq(29,'Ann, Bob, Cleo, Dido, Eef, and Fer each roll a 6-face die and get different numbers (1–6). Ann = 2×Bob = 3×Cleo; Dido = 4×Eef. What number did Fer roll?',['5'],'Ann chia hết cho 2 và 3 nên Ann = 6. Dido gấp 4 lần Eef nên Dido = 4, Eef = 1.','Ann=6, Bob=3, Cleo=2, Dido=4, Eef=1. Số còn lại duy nhất là 5 (Fer).'),
+          tq(30,'Find the value of the expression with 2030 "number 4\'s": 4 x 4 : 4 - 4 + 4 x 4 : 4 - 4 + ...',['16'],'Mỗi nhóm 4 số 4: (4×4:4 - 4) = 0. Xem 2030 chia 4 dư mấy!','2030 : 4 = 507 dư 2. Vậy còn dư 2 số 4 cuối cùng là 4 × 4 = 16.')
+        ]
+      },
+      {
+        id: 't2', title: 'Topic 2', sub: 'Đề ôn ITMC 4B (30 câu)', emoji: '🎯',
+        questions: [
+          tq(1,'In the square below, the sum of the 3 numbers in each row, column and diagonal is always the same. What is the value of Y?',['5'],'Tổng mỗi hàng là 5+2+7 = 14. Tìm ô góc dưới phải trước!','Tổng mỗi hàng/cột/chéo = 5+2+7 = 14. Cột 3 có góc dưới phải = 14-7-3 = 4. Đường chéo chính: 5 + Y + 4 = 14 ⇒ Y = 5.','t2_magic'),
+          tq(2,'Danny feeds 3 turtles, 2 spiders, 1 cat and 4 parrots. What is the sum of the legs of her pets?',['40'],'Rùa 4 chân, nhện 8 chân, mèo 4 chân, vẹt 2 chân.','3×4 + 2×8 + 1×4 + 4×2 = 12 + 16 + 4 + 8 = 40 chân.'),
+          tq(3,'Cindy\'s mom baked 41 cookies. Paul\'s dad baked 38 cookies. Cindy and Paul ate 6 cookies each. How many cookies did they bring to school?',['67'],'Mỗi bạn ăn 6 cái tức là 2 bạn ăn 12 cái.','Tổng số bánh: 41 + 38 = 79. Còn lại: 79 − 12 = 67 cái.'),
+          tq(4,'Adam\'s piano lesson started at half past two (2:30) and was 3 hours 50 minutes long. What time did it end?',['6:20','6:20 pm','6:20 p.m'],'2:30 + 3 giờ 50 phút.','2:30 + 3 giờ = 5:30; 5:30 + 50 phút = 6:20.'),
+          tq(5,'Aiden uses 17 blocks, Ben uses 24 blocks, Collin uses 12 blocks. If there are 85 blocks in total, how many blocks are left?',['32'],'Lấy 85 trừ tổng số khối đã dùng.','85 − (17 + 24 + 12) = 85 − 53 = 32 khối.'),
+          tq(6,'40 patients made appointments with Dr. Ashton. He saw 15 patients and rescheduled 18 patients. How many ended up seeing Dr. Bloom?',['7'],'40 − 15 − 18.','40 − 15 − 18 = 7 bệnh nhân.'),
+          tq(7,'Six persons A, B, C, D, E, F sit in 2 rows of 3. E is not at end. D is 2nd to the left of F. C (neighbour of E) is diagonally opposite D. B is neighbour of F. Write the 3 columns (e.g. AD, EB, CF):',['AD, EB, CF','AD,EB,CF','A-D, E-B, C-F','DA, BE, FC'],'Hàng 1: D - B - F; Hàng 2: A - E - C.','Hàng trên: D, B, F. Hàng dưới: A, E, C. Ba cột là: AD, EB, CF.'),
+          mq(8,'At the last 60 minutes of a 90-minute ITMC exam, a boy said "the time is 9:40 now." At what time did the exam start?',['A. 9:10','B. 9:00','C. 9:40','D. 8:20','E. 8:40'],'A','Còn 60 phút cuối nghĩa là đã thi được 90 − 60 = 30 phút.','Đã thi 30 phút ⇒ bắt đầu lúc 9:40 − 30 phút = 9:10.'),
+          mq(9,'What number comes next?',['A. 127','B. 120','C. 64','D. 45','E. 36'],'A','Quy luật: số sau = số trước × 2 + 1.','63 × 2 + 1 = 127.','t2_chain'),
+          mq(10,'Calculate: 2 + 4 + 6 + 8 - 1 - 3 - 5 - 7 =',['A. 4','B. 6','C. 2','D. 5','E. 9'],'A','Ghép cặp: (2-1)+(4-3)+(6-5)+(8-7).','1 + 1 + 1 + 1 = 4.'),
+          mq(11,'From 1 to 20, how many even numbers are there?',['A. 7','B. 8','C. 10','D. 12','E. 14'],'C','2, 4, 6, ..., 20.','20 : 2 = 10 số chẵn.'),
+          mq(12,'300 liter + 20 liter = ( ) milliliter',['A. 420 000','B. 320 000','C. 500','D. 320','E. 300'],'B','320 lít × 1000 ml.','320 × 1000 = 320 000 ml.'),
+          mq(13,'Tom has a $300, a $200, a $60, and a $20 note. He buys candy for $15 using one note. Which is NOT a possible change?',['A. 5 dollars','B. 10 dollars','C. 285 dollars','D. 45 dollars','E. 185 dollars'],'B','Trừ 15 từ mỗi tờ tiền: 20-15=5, 60-15=45, 200-15=185, 300-15=285.','Không có tờ tiền nào trả lại $10.'),
+          mq(14,'Petrol tank capacity is 60L. Mr. John filled it full using 15L. The amount he had left was 10L more than before refilling. How much petrol did he have at first?',['A. 40','B. 42','C. 35','D. 39','E. 52'],'C','Trước khi đổ thêm 15L, bình có 60 − 15 = 45L. Nhưng đề hỏi lượng xăng lúc đầu trước khi đi... (45 − 10 = 35L).','Trước khi đổ 15L trong bình có 45L; đề cho nhiều hơn 10L ⇒ ban đầu có 35L.'),
+          mq(15,'A = biggest 1-digit even number. B = 6 smaller than 12. C = odd number between A and B. What is A + C?',['A. 12','B. 15','C. 16','D. 14','E. 17'],'B','A = 8, B = 6 ⇒ C = 7.','A + C = 8 + 7 = 15.'),
+          mq(16,'Tim thinks of the smallest 3-digit number with digit sum 21. Mike thinks of the biggest 3-digit number with digit sum 21. Find their difference.',['A. 680','B. 590','C. 594','D. 550','E. 55'],'C','Số nhỏ nhất là 399, số lớn nhất là 993.','993 − 399 = 594.'),
+          mq(17,'I am 46. What do you get after subtracting my both digits?',['A. 2','B. 4','C. 10','D. 3','E. 18'],'A','Lấy 6 − 4.','6 − 4 = 2.'),
+          mq(18,'Find a 3-digit number: hundreds digit is twice tens digit, tens digit is triple ones digit.',['A. 642','B. 631','C. 632','D. 931','E. 136'],'B','Hàng đơn vị = 1 ⇒ hàng chục = 3 ⇒ hàng trăm = 6.','Số cần tìm là 631.'),
+          mq(19,'Linda has 21 presents. She wrapped 8 and asked the store to wrap 5. How many were not wrapped?',['A. 7','B. 8','C. 6','D. 5','E. 4'],'B','21 − 8 − 5.','21 − 8 − 5 = 8 hộp quà.'),
+          mq(20,'The width of the rectangle is 10 cm. The length is 5 cm longer than the width. What is the perimeter?',['A. 50 cm','B. 25 cm','C. 30 cm','D. 100 cm','E. 120 cm'],'A','Chiều dài = 15 cm ⇒ Chu vi = (15 + 10) × 2.','(15 + 10) × 2 = 50 cm.','t2_rect'),
+          mq(21,'Given A = 15, B = 20 and C = 40. Which one is true?',['A. C - B = A','B. C - A = B','C. A + B = C - 1','D. A + B + C = 85','E. A + C = B + 35'],'E','Thử từng đáp án: A+C = 15+40 = 55; B+35 = 20+35 = 55.','E đúng vì 15 + 40 = 20 + 35 = 55.'),
+          mq(22,'Which shape is next in the sequence?',['A. A','B. B','C. C','D. D','E. E'],'B','Đếm số phần (miền) trong mỗi hình: 4, 5, 1, 2, 3 ⇒ tiếp theo là 4 phần!','Hình B (hình tròn chia 4 phần).','t2_seq'),
+          mq(23,'When the problem figure is folded into a cube, which of the following cubes will NOT be formed?',['A. I and III only','B. II and III only','C. I and IV only','D. II and IV only','E. nothing'],'C','Hình I có hai mặt số 6 (vô lý); Hình IV có 1 và 3 đối diện nhau nên không thể nằm cạnh nhau!','Đáp án C (I và IV không thể tạo thành).','t2_net1'),
+          mq(24,'From 1 to 20, how many even numbers are there?',['A. 7','B. 8','C. 10','D. 12','E. 14'],'C','2, 4, 6, ..., 20.','Có 10 số chẵn.'),
+          mq(25,'A rectangle has 3×width − length = 6 cm, and 2×length − 3×width = 3 cm. Find its perimeter.',['A. 14','B. 7','C. 28','D. 8','E. 30'],'C','Cộng hai vế lại: length = 6 + 3 = 9 cm!','Chiều dài = 9 cm ⇒ 3×rộng = 15 ⇒ rộng = 5 cm. Chu vi = (9+5)×2 = 28 cm.'),
+          mq(26,'When folded into a cube, choose the correct set of opposite faces:',['A. F-B, E-C, D-A','B. F-C, E-B, D-A','C. F-D, E-C, D-B','D. F-C, E-A, D-B','E. A-B, C-D, E-F'],'B','Gấp theo hình bậc thang: F đối C, E đối B, D đối A.','Các cặp mặt đối diện: F-C, E-B, D-A (B).','t2_net2'),
+          mq(27,'How many two-digit numbers have the sum of their two digits equal to 6?',['A. 5','B. 2','C. 4','D. 6','E. 8'],'D','Liệt kê: 15, 24, 33, 42, 51, 60.','Có 6 số.'),
+          mq(28,'( ) - 4 + 25 = 41. What number should be filled in the bracket?',['A. 6','B. 8','C. 21','D. 20','E. 5'],'D','Tính ngược: 41 − 25 + 4.','41 − 25 + 4 = 20.'),
+          mq(29,'What number makes 40 < 25 + • < 50 true?',['A. 10','B. 22','C. 27','D. 15','E. 26'],'B','Cần số lớn hơn 15 và nhỏ hơn 25.','25 + 22 = 47 (nằm giữa 40 và 50).'),
+          mq(30,'A store had 120 kg of rice. After selling 40 kg, the rest was packed equally into 8 bags. Mass of each bag?',['A. 20 kg','B. 10 kg','C. 15 kg','D. 5 kg','E. 8 kg'],'B','Còn lại 80 kg chia 8 túi.','(120 − 40) : 8 = 10 kg.')
+        ]
+      },
+      {
+        id: 't3', title: 'Topic 3', sub: 'ITMC Practice (30 câu)', emoji: '🧩',
+        questions: [
+          mq(1,'The difference of 987 - 654 is equal to the difference of:',['A. 938 - 604','B. 978 - 643','C. 989 - 656','D. 999 - 663','E. 984 - 648'],'C','987 - 654 = 333. Cộng cả hai số thêm 2 thì hiệu không đổi!','989 - 656 = 333.'),
+          mq(2,'How many triangles are there in the following figure?',['A. 6','B. 8','C. 10','D. 11','E. 12'],'E','Đếm từ tam giác đơn (5), ghép 2 (4), ghép 3 (2), ghép 5 (1).','5 + 4 + 2 + 1 = 12 hình tam giác.','t3_tri'),
+          mq(3,'After multiplying a number by 5, I got 40. What was the number I started with?',['A. 5','B. 6','C. 7','D. 8','E. 9'],'D','40 : 5 = 8.','40 : 5 = 8.'),
+          mq(4,'The product of 3 numbers is 72. If two of the numbers are 2 and 4, what is the third number?',['A. 6','B. 7','C. 8','D. 9','E. 10'],'D','2 × 4 = 8; 72 : 8 = 9.','72 : (2 × 4) = 9.'),
+          mq(5,'Which fraction represents the colored parts to the whole?',['A. one-quarter','B. two-thirds','C. one-half','D. one-fourth','E. one-twice'],'C','Tô màu 2 trên 4 tam giác bằng nhau = 1/2.','2/4 = 1/2 (one-half).','t3_frac'),
+          mq(6,'How many cubes are there in the following figure?',['A. 10','B. 11','C. 12','D. 13'],'A','Đếm tầng 1 có 7 khối, tầng 2 có 2 khối, tầng 3 có 1 khối.','7 + 2 + 1 = 10 khối lập phương.','t3_cubes'),
+          mq(7,'What operation signs must replace ○ and □ so that 4 + 5 + 6 = 2 ○ 5 □ 5 is correct?',['A. + and ×','B. × and -','C. + and ÷','D. × and ÷','E. × and +'],'E','Vế trái = 15. Thử 2 × 5 + 5 = 15.','2 × 5 + 5 = 15 (E).'),
+          mq(8,'Bill is standing on number 2. He jumps 5 steps to the right then 8 steps to the right. Where is he now?',['A. Number 4','B. Number 7','C. Number 10','D. Number 13','E. Number 15'],'E','2 + 5 + 8 = 15.','2 + 5 + 8 = 15.'),
+          mq(9,'After sharing his candies with 5 friends (6 candies each), Charlie had 4 candies left. How many at first?',['A. 20','B. 26','C. 34','D. 36','E. 38'],'C','5 × 6 + 4 = 34.','5 × 6 + 4 = 34 viên kẹo.'),
+          mq(10,'Find the perimeter of square C, given perimeters of square A = 12 cm and square B = 24 cm.',['A. 24 cm','B. 28 cm','C. 32 cm','D. 36 cm','E. 40 cm'],'D','Cạnh A = 3 cm, cạnh B = 6 cm ⇒ cạnh C = 3 + 6 = 9 cm.','Chu vi C = 9 × 4 = 36 cm.','t3_squares'),
+          mq(11,'Andrew is 32nd from the left and 41st from the right. Find the total number of students.',['A. 78','B. 72','C. 68','D. 73','E. 63'],'B','32 + 41 − 1 = 72.','32 + 41 − 1 = 72 học sinh.'),
+          mq(12,'How many times does the digit 9 occur between 1 to 100?',['A. 5','B. 10','C. 15','D. 20','E. 25'],'D','10 lần ở hàng đơn vị + 10 lần ở hàng chục = 20 lần.','Xuất hiện 20 lần.'),
+          mq(13,'Bag 1 has 89 biscuits. Bag 2 has 5 fewer than Bag 1. Bag 3 has 9 more than Bag 2. Total?',['A. 103','B. 253','C. 266','D. 273','E. 301'],'C','Túi 2 = 84, Túi 3 = 93.','89 + 84 + 93 = 266 bánh.'),
+          mq(14,'A farmer delivers 5 boxes of eggs each day. Each box holds 12 eggs. How many eggs each day?',['A. 60','B. 50','C. 40','D. 30','E. 17'],'A','5 × 12 = 60.','5 × 12 = 60 quả trứng.'),
+          mq(15,'Linh is 148 cm tall and Nam is 13 cm taller than her. What is their total height?',['A. 319 cm','B. 3 dm and 10 cm','C. 3 m and 9 cm','D. 320 cm','E. 33 dm and 10 cm'],'C','Nam cao 161 cm. Tổng = 309 cm = 3 m 9 cm.','148 + 161 = 309 cm = 3 m 9 cm.'),
+          mq(16,'Week 1: Nick uses 16 spoons of sugar. Each week after, he halves it. How much in week 3?',['A. 1','B. 2','C. 3','D. 4','E. 5'],'D','Tuần 2: 8; Tuần 3: 4.','Tuần 3 dùng 4 thìa đường.'),
+          mq(17,'Four cats have 16 legs. How many pairs of legs do 9 cats have?',['A. 10','B. 12','C. 14','D. 16','E. 18'],'E','Mỗi con mèo có 2 ĐÔI chân (4 chân).','9 con mèo có 9 × 2 = 18 đôi chân.'),
+          mq(18,'Sammy left home at 7:30 p.m and arrived at 8:10 p.m. How long did it take?',['A. 40 minutes','B. 30 minutes','C. 1 hour and 10 minutes','D. 20 minutes','E. 50 minutes'],'A','Từ 7:30 đến 8:00 là 30 phút, cộng thêm 10 phút.','30 + 10 = 40 phút.'),
+          mq(19,'Which letter comes next? B, E, H, K, N, ?',[ 'A. Letter M','B. Letter O','C. Letter Q','D. Letter R','E. Letter P'],'C','Mỗi chữ cái cách nhau 3 vị trí (+3).','N(14) + 3 = 17 là chữ Q.'),
+          mq(20,'If "pen" is called "pencil", "pencil" is called "eraser" and "eraser" is called "book", what is used to erase?',['A. Pen','B. Pencil','C. Eraser','D. Book','E. Nothing'],'D','Cục tẩy (eraser) được gọi là "book".','Dùng "Book".'),
+          mq(21,'If Kevin spins the wheel, which letter is least likely to come?',['A. Letter S','B. Letter T','C. Letter Q','D. Letter R','E. Letter P'],'A','Chữ cái xuất hiện ít ô nhất trên vòng quay (S chỉ có 1 ô).','Chữ S chỉ có 1 ô nên ít khả năng nhất.','t3_wheel'),
+          mq(22,'Mark < Joey; Mark > Bill > Jimmy; Daniel > Jimmy; Joey > Daniel. Who is the tallest?',['A. Mark','B. Joey','C. Bill','D. Jimmy','E. Daniel'],'B','Joey cao hơn cả Mark và Daniel, mà Mark và Daniel cao hơn những người còn lại.','Joey cao nhất.'),
+          mq(23,'What is the value of each shape (🟠, 🟦, 🔺)?',['A. 5; 4; 3','B. 8; 3; 6','C. 6; 4; 12','D. 8; 4; 12','E. 4; 8; 12'],'D','5🟠 = 40 ⇒ 🟠=8; 🟠=2🟦 ⇒ 🟦=4; 2🟦+2🟠=24=2🔺 ⇒ 🔺=12.','🟠=8, 🟦=4, 🔺=12 (D).','t3_scales'),
+          mq(24,'What is the missing number?',['A. 6','B. 9','C. 5','D. 1','E. 4'],'B','Quy luật: số dưới trái + số dưới phải − số trên = số ở giữa.','6 + 5 − 2 = 9.','t3_numtri'),
+          tq(25,'How many straight cuts do you need to cut a round pizza into 8 equal slices?',['4'],'Mỗi nhát cắt qua tâm chia đôi bánh thành 2 phần ⇒ 4 nhát được 8 miếng.','Cần 4 nhát cắt qua tâm.'),
+          tq(26,'90 students (girls = 2 × boys). Jay ranked 14th from top, 10 girls ahead of Jay. How many boys are after Jay?',['26'],'Có 30 bạn nam. Trước Jay có 13 bạn (10 nữ ⇒ 3 nam). Jay là nam thứ 4.','Số bạn nam = 90 : 3 = 30. Sau Jay có: 30 − 3 − 1 = 26 bạn nam.'),
+          tq(27,'Katerina has 4 boxes of 10 cookies each. Is it possible to share equally with her 5 friends (6 people total)? (Yes / No)',['No','Không'],'40 chiếc bánh chia cho 6 người có chia hết không?','40 không chia hết cho 6 nên không thể chia đều (No).'),
+          tq(28,'Lily was meant to arrive at 7:45 a.m, but arrived at 8:14 a.m. How many minutes late was she?',['29','29 minutes'],'Từ 7:45 đến 8:00 là 15 phút, cộng 14 phút.','15 + 14 = 29 phút.'),
+          tq(29,'The sum of present ages of 4 students is 34 years. What will be their total age after 5 years?',['54','54 years'],'Sau 5 năm, mỗi bạn tăng 5 tuổi ⇒ 4 bạn tăng 20 tuổi.','34 + 4×5 = 54 tuổi.'),
+          tq(30,'Which letter replaces the question mark?',['Z'],'Tổng 3 số ở góc = thứ tự chữ cái (6+4+4=14→N; 4+1+7=12→L; 5+6+10=21→U).','10 + 6 + 10 = 26 → chữ cái thứ 26 là Z.','t3_puzzle')
+        ]
+      },
+      {
+        id: 't4', title: 'Topic 4', sub: 'ITMC Practice (30 câu)', emoji: '🎈',
+        questions: [
+          mq(1,'The difference of 578 - 245 is equal to the sum of:',['A. 121+212','B. 245+34','C. 211+123','D. 124+156','E. 145+213'],'A','578 - 245 = 333.','121 + 212 = 333.'),
+          mq(2,'Ruler 1 is 10 cm, Ruler 2 is 20 cm. Ruler 3 equals the total of the first two. Total length of all three?',['A. 30 cm','B. 40 cm','C. 50 cm','D. 60 cm','E. 70 cm'],'D','Thước 3 dài 30 cm ⇒ Tổng = 10 + 20 + 30.','10 + 20 + 30 = 60 cm.'),
+          mq(3,'How many triangles are there in this diagram?',['A. 9','B. 10','C. 11','D. 12','E. 13'],'B','Đếm các tam giác có đỉnh C, đỉnh A và tam giác MNB.','Có 10 tam giác: ACQ, AQM, CQP, MNB, ACP, ACM, ACB, CMN, CMB, APB.','t4_tri'),
+          mq(4,'From digits 3, 6, 8, Linda makes two 2-distinct-digit numbers. Biggest difference?',['A. 30','B. 40','C. 50','D. 60','E. 70'],'C','Số lớn nhất 86, số nhỏ nhất 36.','86 − 36 = 50.'),
+          mq(5,'Jim has 60 balls. Day 1 he sold 14, Day 2 he sold 15. How many left?',['A. 46','B. 45','C. 50','D. 31','E. 39'],'D','60 − 14 − 15.','60 − 29 = 31 quả bóng.'),
+          mq(6,'Nam has 35 marbles. Hung has 4 fewer than Nam and 5 more than Bao. Total marbles?',['A. 44','B. 92','C. 50','D. 97','E. 87'],'B','Hùng = 31, Bảo = 26.','35 + 31 + 26 = 92 viên bi.'),
+          mq(7,'Who got the most candies?',['A. Lucas','B. Henry','C. Sophia','D. Mia','E. Linda'],'C','Xem hàng dài nhất trên biểu đồ.','Sophia có 7 hình kẹo (140 viên) — nhiều nhất.','t4_candy'),
+          mq(8,'Linda says: "The movie will be shown 15 minutes later." If the movie is at 18:45, what time is it now?',['A. 18:00','B. 18:15','C. 18:30','D. 17:45','E. 18:35'],'C','18:45 trừ 15 phút.','18:30.'),
+          mq(9,'23 balls: 3 red, 4 green, 8 blue, 3 yellow, 5 purple. Which color has the most chance to be picked?',['A. Red','B. Green','C. Blue','D. Yellow','E. Purple'],'C','Màu nào có nhiều bóng nhất?','Màu xanh dương (Blue) có 8 quả — nhiều nhất.'),
+          mq(10,'Jane is 9 and John is 5. How old will John be when Jane is 15?',['A. 11 years old','B. 12 years old','C. 13 years old','D. 14 years old','E. 15 years old'],'A','Hiệu số tuổi là 4.','15 − 4 = 11 tuổi.'),
+          mq(11,'Find the missing number: 1, 2, 6, 24, …, 720',['A. 100','B. 120','C. 140','D. 160','E. 180'],'B','Quy luật: ×2, ×3, ×4, ×5, ×6.','24 × 5 = 120.'),
+          mq(12,'Which shape can be made with 10 cubes?',['A. A','B. B','C. C','D. D','E. E'],'B','Đếm số khối từng hình (nhớ các khối bị che ở tầng dưới).','Hình B gồm đúng 10 khối lập phương.','t4_cubes'),
+          mq(13,'A square paper with perimeter 48 cm is cut into 3 equal rectangles. Perimeter of each rectangle?',['A. 12','B. 18','C. 24','D. 32','E. 40'],'D','Cạnh hình vuông = 12 cm ⇒ HCN có dài 12 cm, rộng 4 cm.','(12 + 4) × 2 = 32 cm.','t4_cut3'),
+          mq(14,'School starts at 8:00 am: 3h morning + 2h break + 2h 30m afternoon. End time?',['A. 1:30 pm','B. 2:30 pm','C. 3:30 pm','D. 4:30 pm','E. 5:30 pm'],'C','8:00 + 7 giờ 30 phút = 15:30 (3:30 pm).','3:30 pm.'),
+          mq(15,'3 wrappers = 1 sweet. Ali buys 7 sweets. Biggest number of sweets he can get?',['A. 7','B. 8','C. 9','D. 10','E. 11'],'D','7 vỏ đổi 2 kẹo (dư 1 vỏ) → 3 vỏ đổi thêm 1 kẹo nữa!','7 + 2 + 1 = 10 viên kẹo.'),
+          mq(16,'Jane writes "STUDENTS" four times. How many times does she write the letter S?',['A. 7','B. 8','C. 9','D. 10','E. 11'],'B','Mỗi từ STUDENTS có 2 chữ S.','2 × 4 = 8 lần.'),
+          mq(17,'Find A: 7 x A = 3 × 8 + 4 x 8',['A. 3','B. 4','C. 5','D. 7','E. 8'],'E','3×8 + 4×8 = 7×8.','A = 8.'),
+          mq(18,'Monday is on 14th August, so what is the day on 24th August?',['A. Monday','B. Tuesday','C. Wednesday','D. Thursday','E. Friday'],'D','Cách nhau 10 ngày (10 chia 7 dư 3).','Thứ Hai + 3 ngày = Thứ Năm (Thursday).'),
+          mq(19,'An takes marbles in order: red, blue, yellow until 20 marbles. How many yellow?',['A. 6','B. 7','C. 8','D. 9','E. 10'],'A','20 : 3 = 6 nhóm dư 2 (đỏ, xanh).','Có 6 viên bi vàng.'),
+          mq(20,'Difference is 37, subtrahend is the smallest 2-digit number (10). Minuend?',['A. 47','B. 48','C. 49','D. 50','E. 51'],'A','37 + 10 = 47.','47.'),
+          mq(21,'Jason puts cupcakes into 5 boxes of 5, with 3 left. If each box has 4 cupcakes, how many boxes needed?',['A. 4','B. 5','C. 6','D. 7','E. 8'],'D','Tổng số bánh = 5×5 + 3 = 28.','28 : 4 = 7 hộp.'),
+          mq(22,'Find the missing number:',['A. 4','B. 5','C. 6','D. 7','E. 8'],'A','Tổng 4 số trong mỗi hình tròn đều bằng 25.','25 − (5 + 6 + 10) = 4.','t4_circles'),
+          mq(23,'5 equal boxes of candies. Take 8 from each box → remaining equals 3 boxes at first. Candies per box?',['A. 20','B. 30','C. 40','D. 50','E. 60'],'A','Số kẹo lấy ra (40 viên) bằng đúng 2 hộp!','40 : 2 = 20 viên kẹo.'),
+          mq(24,'Linda and her brother are queuing: 13 people in front, 4 behind. Total people?',['A. 19','B. 20','C. 21','D. 22','E. 23'],'A','13 + 2 + 4 = 19.','19 người.'),
+          tq(25,'Find the 22nd term of: 4, 11, 18, 25, ...',['151'],'Khoảng cách là 7. Số thứ 22 = 4 + 21 × 7.','4 + 21 × 7 = 151.'),
+          tq(26,'Joe has $31 to buy items of $2, $3, $5, $7 (at least 1 each, no leftovers). How many ways?',['9'],'Mua mỗi thứ 1 cái hết $17, còn $14 để mua thêm các món $2, $3, $5, $7.','Số cách chia $14 theo ($7,$5,$3,$2): có tổng cộng 9 cách.'),
+          tq(27,'This year A+B=60. 2 years ago B+C=60. 3 years from now A+C=60. How old is A this year?',['25'],'Hiện nay: A+B=60, B+C=64, A+C=54 ⇒ 2(A+B+C)=178 ⇒ A+B+C=89.','A = 89 − 64 = 25 tuổi.'),
+          tq(28,'25 boys: 16 football, 12 basketball, 10 volleyball; none in all 3; 5 in F&B, 3 in B&V. How many in F&V?',['5'],'Tổng lượt tham gia = 16+12+10 = 38. Số bạn tham gia 2 môn = 38 − 25 = 13.','F&V = 13 − 5 − 3 = 5 bạn.'),
+          tq(29,'Blue pens = 2 × Green pens. Take 6 blue and 4 green each time; when green is empty, 6 blue are left. Total pens?',['36'],'Mỗi lần lấy tỉ lệ 6:4, muốn hết cùng lúc phải lấy 8 xanh dương. Mỗi lần dư 2 xanh dương ⇒ đã lấy 6:2 = 3 lần.','3 lần × 4 xanh lá = 12 xanh lá ⇒ 24 xanh dương. Tổng = 36 bút.'),
+          tq(30,'Linda can buy 15 pencils or 9 pens. She buys 10 pencils for $30. How much does 1 pen cost?',['5','$5'],'1 bút chì giá $3 ⇒ tổng tiền là 15×3 = $45.','Giá 1 bút mực = 45 : 9 = $5.')
+        ]
+      },
+      {
+        id: 't5', title: 'Topic 5', sub: 'ITMC Practice (30 câu)', emoji: '🍀',
+        questions: [
+          tq(1,'Look at the picture. Find the value of a leaf (🍃).',['7'],'Thay (2 Hoa + 1 Lá = 20) vào dòng 2 ⇒ 2 Lá + 20 = 34.','2 Lá = 14 ⇒ 1 Lá = 7.','t5_flower'),
+          tq(2,'Find the value of 2 x 5 + 10 + 30 – (2 x 5 + 10)?',['30'],'Hai cụm (2×5+10) triệt tiêu nhau!','Còn lại 30.'),
+          tq(3,'Peter is 10 now. His mother will be 40 when Peter is 15. How old is his mother now?',['35'],'5 năm nữa mẹ 40 tuổi ⇒ hiện nay 40 − 5.','35 tuổi.'),
+          tq(4,'Miss Kate gives 16 smiley stickers equally to 2 pupils. How many does each get?',['8'],'16 : 2 = 8.','8 nhãn dán.'),
+          tq(5,'Iced tea price is $7, material cost is $5. Sold 9 cups. How much profit?',['18','$18'],'Lãi mỗi cốc $2 ⇒ 9 cốc lãi 9 × 2.','$18.'),
+          tq(6,'Find A + B + C in: AB + AB + AB + AB = CA',['14'],'4 × AB = CA (số có 2 chữ số) ⇒ A=2, B=3 (23×4=92).','A=2, B=3, C=9 ⇒ Tổng = 14.'),
+          tq(7,'Mouse Ron enters top-left and leaves bottom-right without stepping on any square twice. Max pieces of cheese?',['21'],'Đi vòng qua tất cả các ô có thể trong mê cung 6×6 (không đi vào ngõ cụt).','Đường đi dài nhất ăn được tối đa 21 miếng phô mai.','t5_maze'),
+          mq(8,'The 1st of May was Tuesday. Which day of the week was 20th of May?',['A. Sunday','B. Saturday','C. Monday','D. Wednesday','E. Tuesday'],'A','19 chia 7 dư 5. Thứ Ba + 5 = Chủ Nhật.','Sunday.'),
+          mq(9,'From digits 6, 7, 8, 9, make two 2-distinct-digit numbers. Biggest difference?',['A. 30','B. 31','C. 32','D. 33','E. 34'],'B','98 − 67 = 31.','31.'),
+          mq(10,'Sum of 99 and the least 2-digit even number (10)?',['A. 100','B. 88','C. 89','D. 90','E. None of the above'],'E','99 + 10 = 109.','109 → None of the above.'),
+          mq(11,'In the given figure, how many triangles are there?',['A. 15','B. 16','C. 17','D. 18','E. 30'],'D','Mỗi tầng ngang có 3+2+1 = 6 tam giác; có 3 tầng!','6 × 3 = 18 tam giác.','t5_tri'),
+          mq(12,'Smallest number when omitting one digit from 987?',['A. 97','B. 98','C. 87','D. 78','E. 89'],'C','Bỏ chữ số 9 để còn 87.','87.'),
+          mq(13,'1, 1, 2, 3, 5, 8, 13, 21, ... How many even numbers in the first 12 numbers?',['A. 2','B. 4','C. 3','D. 5','E. 10'],'B','Cứ 3 số (Lẻ, Lẻ, Chẵn) có 1 số chẵn ⇒ 12 : 3 = 4.','4 số chẵn.'),
+          mq(14,'Mai finished at 8:30 am and must wait at least 7 hours. Earliest time to start?',['A. 12:00 am','B. 10:30 am','C. 11:00 am','D. 3:30 pm','E. 6:30 pm'],'D','8:30 + 7 giờ = 15:30 (3:30 pm).','3:30 pm.'),
+          mq(15,'How many numbers from 10 to 99 have digit 3?',['A. 20','B. 19','C. 18','D. 17','E. 16'],'C','Hàng đơn vị có 9 số (13..93), hàng chục có 10 số (30..39), trừ 33.','9 + 10 − 1 = 18 số.'),
+          mq(16,'How many people saw Sky Rise in the first 3 days?',['A. 350','B. 150','C. 200','D. 250','E. 300'],'D','(8 + 10 + 7) × 10 = 250.','250 người.','t5_visitors'),
+          mq(17,'Ticket price is $5. How much more did the theater earn on Day 3 than Day 4?',['A. $200','B. $150','C. $100','D. $50','E. $0'],'D','Ngày 3 hơn Ngày 4 là 1 hình = 10 người ⇒ 10 × $5 = $50.','$50.','t5_visitors'),
+          mq(18,'A + B = 969. A is 50 less than the greatest 3-digit number (999). Find B.',['A. 10','B. 20','C. 30','D. 40','E. 50'],'B','A = 949 ⇒ B = 969 − 949 = 20.','20.'),
+          mq(19,'A and B are different digits (0–9). Biggest result of AB − BA?',['A. 80','B. 81','C. 82','D. 72','E. 63'],'D','B không thể là 0 vì BA là số 2 chữ số ⇒ A=9, B=1 ⇒ 91 − 19 = 72.','72.'),
+          mq(20,'990 nickels − 370 nickels − 212 nickels = ?',['A. 408','B. 480','C. 450','D. 508','E. 620'],'A','990 − 582 = 408.','408.'),
+          mq(21,'How many kilometers did Lucy cycle around the path?',['A. 20 km','B. 26 km','C. 21 km','D. 27 km','E. 25 km'],'B','Cạnh trái = 1+7 = 8 km; đáy = 5−4 = 1 km.','5 + 1 + 4 + 7 + 1 + 8 = 26 km.','t5_bike'),
+          mq(22,'Mary is 1m 16cm tall. Larry is 1m 30cm tall. Who is taller and by how much?',['A. Mary is 16cm taller','B. Larry is 14cm taller','C. Larry 14cm shorter','D. Mary is 13cm shorter','E. Mary is 12cm taller'],'B','130 − 116 = 14 cm.','Larry cao hơn 14 cm.'),
+          mq(23,'Which of the following is a regular octagon?',['A. A','B. B','C. C','D. D','E. E'],'E','Octagon là hình 8 cạnh đều.','Hình E.','t5_octagon'),
+          mq(24,'2 weeks and 3 days = ? days',['A. 15 days','B. 13 days','C. 17 days','D. 12 days','E. 14 days'],'C','2×7 + 3 = 17.','17 ngày.'),
+          mq(25,'After picking up 25 students, 17 remain. Total students?',['A. 42','B. 24','C. 32','D. 23','E. 53'],'A','25 + 17 = 42.','42 học sinh.'),
+          mq(26,'1 DVD records 2 hours. How many hours for 10 DVDs?',['A. 20 hours','B. 12 hours','C. 10 hours','D. 21 hours','E. 22 hours'],'A','10 × 2 = 20.','20 giờ.'),
+          mq(27,'400L poured in; splits equally at each fork. How many liters reach Y?',['A. 500','B. 200','C. 250','D. 300','E. None'],'D','Chia đôi 200-200; bên trái chia tiếp 100 vào X, 100 vào giữa → Y nhận 100 + 200 = 300L.','300 lít.','t5_pipes'),
+          mq(28,'Which shape CANNOT be made from the 4 cardboard pieces?',['A. A','B. B','C. C','D. D','E. E'],'E','Tổng 4 mảnh có 3 đầu lồi và 3 đầu lõm (bằng nhau), nên phần lộ ra ngoài phải có số đầu lồi = số đầu lõm!','Hình E có 3 đầu lồi và 1 đầu lõm nên không thể ghép được.','t5_pieces'),
+          mq(29,'Four of the 5 numbers make a correct addition. Which number remains?',['A. 17','B. 30','C. 49','D. 96','E. 167'],'E','17 + 30 + 49 = 96 ⇒ dư số 167.','167.','t5_cards'),
+          mq(30,'30 min to bake + 1h to prepare, done at 15:00. Start time?',['A. 13:00','B. 13:30','C. 16:30','D. 16:00','E. 14:00'],'B','15:00 − 1 giờ 30 phút = 13:30.','13:30.')
+        ]
+      },
+      {
+        id: 't6', title: 'Topic 6', sub: 'ITMC Practice (30 câu)', emoji: '🎨',
+        questions: [
+          tq(1,'2 science books and 3 history books. Ways to read a history book first, then a science book?',['6'],'3 × 2 = 6.','6 cách.'),
+          tq(2,'Fill the missing operator (+, -, x, ÷): 10 ÷ 2 + 5 ___ 6 + 11 = 46',['×','x','*'],'5 + (5 × 6) + 11 = 46.','Dấu nhân (×).'),
+          tq(3,'Walk 30 min, drive half the time (15 min). Latest time to leave to arrive by 8:00?',['7:45','7:45 am'],'8:00 − 15 phút.','7:45.'),
+          tq(4,'Total mass of Mary, Peter, Jane is 142 kg. Mary = 43 kg, Peter = 57 kg. Jane\'s mass?',['42','42 kg'],'142 − (43 + 57).','42 kg.'),
+          tq(5,'Which number needs to be put into the circle?',['20'],'Tính ngược: 5 × 2 × 2 = 20.','20.','t6_flow'),
+          tq(6,'4 gold bars, 1 counterfeit is heavier. Minimum weightings on a balance scale to guarantee finding it?',['2'],'Cân 2 vs 2 (lần 1) → lấy bên nặng hơn cân 1 vs 1 (lần 2).','2 lần cân.'),
+          mq(7,'Difference between 46 and 29?',['A. 17','B. 18','C. 19','D. 20','E. 21'],'A','46 − 29 = 17.','17.'),
+          mq(8,'5 sandwiches, paid $50, change $35. Cost of 1 sandwich?',['A. $5','B. $7','C. $3','D. $8','E. $6'],'C','5 cái hết $15 ⇒ 1 cái giá $3.','$3.'),
+          mq(9,'20 cards numbered 1..20. Add numbers containing digit 6 to score. Highest score?',['A. 20','B. 21','C. 22','D. 23','E. 24'],'C','Chỉ có 2 thẻ chứa chữ số 6 là 6 và 16.','6 + 16 = 22.'),
+          mq(10,'Starts at 10:30 a.m, lasts 1 hour 35 minutes. End time?',['A. 11:35','B. 11:50','C. 12:00','D. 12:05','E. 12:30'],'D','10:30 + 1h35m = 12:05.','12:05.'),
+          mq(11,'Which figure has the largest area?',['A. A','B. B','C. C','D. D','E. E'],'A','Đếm số ô vuông (ghép các nửa ô): A = 10 ô lớn nhất.','Hình A (10 ô vuông).','t6_area'),
+          mq(12,'24 dm 5 cm + 17 dm 5 cm = ?',['A. 42 dm','B. 41 dm','C. 41 dm 5 cm','D. 42 dm 5 cm','E. None'],'A','5cm + 5cm = 10cm = 1dm ⇒ 41 + 1 = 42 dm.','42 dm.'),
+          mq(13,'How many trees did Bobby plant in week 3?',['A. 6 trees','B. 7 trees','C. 12 trees','D. 13 trees','E. 14 trees'],'D','6.5 hình cây × 2 = 13 cây.','13 trees.','t6_trees'),
+          mq(14,'In which week did he plant the fewest trees?',['A. Week 1','B. Week 2','C. Week 3','D. Week 4','E. Week 5'],'A','Week 1 chỉ có 3 hình (6 cây).','Week 1.','t6_trees'),
+          mq(15,'Rectangular frame 80 cm × 60 cm. Flowers every 10 cm around. How many flowers?',['A. 26','B. 27','C. 28','D. 29','E. 30'],'C','Chu vi = (80+60)×2 = 280 cm. Chia cho 10 cm = 28 bông.','28 bông hoa.'),
+          mq(16,'1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 = ?',['A. 45','B. 46','C. 47','D. 48','E. 49'],'A','(1+9) + (2+8) + (3+7) + (4+6) + 5 = 45.','45.'),
+          mq(17,'Which of the following is NOT true for the figure below?',['A. No equal sides','B. Ellipse','C. No symmetry','D. 6 sides','E. Hexagon'],'B','Đây là hình đa giác 6 cạnh, không phải hình bầu dục (Ellipse).','Ellipse (B).','t6_bowtie'),
+          mq(18,'48 adults, 12 fewer kids (36), 6 boys. How many girls?',['A. 30','B. 33','C. 23','D. 36','E. 54'],'A','36 − 6 = 30.','30 bé gái.'),
+          mq(19,'At least how many bars have to be moved to make space for 1 more bar?',['A. 1','B. 2','C. 3','D. 4','E. 5'],'B','Chỉ cần trượt 2 thanh gỗ (1 thanh ngang trên sang trái và 1 thanh dọc giữa lên trên).','2 thanh.','t6_bars'),
+          mq(20,'Today is Wed July 7. From tomorrow, 90-day course; exam right after last day. Day of exam?',['A. Monday','B. Tuesday','C. Wednesday','D. Friday','E. Sunday'],'C','Ngày thi cách hôm nay 90 + 1 = 91 ngày. 91 chia hết cho 7!','Thứ Tư (Wednesday).'),
+          mq(21,'55 apples in 5 baskets. Apples in each basket?',['A. 10','B. 11','C. 12','D. 13','E. 14'],'B','55 : 5 = 11.','11 quả táo.'),
+          mq(22,'A is 3 less than 200 (197), B is 59 more than 200 (259). A + B = ?',['A. 456','B. 400','C. 462','D. 350','E. 460'],'A','197 + 259 = 456.','456.'),
+          mq(23,'Two 6-face dice make a 2-digit number. Biggest difference between largest and smallest?',['A. 53','B. 54','C. 55','D. 56','E. 57'],'C','Lớn nhất 66, nhỏ nhất 11 ⇒ 66 − 11 = 55.','55.'),
+          mq(24,'Find the perimeter of the shape:',['A. 108 yd','B. 109 yd','C. 110 yd','D. 111 yd','E. 112 yd'],'A','Ngang tổng = 2×(10+6+10) = 52; Dọc tổng = 2×(5+18+5) = 56.','52 + 56 = 108 yd.','t6_cross'),
+          mq(25,'Class starts in 20 min, lasts 90 min, finishes at 4:30 p.m. What time did Peter say?',['A. 14:00','B. 14:40','C. 15:00','D. 15:30','E. 14:30'],'B','16:30 − 110 phút (1h50m) = 14:40.','14:40.'),
+          mq(26,'Anna tossed a fair coin. Most likely to happen?',['A. Head','B. Neither','C. Tail','D. Both','E. Either head or tail'],'E','Chắc chắn 100% sẽ ra hoặc sấp hoặc ngửa (Either head or tail).','E.'),
+          mq(27,'Find A + B + C + D in: AB + A = CDC',['A. 8','B. 9','C. 10','D. 11','E. 12'],'E','92 + 9 = 101 ⇒ A=9, B=2, C=1, D=0.','9 + 2 + 1 + 0 = 12.'),
+          mq(28,'How many squares does the 3rd figure have more than the 1st?',['A. 8','B. 12','C. 13','D. 14','E. 11'],'C','Hình 3 có 9+4+1 = 14 hình vuông; Hình 1 có 1 hình vuông.','14 − 1 = 13.','t6_grids'),
+          mq(29,'How many numbers from 10 to 99 have digit 4?',['A. 20','B. 19','C. 18','D. 17','E. 16'],'C','9 + 10 − 1 = 18.','18 số.'),
+          mq(30,'Greatest 2-digit number with digit sum 10?',['A. 82','B. 91','C. 73','D. 64','E. 19'],'B','Chữ số hàng chục lớn nhất là 9 ⇒ 91.','91.')
+        ]
+      },
+      {
+        id: 't7', title: 'Topic 7', sub: 'ITMC Practice G2 (50 câu)', emoji: '📚',
+        questions: [
+          tq(1,'An even 3-digit number has digit 3 in hundreds place, digit 7 in tens place, and is greater than 376. What is the number?',['378'],'Số chẵn > 376 có dạng 37_.','378.',null,'Phần 1: Numbers (Câu 1–10)'),
+          tq(2,'Given x: multiply by 2, subtract 52, divide by 4, final result is 150. Find x.',['326'],'Tính ngược: (150 × 4 + 52) : 2.','(600 + 52) : 2 = 326.'),
+          tq(3,'How many distinct 3-digit even numbers (with distinct digits) can be formed from 2, 3, 6, 9?',['12'],'Hàng đơn vị có 2 cách chọn (2 hoặc 6); 2 chữ số còn lại có 3×2 = 6 cách.','2 × 3 × 2 = 12 số (nếu cho lặp chữ số là 32).'),
+          tq(4,'Difference is the least 2-digit number with digit sum 11 (29); subtrahend is 85. Find minuend.',['114'],'29 + 85 = 114.','114.'),
+          tq(5,'Find the product of X and Y:',['160'],'Số dưới = tích 2 số trên ⇒ X=8, Y=20.','8 × 20 = 160.','t7_blocks'),
+          tq(6,'97, 212, 99, 214, 101, A, B. Difference of sum of digits in A and sum of digits in B?',['5'],'Dãy xen kẽ: A=216 (tổng chữ số 9), B=103 (tổng chữ số 4).','9 − 4 = 5.'),
+          tq(7,'How many even numbers from 120 to 2020 are there?',['951'],'(2020 − 120) : 2 + 1.','951 số chẵn.'),
+          tq(8,'Star − 135 = 13 × 5. When Star is divided by 4, the result is:',['50'],'Star = 65 + 135 = 200.','200 : 4 = 50.'),
+          tq(9,'If 2 + 4 + 6 + 8 + 10 + 12 + 14 + 16 + 18 is divided by 4, what is the remainder?',['2'],'Tổng = 90; 90 : 4 = 22 dư 2.','Số dư là 2.'),
+          tq(10,'4-digit number: hundreds=5, tens is 3 more than hundreds, ones is between 0 and 2, thousands is 4 less than tens.',['4581'],'Hàng trăm 5, chục 8, đơn vị 1, nghìn 4.','4581.'),
+          tq(11,'Find the sum: 1 + 2 + 3 + ... + 50',['1275'],'50 × 51 : 2.','1275.',null,'Phần 2: Mental Calculation (Câu 11–15)'),
+          tq(12,'Calculate: 27 + 318 + 206 + 133 + 782 + 34',['1500'],'Ghép cặp tròn trăm: (27+133)+(318+782)+(206+34).','160 + 1100 + 240 = 1500.'),
+          tq(13,'Calculate: 512 + 374 – 312 – 174 + 13',['413'],'(512−312) + (374−174) + 13.','200 + 200 + 13 = 413.'),
+          tq(14,'Find a: a x 53 + a x 57 – a x 10 = 75 x 8 x 11',['66'],'100 × a = 600 × 11 = 6600.','a = 66.'),
+          tq(15,'A = 67, B = 33. Find C: 13 x A + B x 13 = 2 x C + 300',['500'],'13 × (67+33) = 1300 = 2C + 300 ⇒ 2C = 1000.','C = 500.'),
+          tq(16,'Missing 2 numbers: 1, 2, 4, 8, 16, (…), (…)',['32, 64','32,64','32 64'],'Nhân đôi mỗi lần.','32, 64.',null,'Phần 3: Patterns (Câu 16–20)'),
+          tq(17,'Missing 2 numbers: 32, 13, 30, 16, 28, 19, 26, 22, (…), (…)',['24, 25','24,25','24 25'],'Hai dãy xen kẽ: giảm 2 (32,30,28,26,24) và tăng 3 (13,16,19,22,25).','24, 25.'),
+          tq(18,'Find the missing number:',['3'],'Tổng 4 số trong mỗi hình tròn = 30.','30 − (2 + 5 + 20) = 3.','t7_circles'),
+          tq(19,'Missing 2 numbers: 8, 1, 11, 4, 14, 7, 17, 10, (…), (…)',['20, 13','20,13','20 13'],'Cả hai dãy xen kẽ đều tăng 3.','20, 13.'),
+          tq(20,'Missing 2 numbers: 2, 5, 11, 23, 47, (…), (…)',['95, 191','95,191','95 191'],'Số sau = số trước × 2 + 1.','95, 191.'),
+          {n:21,t:'Place all 4 Captain Salamanders on the 4×4 board so that none share the same row, column, or diagonal!',tp:'salamander',a:['valid'],h:'Mỗi hàng và mỗi cột chỉ có đúng 1 chú kỳ nhông, và không nằm trên cùng đường chéo!',e:'Ví dụ 1 đáp án đúng: Hàng 1 cột 2, Hàng 2 cột 4, Hàng 3 cột 1, Hàng 4 cột 3 (hoặc đối xứng).',sec:'Phần 4: Logic (Câu 21–25)'},
+          tq(22,'Ben has 5 different cakes and is allowed to eat 2. How many ways to choose 2 different cakes?',['10'],'5 × 4 : 2 = 10.','10 cách chọn.'),
+          tq(23,'I am an even number between (67 + 1) and (75 - 4). What am I?',['70'],'Số chẵn giữa 68 và 71.','70.'),
+          tq(24,'If PEACH is equivalent to HCAEP, what number is equivalent to 46378?',['87364'],'Viết ngược lại các chữ số.','87364.'),
+          {n:25,t:'Put the numbers 1, 2, 3, 4, 5, 6 and 7 into the 7 circles so that each straight line of 3 numbers adds up to the same total!',tp:'star7',a:['valid'],h:'Đặt số 4 (hoặc 1, hoặc 7) vào ô chính giữa, rồi ghép các cặp số đối diện có tổng bằng nhau!',e:'Ví dụ: Ô giữa = 4; 3 cặp đối diện là (1,7), (2,6), (3,5) → mỗi hàng có tổng bằng 12.'},
+          tq(26,'How many line segments are there?',['14'],'Đếm số đoạn trên mỗi đường thẳng: 2 đường chéo (mỗi đường 3 đoạn), đáy trên (3 đoạn), và 5 đoạn đơn.','3 + 3 + 3 + 5 = 14 đoạn thẳng.','t7_seg','Phần 5: Geometry (Câu 26–35)'),
+          tq(27,'How many quadrilaterals are there in the figure?',['5'],'Gồm: ABCF, BCFE, BCFD, ABCD, CFEG.','Có 5 hình tứ giác: ABCF, BCFE, BCFD, ABCD, CFEG.','t7_quads'),
+          tq(28,'Name 3 collinear points in the figure (e.g. A, O, C):',['A, O, C','AOC','A,O,C','B, O, D','BOD','B,O,D'],'3 điểm thẳng hàng nằm trên cùng 1 đường chéo.','A, O, C (hoặc B, O, D). Nối thêm AD và BC sẽ tạo thành 3 tứ giác.','t7_hourglass'),
+          tq(29,'Find the perimeter of the shaded shape (each grid square is 1 cm):',['12','12cm','12 cm'],'Đếm từng cạnh viền xung quanh hình chữ T.','3 + 2 + 1 + 1 + 1 + 1 + 1 + 2 = 12 cm.','t7_shaded'),
+          tq(30,'Each side of a square calendar is 14 cm. Perimeter?',['56','56cm','56 cm'],'14 × 4.','56 cm.'),
+          tq(31,'A sand volleyball court is 9 m wide and 17 m long. Perimeter?',['52','52m','52 m'],'(9 + 17) × 2.','52 m.'),
+          tq(32,'Perimeter of rectangular ink pad is 20 cm, length is 6 cm. Width?',['4','4cm','4 cm'],'20 : 2 − 6.','4 cm.'),
+          tq(33,'Rectangle width = 8 cm, length is 3 times width. Perimeter?',['64','64cm','64 cm'],'Dài = 24 cm ⇒ (24 + 8) × 2.','64 cm.'),
+          tq(34,'Rectangle length = 12 m; 3 × width = 2 × length. Perimeter?',['40','40m','40 m'],'3 × rộng = 24 ⇒ rộng = 8 m ⇒ (12 + 8) × 2.','40 m.'),
+          tq(35,'Garden is 4 feet by 3 feet. Perimeter?',['14','14 feet','14ft'],'(4 + 3) × 2.','14 feet.'),
+          tq(36,'Certificate is 19 cm × 29 cm; frame costs $1 per cm. Total cost?',['96','$96'],'Chu vi = (19 + 29) × 2 = 96 cm.','$96.',null,'Phần 6: Word Problems (Câu 36–50)'),
+          tq(37,'Candies > 50 and < 70, divisible by both 5 and 3. How many?',['60'],'Chia hết cho 15 trong khoảng 50..70.','60 viên kẹo.'),
+          tq(38,'1 pizza costs 304 baht and has 8 pieces. Cost for 200 students (1 piece each)?',['7600','7600 baht'],'Cần 200 : 8 = 25 bánh pizza ⇒ 25 × 304.','7600 baht.'),
+          tq(39,'Total 39 kg: pork 7 kg, chicken 2 kg more than pork, fruit 12 kg more than chicken. Vegetables?',['2','2kg','2 kg'],'Gà = 9 kg, trái cây = 21 kg ⇒ Rau = 39 − (7+9+21).','2 kg.'),
+          tq(40,'Grandma 64, Mom 33, Me 9. In how many years will sum of ages be 157?',['17','17 years'],'Hiện tại tổng = 106. Cần tăng 51 tuổi; mỗi năm 3 người tăng 3 tuổi.','51 : 3 = 17 năm.'),
+          tq(41,'Dolls cost 10 baht. Day 1: 16, Day 2: +9 (25), Day 3: 10 fewer than D1+D2 (31), Day 4: same as D2 (25). Total money?',['970','970 baht'],'Tổng số búp bê = 16+25+31+25 = 97.','97 × 10 = 970 baht.'),
+          tq(42,'42 chickens and some rabbits. Chicken legs are 16 more than rabbit legs. How many rabbits?',['17'],'Chân gà = 84 ⇒ chân thỏ = 68 ⇒ số thỏ = 68 : 4.','17 con thỏ.'),
+          tq(43,'72 ducks and some rabbits have 200 eyes total. How many rabbit legs altogether?',['112'],'200 mắt = 100 con ⇒ 28 con thỏ ⇒ 28 × 4.','112 chân thỏ.'),
+          tq(44,'Jane takes 16 min per document. Needs 5 copies by 12:15 p.m. Start time?',['10:55','10:55 am','10:55 a.m'],'5 × 16 = 80 phút = 1 giờ 20 phút.','12:15 − 1 giờ 20 phút = 10:55.'),
+          tq(45,'Usually leaves 7:05, reaches 7:35 (30 min). Today left 20 min later and took 30 min more. Arrival time?',['8:25','8:25 am'],'Rời nhà 7:25, đi hết 60 phút.','8:25.'),
+          tq(46,'Henry had $100. Spent $22 Mon, $12 less Tue ($10), $25 more than Mon on Wed ($47). Saved?',['21','$21'],'100 − (22 + 10 + 47).','$21.'),
+          tq(47,'6 bank notes (500, 100, 50, 20 baht), at least one of each. Greatest total value?',['1670','1670 baht'],'Chọn 3 tờ 500 + 1 tờ 100 + 1 tờ 50 + 1 tờ 20.','1670 baht.'),
+          tq(48,'$3 total: Mon spent $1.20 (5×20c + 2×10c), Tue spent 50c less ($0.70), left $0.30. Spent on Wed?',['0.8','$0.80','0.80','80c'],'3.00 − 1.20 − 0.70 − 0.30.','$0.80 (80 cents).'),
+          tq(49,'Kenny took 30 min. Shirley took 30 min more (60 min) and started at 4:15 p.m. Finish time?',['5:15','5:15 pm','5:15 p.m'],'4:15 + 1 giờ.','5:15 p.m.'),
+          tq(50,'18 red, 9 blue (half of red). Each pupil gets 3 blue, 7 green, some red. Total balloons?',['48'],'Số học sinh = 9 : 3 = 3 ⇒ 21 bóng xanh lá. Tổng = 18 + 9 + 21.','48 quả bóng.')
+        ]
+      },
+      {
+        id: 't8', title: 'Topic 8', sub: 'ITMC Part 1–3 (29 câu)', emoji: '🏆',
+        questions: [
+          mq(1,'If 1 + 3 + 5 + 7 + 9 + 11 + 13 + 15 + 17 + 19 is divided by 5, what is the remainder?',['A. 0','B. 1','C. 2','D. 3','E. 4'],'A','Tổng 10 số lẻ đầu tiên = 100.','100 chia hết cho 5 ⇒ dư 0.',null,'Part 1 (Câu 1–12)'),
+          mq(2,'Which result is a 3-digit number with all distinct even digits?',['A. 94 × 3','B. 123 + 234 + 345 − 456','C. 429 + 23 − 97','D. (45 + 62) × 2','E. 234 × 3'],'B','Tính B: 123 + 234 + 345 − 456 = 246.','246 có 3 chữ số chẵn khác nhau.'),
+          mq(3,'How many statements are true?\n(1) 3×3×3×3×3 = 243\n(2) 10,000 = 2×5×10×10\n(3) 5 times 13 = 65\n(4) 7+7+7+7+7+7+7 = 7×7',['A. 1','B. 2','C. 3','D. 4','E. All'],'C','Câu (2) sai vì 2×5×10×10 = 1000.','Có 3 câu đúng: (1), (3), (4).'),
+          mq(4,'In a 20-sided polygon, find the sum of the number of vertices and the number of sides.',['A. 36','B. 38','C. 40','D. 42','E. 44'],'C','20 đỉnh + 20 cạnh = 40.','40.'),
+          mq(5,'Five squares of sides 7, 6, 4, 5, 9 cm are arranged side by side. What is the perimeter?',['A. 82','B. 84','C. 86','D. 88','E. 90'],'C','Ngang = 2×(7+6+4+5+9) = 62; Dọc = 7+1+2+1+4+9 = 24.','62 + 24 = 86 cm.','t8_squares'),
+          mq(6,'T, M, C are 3 equal squares forming a rectangle of perimeter 72 cm. Area of square T?',['A. 72','B. 81','C. 90','D. 100','E. 110'],'B','Chu vi = 8 cạnh hình vuông ⇒ 1 cạnh = 9 cm.','Diện tích = 9 × 9 = 81.','t8_tmc'),
+          mq(7,'Pattern: 1×2, 6, 3×4, 20, 5×6, 42, ... What is the 12th term?',['A. 12 × 13','B. 132','C. 120','D. 10 × 11','E. 86'],'A','Số thứ n là n × (n+1) ⇒ số thứ 12 là 12 × 13 (156).','12 × 13.'),
+          mq(8,'T+T=72, T+M=87, M−C=22. Remainder when (T+M+C) is divided by 7?',['A. 3','B. 4','C. 1','D. 6','E. 2'],'B','T=36, M=51, C=29 ⇒ Tổng = 116.','116 : 7 = 16 dư 4.'),
+          mq(9,'1, 2, 4, 6, 7, 18, 10, 54, T, M, C. Find T + M + C.',['A. 99','B. 109','C. 119','D. 191','E. 209'],'D','Vị trí lẻ +3 (T=13, C=16); vị trí chẵn ×3 (M=162).','13 + 162 + 16 = 191.'),
+          mq(10,'Students with score ≤ 60 must attend intensive class. How many do NOT have to attend?',['A. 28','B. 36','C. 69','D. 72','E. 90'],'B','Cộng số học sinh điểm 61–80 và 81–100.','20 + 16 = 36 học sinh.','t8_table'),
+          mq(11,'Hats cost 150 baht. Mon: 12, Tue: 17, Wed: 10, Thu: 17, Fri: 10. Total money?',['A. 7,400','B. 8,200','C. 8,700','D. 9,900','E. 10,050'],'D','Tổng số mũ = 66 ⇒ 66 × 150.','9,900 baht.'),
+          mq(12,'Cards 71, 72, 73, 74, 75. Draw 2 cards at random. Ways that their product is odd?',['A. 7','B. 6','C. 5','D. 4','E. 3'],'E','Cả 2 thẻ phải lẻ (chọn 2 từ 71, 73, 75).','3 cách.'),
+          mq(13,'Find the value of 9997 × 9999.',['A. 99963','B. 999603','C. 9996003','D. 99960003','E. 999600003'],'D','(10000−3)(10000−1) = 100000000 − 40000 + 3.','99960003.',null,'Part 2 (Câu 13–24)'),
+          mq(14,'T ♥ M ♥ C = (T×M + 1) ÷ C. Find 14 ♥ 12 ♥ (12 ♥ 14 ♥ 13).',['A. 10','B. 12','C. 14','D. 13','E. 15'],'D','12 ♥ 14 ♥ 13 = (168+1):13 = 13 ⇒ 14 ♥ 12 ♥ 13 = 13.','13.'),
+          mq(15,'32 chickens and some pigs. Chicken legs are 28 more than pig legs. How many pigs?',['A. 13','B. 12','C. 11','D. 10','E. 9'],'E','Chân gà = 64 ⇒ chân lợn = 36 ⇒ 36 : 4 = 9.','9 con lợn.'),
+          mq(16,'Three shaded regions each inside a 2×2 square (each covers half the square). Which is true?',['A. Fig 1 > Fig 2','B. Fig 2 > Fig 3','C. All shaded areas are equal','D. Fig 1 > Fig 3','E. None'],'C','Cả 3 hình đều có diện tích tô bóng bằng nhau.','C.'),
+          mq(17,'Ten cubes are glued in a line. Every unglued face is painted. Total painted faces?',['A. 36','B. 38','C. 40','D. 42','E. 44'],'D','10×4 (mặt xung quanh) + 2 (hai đầu) = 42.','42 mặt.','t8_cubes10'),
+          mq(18,'How many numbers from 50 to 120 are odd numbers?',['A. 39','B. 37','C. 35','D. 31','E. 26'],'C','Từ 51 đến 119: (119−51):2 + 1.','35 số lẻ.'),
+          mq(19,'How many 4-digit numbers from permuting digits of 2019?',['A. 24','B. 20','C. 18','D. 16','E. 12'],'C','Chữ số đầu khác 0 (3 cách) × 3 × 2 × 1.','18 số.'),
+          mq(20,'How many numbers from 50 to 120 are odd numbers with all distinct digits?',['A. 39','B. 37','C. 35','D. 31','E. 26'],'E','35 số lẻ trừ đi các số lặp chữ số (55, 77, 99, 101, 111, 113, 115, 117, 119 → 9 số).','35 − 9 = 26 số.'),
+          mq(21,'Jack leaves 6:30, reaches 7:05 (35m). Today left 15m later and took 30m more. Reached school at?',['A. 7.55','B. 7.50','C. 7.45','D. 7.40','E. 7.35'],'B','Rời nhà 6:45, đi hết 65 phút ⇒ 7:50.','7.50.'),
+          mq(22,'Amounts: 11, 12, 13, 14 baht. Tom < Jane, Joe > Tom, John = Jane − 3. Tom has?',['A. 12 baht','B. 13 baht','C. 14 baht','D. 15 baht','E. Cannot be made'],'A','Jane=14, John=11 ⇒ Tom và Joe là 12, 13 mà Joe > Tom ⇒ Tom = 12.','12 baht.'),
+          mq(23,'Sets: 20, 15, 10, 5. A=20 or 5; B≠5; C=odd; D=15. How many does B receive?',['A. 20','B. 15','C. 10','D. 5','E. Cannot be made'],'C','D=15 ⇒ C=5 (số lẻ còn lại) ⇒ A=20 ⇒ B=10.','10 quyển.'),
+          mq(24,'B.E. 2548 = A.D. 2005. Malee\'s mother was born in B.E. 2515. What A.D. year?',['A. 1972','B. 1975','C. 1978','D. 1982','E. 1985'],'A','Lấy năm B.E. trừ 543.','2515 − 543 = 1972.'),
+          tq(25,'P = sum of positive integers ≤ 100 leaving remainder 1 when ÷3; Q = sum of those divisible by 3. Find P − Q.',['34'],'P có 34 số (1,4..100), Q có 33 số (3,6..99): ghép (4-3)+(7-6)+...+(100-99) + 1 = 34.','34.',null,'Part 3 (Câu 25–29)'),
+          tq(26,'Rectangle ABCD has area 2019 and perimeter 900. Each side is increased by 1 cm. New area?',['2470'],'a + b = 450. Diện tích mới = ab + a + b + 1.','2019 + 450 + 1 = 2470.'),
+          tq(27,'M is the largest of 13 consecutive positive integers whose sum is divisible by 197. Minimum M?',['203'],'Tổng = 13 × (M − 6) chia hết cho 197 ⇒ nhỏ nhất M − 6 = 197.','M = 203.'),
+          tq(28,'6 notes (500, 100, 50, 20 baht), at least 1 each. Smallest total value?',['710','710 baht'],'500 + 100 + 50 + 3×20.','710 baht.'),
+          tq(29,'m < 2018 < n are 4-digit numbers with distinct digits and digit sum 11. Minimum n − m?',['216'],'Số lớn nhất < 2018 là m = 1820; nhỏ nhất > 2018 là n = 2036.','2036 − 1820 = 216.')
+        ]
+      },
+      {
+        id: 't9', title: 'Topic 9', sub: 'ITMC Full + Bonus (30 câu)', emoji: '🚀',
+        questions: [
+          mq(1,'Calculate: 14 + 38 + 26 + 12 + 15.',['A. 90','B. 95','C. 100','D. 105','E. 110'],'D','(14+26) + (38+12) + 15 = 40 + 50 + 15.','105.',null,'Part 1 (Câu 1–12)'),
+          mq(2,'What is the greatest 2-digit number?',['A. 100','B. 99','C. 50','D. 10','E. 51'],'B','Số lớn nhất có 2 chữ số là 99.','99.'),
+          mq(3,'17 boys in class 2A; girls are 8 more than boys. Total students?',['A. 9','B. 25','C. 26','D. 34','E. 42'],'E','Nữ = 25 ⇒ Tổng = 17 + 25.','42 học sinh.'),
+          mq(4,'How many triangles are there in the figure below?',['A. 3','B. 4','C. 5','D. 6','E. 7'],'C','3 tam giác nhỏ + 1 tam giác ghép 2 ở đáy + 1 tam giác lớn.','5 tam giác.','t9_tri'),
+          mq(5,'How many liters of milk did Tom drink in March and April altogether?',['A. 50 liters','B. 46 liters','C. 35 liters','D. 15 liters','E. 10 liters'],'A','(7 + 3) × 5 = 50 lít.','50 liters.','t9_milk'),
+          mq(6,'In which month did Tom drink the most?',['A. January','B. February','C. March','D. April','E. Both B and D'],'C','Tháng 3 có 7 chai sữa (35 lít).','March.','t9_milk'),
+          mq(7,'How many more liters did Tom need in January to equal March?',['A. 5 liters','B. 10 liters','C. 15 liters','D. 20 liters','E. 25 liters'],'B','Hơn 2 chai = 10 lít.','10 liters.','t9_milk'),
+          mq(8,'The sum of 35 and a number is 60. What is the number?',['A. 25','B. 95','C. 15','D. 30','E. 40'],'A','60 − 35 = 25.','25.'),
+          mq(9,'Which player stands farthest from player P?',['A. Q','B. R','C. S','D. T','E. U'],'B','Đường chéo PR là đoạn dài nhất trong hình chữ nhật.','R.','t9_field'),
+          mq(10,'Given 2A + A9 = 73. What is digit A?',['A. 4','B. 3','C. 7','D. 5','E. 1'],'A','A + 9 tận cùng là 3 ⇒ A = 4 (24 + 49 = 73).','4.'),
+          mq(11,'A equals 4 pieces of B. How many A equal 20 pieces of B?',['A. 5','B. 6','C. 7','D. 8','E. 9'],'A','20 : 4 = 5.','5.','t9_wood'),
+          mq(12,'How many odd numbers are there from 1 to 50?',['A. 5','B. 20','C. 50','D. 45','E. 25'],'E','50 : 2 = 25.','25 số lẻ.'),
+          mq(13,'Lucas did 18 pages in morning, 6 fewer in afternoon (12), and 20 left. Total pages?',['A. 40','B. 42','C. 44','D. 50','E. 60'],'D','18 + 12 + 20 = 50.','50 trang.',null,'Part 2 (Câu 13–24)'),
+          mq(14,'Let ® = 12, © = 34, ⮾ = 56. Which statement is true?',['A. © − 12 = ®','B. ® + © = 56','C. © + 32 = ⮾','D. ® + © + ⮾ = 92','E. ⮾ − © − ® = 10'],'E','56 − 34 − 12 = 10.','E.'),
+          mq(15,'A man cuts 3 pieces of log (2 cuts) in 2 minutes. How many minutes to cut 6 pieces (5 cuts)?',['A. 2','B. 3','C. 4','D. 5','E. 6'],'D','Mỗi lần cắt mất 1 phút ⇒ 5 lần cắt mất 5 phút.','5 phút.'),
+          mq(16,'What is the 25th shape in the repeating pattern?',['A. Pentagon (⬠)','B. Square (□)','C. Triangle (△)','D. Circle (○)','E. None'],'A','25 : 4 = 6 dư 1 ⇒ hình đầu tiên (Ngũ giác).','Hình ngũ giác (A).','t9_pat'),
+          mq(17,'Find the shaded area (each small square = 1 square unit):',['A. 20','B. 21','C. 22','D. 23','E. 24'],'D','Đếm số ô vuông được tô bóng trên lưới.','23 ô vuông.','t9_grid23'),
+          mq(18,'Next two numbers: 19, 21, 25, 31, 39, …, …',['A. 42, 54','B. 43, 55','C. 45, 57','D. 47, 59','E. 49, 61'],'E','Quy luật +2, +4, +6, +8, +10, +12.','39+10=49; 49+12=61.'),
+          mq(19,'Swap two cards in "89 - 57 = 26" to make a right subtraction (Note: in original print, 6 & 9 or 83-57=26):',['A. 8 and 7','B. 5 and 2','C. 2 and 7','D. 6 and 9','E. 8 and 2'],'D','Lưu ý: đề gốc in nhầm 89-57=26 (đúng là 89-57=32 hoặc 83-57=26).','Chọn D (đề gốc có lỗi in ấn số 6/9 và 3).'),
+          mq(20,'How many WRONG statements among:\n1. Triangles < 5\n2. Quadrilaterals > 5\n3. No rectangle\n4. Triangles < Quadrilaterals\n5. Rectangles > Triangles',['A. 0','B. 1','C. 2','D. 3','E. 4'],'C','Có 4 tam giác, 1 hình chữ nhật ở giữa và >5 tứ giác ⇒ câu 3 và 5 sai!','2 câu sai.','t9_trap'),
+          mq(21,'Smallest 2-digit number whose sum of digits is 6?',['A. 10','B. 12','C. 15','D. 24','E. 33'],'C','Hàng chục nhỏ nhất là 1 ⇒ 15.','15.'),
+          mq(22,'How many different paths from X to Z?',['A. 1','B. 2','C. 3','D. 4','E. 5'],'C','Qua Y có 1×2 = 2 đường + 1 đường đi thẳng phía dưới = 3.','3 đường đi.','t9_paths'),
+          mq(23,'Spent $20 in morning, half of rest in afternoon, $15 left. Money received from mother?',['A. $50','B. $55','C. $60','D. $65','E. $70'],'A','Tính ngược: 15 × 2 + 20 = $50.','$50.'),
+          mq(24,'Pencil $7, rubber $11. Total $50 without change (buys both). How many pencils?',['A. 3','B. 5','C. 2','D. 6','E. 4'],'E','4 × $7 + 2 × $11 = 28 + 22 = $50.','4 chiếc bút chì.'),
+          tq(25,'Find x: (x + 1) + (x + 2) + (x + 3) = 24',['6'],'3x + 6 = 24 ⇒ 3x = 18.','x = 6.',null,'Part 3 & Bonus (Câu 25–30)'),
+          tq(26,'John, Nick, Jane, Luke and Sara hugged each other. How many hugs?',['10'],'5 × 4 : 2 = 10.','10 cái ôm.'),
+          tq(27,'10 flowers (roses > violets). Maximum number of violets?',['4'],'Hoa hồng nhiều hơn hoa tím nên hoa tím tối đa 4 bông (hồng 6 bông).','4 bông.'),
+          tq(28,'10 red, 5 green, 15 black pencils. Without looking, at least how many to surely get 1 green?',['26'],'Trường hợp xấu nhất lấy hết 10 đỏ + 15 đen, rồi thêm 1 cây nữa!','10 + 15 + 1 = 26 chiếc.'),
+          tq(29,'Equal number of rabbits and chickens; total 18 legs. How many rabbits?',['3'],'1 cặp (1 thỏ + 1 gà) có 6 chân ⇒ 18 : 6 = 3.','3 con thỏ.'),
+          tq(30,'[BONUS] Cut one number from the 1..10 strip so that Product(Left) = Product(Right). Which number?',['7'],'Thử cắt số 7: Trái = 1×2×3×4×5×6 = 720; Phải = 8×9×10 = 720!','Số 7.','t9_strip')
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'itmc_grade2_review_v1';
+    let state = {
+      topicId: 't1',
+      mode: 'practice',
+      filter: 'all',
+      answers: {},
+      checked: {},
+      submitted: {},
+      bestScores: {},
+      hintsOpen: {},
+      explOpen: {}
+    };
+
+    let timerInterval = null;
+    let timeLeft = 3600;
+
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) state = { ...state, ...JSON.parse(s) };
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function getTopic() { return TOPICS.find(t => t.id === state.topicId) || TOPICS[0]; }
+
+    function norm(v) {
+      return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function validateSalamander(cells) {
+      if (!Array.isArray(cells) || cells.length !== 4) return false;
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          const [r1, c1] = cells[i], [r2, c2] = cells[j];
+          if (r1 === r2 || c1 === c2 || Math.abs(r1 - r2) === Math.abs(c1 - c2)) return false;
+        }
+      }
+      return true;
+    }
+
+    function validateStar7(vals) {
+      if (!Array.isArray(vals) || vals.length !== 7) return false;
+      const nums = vals.map(Number);
+      const set = new Set(nums);
+      if (set.size !== 7) return false;
+      for (let n of nums) if (!Number.isInteger(n) || n < 1 || n > 7) return false;
+      // index 0 is center; lines are (1,0,4), (2,0,5), (3,0,6)
+      const s1 = nums[1] + nums[0] + nums[4];
+      const s2 = nums[2] + nums[0] + nums[5];
+      const s3 = nums[3] + nums[0] + nums[6];
+      return s1 === s2 && s2 === s3;
+    }
+
+    function isAnswered(tid, q) {
+      const val = state.answers[tid]?.[q.n];
+      if (q.tp === 'salamander') return Array.isArray(val) && val.length === 4;
+      if (q.tp === 'star7') return Array.isArray(val) && val.length === 7 && val.every(x => String(x || '').trim() !== '');
+      return val !== undefined && String(val).trim() !== '';
+    }
+
+    function isCorrect(tid, q) {
+      const val = state.answers[tid]?.[q.n];
+      if (!isAnswered(tid, q)) return false;
+      if (q.tp === 'salamander') return validateSalamander(val);
+      if (q.tp === 'star7') return validateStar7(val);
+      const nv = norm(val);
+      return q.a.some(ans => norm(ans) === nv);
+    }
+
+    // =========================================================================
+    // 4. TIMER
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      if (state.mode !== 'test' || state.submitted[state.topicId]) return;
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) { timeLeft--; updateTimerDisplay(); }
+        else { stopTimer(); submitTest(); }
+      }, 1000);
+    }
+    function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    // =========================================================================
+    // 5. RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderTopics();
+      renderControls();
+      renderNavGrid();
+      renderBanner();
+      renderQuestions();
+      updateTotalStars();
+    }
+
+    function updateTotalStars() {
+      const total = Object.values(state.bestScores).reduce((sum, s) => sum + (s.stars || 0), 0);
+      document.getElementById('total-stars-display').textContent = total;
+    }
+
+    function renderTopics() {
+      document.getElementById('topic-selector').innerHTML = TOPICS.map(t => {
+        const active = t.id === state.topicId;
+        const best = state.bestScores[t.id];
+        const stars = best ? '⭐'.repeat(best.stars) : '☆☆☆';
+        return `
+          <button onclick="selectTopic('${t.id}')" class="btn-bounce text-left p-3 rounded-2xl border-2 transition-all ${
+            active ? 'bg-white border-sky-400 shadow-md ring-4 ring-sky-100' : 'bg-white/75 border-slate-200 hover:bg-white hover:border-sky-200'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">${t.emoji}</span>
+              <span class="text-[11px] font-extrabold text-amber-500">${stars}</span>
+            </div>
+            <div class="font-black text-sm text-slate-800 mt-1">${t.title}</div>
+            <div class="text-[11px] font-bold text-slate-500 truncate">${t.sub}</div>
+            <div class="text-[11px] font-extrabold mt-1 ${best ? 'text-emerald-600' : 'text-slate-400'}">
+              ${best ? `Tốt nhất: ${best.correct}/${best.total}` : 'Chưa chấm'}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderControls() {
+      const t = getTopic();
+      const isP = state.mode === 'practice';
+      const sub = !!state.submitted[t.id];
+
+      document.getElementById('btn-mode-practice').className = `btn-bounce px-3.5 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5 ${isP ? 'bg-sky-500 text-white shadow' : 'text-slate-600 hover:bg-sky-100'}`;
+      document.getElementById('btn-mode-test').className = `btn-bounce px-3.5 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5 ${!isP ? 'bg-indigo-500 text-white shadow' : 'text-slate-600 hover:bg-sky-100'}`;
+
+      ['all','unanswered','wrong'].forEach(f => {
+        const b = document.getElementById('flt-' + f);
+        b.className = `px-3 py-1.5 rounded-xl transition-all ${state.filter === f ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`;
+      });
+
+      const tb = document.getElementById('test-timer-box');
+      const sb = document.getElementById('btn-submit-test');
+      if (!isP && !sub) { tb.classList.remove('hidden'); tb.classList.add('flex'); sb.classList.remove('hidden'); }
+      else { tb.classList.add('hidden'); tb.classList.remove('flex'); sb.classList.add('hidden'); }
+
+      const total = t.questions.length;
+      const done = t.questions.filter(q => isAnswered(t.id, q)).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progress-label').textContent = `Tiến độ: ${done}/${total}`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('nav-topic-title').textContent = `${t.title} — ${t.sub}`;
+    }
+
+    function renderNavGrid() {
+      const t = getTopic();
+      const isP = state.mode === 'practice';
+      const sub = !!state.submitted[t.id];
+      document.getElementById('question-nav-grid').innerHTML = t.questions.map(q => {
+        const ans = isAnswered(t.id, q);
+        const chk = isP ? state.checked[t.id]?.[q.n] !== undefined : sub;
+        const ok = chk ? isCorrect(t.id, q) : false;
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        if (chk) cls = ok ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-rose-500 text-white border-rose-600';
+        else if (ans) cls = 'bg-sky-500 text-white border-sky-600';
+        return `<button onclick="scrollToQ(${q.n})" class="btn-bounce w-8 h-8 rounded-xl border font-extrabold text-xs flex items-center justify-center ${cls}">${q.n}</button>`;
+      }).join('');
+    }
+
+    function renderBanner() {
+      const t = getTopic();
+      const b = document.getElementById('test-result-banner');
+      if (state.mode === 'test' && state.submitted[t.id]) {
+        const total = t.questions.length;
+        const ok = t.questions.filter(q => isCorrect(t.id, q)).length;
+        const pct = Math.round((ok / total) * 100);
+        const stars = pct >= 90 ? 5 : pct >= 75 ? 4 : pct >= 60 ? 3 : pct >= 40 ? 2 : pct > 0 ? 1 : 0;
+        document.getElementById('result-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(5 - stars);
+        document.getElementById('result-title').textContent = pct >= 80 ? 'Xuất sắc quá con ơi! 🎉' : pct >= 50 ? 'Làm tốt lắm con yêu! 👏' : 'Cố gắng thêm chút nữa nhé! 💪';
+        document.getElementById('result-subtitle').textContent = `Con trả lời đúng ${ok}/${total} câu trong ${t.title}.`;
+        document.getElementById('result-score').textContent = `${pct}%`;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
+    }
+
+    function renderQuestions() {
+      const t = getTopic();
+      const isP = state.mode === 'practice';
+      const sub = !!state.submitted[t.id];
+      const container = document.getElementById('questions-container');
+
+      const filtered = t.questions.filter(q => {
+        if (state.filter === 'unanswered') return !isAnswered(t.id, q);
+        if (state.filter === 'wrong') {
+          const chk = isP ? state.checked[t.id]?.[q.n] !== undefined : sub;
+          return chk && !isCorrect(t.id, q);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center font-extrabold text-slate-500 card-shadow">Không có câu hỏi nào trong mục lọc này! 🎉</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(q => {
+        const key = `${t.id}_${q.n}`;
+        const val = state.answers[t.id]?.[q.n];
+        const chk = isP ? state.checked[t.id]?.[q.n] !== undefined : sub;
+        const ok = chk ? isCorrect(t.id, q) : false;
+        const dis = (!isP && sub) ? 'disabled' : '';
+        const borderCls = chk ? (ok ? 'border-emerald-300 ring-2 ring-emerald-100' : 'border-rose-300 ring-2 ring-rose-100') : 'border-sky-100';
+
+        let secHtml = q.sec ? `<div class="pt-2 pb-1 text-sm font-black text-indigo-700 uppercase tracking-wider flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>${q.sec}</div>` : '';
+
+        let inputHtml = '';
+        if (q.tp === 'mcq') {
+          inputHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${q.o.map((opt, idx) => {
+                const letter = ['A','B','C','D','E'][idx];
+                const sel = val === letter;
+                let cls = sel ? 'bg-indigo-500 text-white border-indigo-600 shadow' : 'bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200 hover:border-sky-300';
+                if (chk && letter === q.a[0]) cls = 'bg-emerald-500 text-white border-emerald-600 shadow';
+                else if (chk && sel && !ok) cls = 'bg-rose-500 text-white border-rose-600 shadow';
+                return `<button ${dis} onclick="selectMCQ(${q.n},'${letter}')" class="btn-bounce text-left px-4 py-3 rounded-2xl border-2 font-extrabold text-sm sm:text-base transition-all ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${isP ? `<div class="mt-3"><button onclick="checkQ(${q.n})" class="btn-bounce px-5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button></div>` : ''}
+          `;
+        } else if (q.tp === 'salamander') {
+          const placed = Array.isArray(val) ? val : [];
+          inputHtml = `
+            <div class="flex flex-col items-center gap-3">
+              <div class="grid grid-cols-4 gap-1.5 bg-amber-100 p-2 rounded-2xl border-2 border-amber-300">
+                ${[0,1,2,3].map(r=>[0,1,2,3].map(c=>{
+                  const has = placed.some(([pr,pc])=>pr===r&&pc===c);
+                  return `<button ${dis} onclick="toggleSalamander(${q.n},${r},${c})" class="w-14 h-14 rounded-xl border-2 font-black text-2xl flex items-center justify-center transition-all ${has?'bg-emerald-400 border-emerald-600 shadow':'bg-white border-amber-200 hover:bg-amber-50'}">${has?'🦎':''}</button>`;
+                }).join('')).join('')}
+              </div>
+              <div class="text-xs font-extrabold text-amber-700">Đã đặt: ${placed.length}/4 chú kỳ nhông (Nhấn vào ô để đặt hoặc gỡ)</div>
+              ${isP ? `<button onclick="checkQ(${q.n})" class="btn-bounce px-5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          `;
+        } else if (q.tp === 'star7') {
+          const arr = Array.isArray(val) ? val : ['','','','','','',''];
+          const pos = [[110,90],[60,25],[160,25],[25,90],[160,155],[60,155],[195,90]];
+          inputHtml = `
+            <div class="flex flex-col items-center gap-3">
+              <div class="relative w-[220px] h-[180px] bg-sky-50/50 rounded-2xl border border-sky-200">
+                <svg viewBox="0 0 220 180" class="absolute inset-0 w-full h-full pointer-events-none">
+                  <line x1="60" y1="25" x2="160" y2="155" stroke="#0284c7" stroke-width="3"/>
+                  <line x1="160" y1="25" x2="60" y2="155" stroke="#0284c7" stroke-width="3"/>
+                  <line x1="25" y1="90" x2="195" y2="90" stroke="#0284c7" stroke-width="3"/>
+                </svg>
+                ${pos.map(([x,y],i)=>`
+                  <input ${dis} type="text" maxlength="1" value="${arr[i]||''}" oninput="setStar7(${q.n},${i},this.value)"
+                    style="left:${x-20}px;top:${y-20}px"
+                    class="absolute w-10 h-10 rounded-full border-2 ${i===0?'border-amber-500 bg-amber-50':'border-sky-500 bg-white'} text-center font-black text-base text-indigo-900 outline-none focus:ring-2 focus:ring-sky-300"/>
+                `).join('')}
+              </div>
+              ${isP ? `<button onclick="checkQ(${q.n})" class="btn-bounce px-5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          `;
+        } else {
+          const sv = val ? String(val).replace(/"/g,'&quot;') : '';
+          inputHtml = `
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input ${dis} type="text" value="${sv}" placeholder="Nhập đáp án..."
+                oninput="handleText(${q.n},this.value)"
+                onkeydown="if(event.key==='Enter' && state.mode==='practice') checkQ(${q.n})"
+                class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:ring-4 focus:ring-sky-100 outline-none font-extrabold text-base text-indigo-900 bg-slate-50/60"/>
+              ${isP ? `<button onclick="checkQ(${q.n})" class="btn-bounce px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          `;
+        }
+
+        const fb = chk ? (ok
+          ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm">🎉 Chính xác! Con giỏi quá!</div>`
+          : `<div class="mt-3 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-extrabold text-sm">💡 Chưa đúng rồi! Đáp án: <span class="px-2 py-0.5 bg-white rounded border border-rose-200 text-rose-600">${q.tp==='salamander'||q.tp==='star7'?'Xem lời giải bên dưới':q.a[0]}</span></div>`
+        ) : '';
+
+        const showH = !!state.hintsOpen[key];
+        const showE = !!state.explOpen[key] || (!isP && sub);
+
+        return `
+          ${secHtml}
+          <article id="q-${q.n}" class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border-2 ${borderCls} print-break">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-black text-xs sm:text-sm">Câu ${q.n}</span>
+                ${chk ? (ok ? '<span class="text-emerald-600 font-black text-xs">✓ Đúng</span>' : '<span class="text-rose-600 font-black text-xs">✗ Sai</span>') : ''}
+              </div>
+              ${isP ? `
+                <div class="flex gap-1.5 no-print">
+                  <button onclick="toggleHint('${key}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
+                  <button onclick="toggleExpl('${key}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs border border-indigo-200">📖 Lời giải</button>
+                </div>` : ''}
+            </div>
+            <div class="mt-2.5 text-base font-extrabold text-slate-800 whitespace-pre-line leading-relaxed">${q.t}</div>
+            ${q.v && SVGS[q.v] ? `<div class="my-3 flex justify-center">${SVGS[q.v]()}</div>` : ''}
+            <div class="mt-3 no-print">${inputHtml}</div>
+            ${fb}
+            ${showH ? `<div class="mt-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold no-print">💡 <b>Gợi ý:</b> ${q.h}</div>` : ''}
+            ${showE ? `<div class="mt-2.5 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-sm font-bold">📖 <b>Lời giải:</b> ${q.e}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. INTERACTION HANDLERS
+    // =========================================================================
+    function selectTopic(id) {
+      state.topicId = id;
+      state.filter = 'all';
+      saveState();
+      if (state.mode === 'test' && !state.submitted[id]) { timeLeft = 3600; updateTimerDisplay(); startTimer(); }
+      else stopTimer();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      saveState();
+      if (m === 'test' && !state.submitted[state.topicId]) { timeLeft = 3600; updateTimerDisplay(); startTimer(); }
+      else stopTimer();
+      renderAll();
+    }
+
+    function setFilter(f) { state.filter = f; renderControls(); renderQuestions(); }
+
+    function selectMCQ(n, letter) {
+      const id = state.topicId;
+      if (!state.answers[id]) state.answers[id] = {};
+      state.answers[id][n] = letter;
+      if (state.checked[id]) delete state.checked[id][n];
+      saveState();
+      renderAll();
+    }
+
+    function handleText(n, val) {
+      const id = state.topicId;
+      if (!state.answers[id]) state.answers[id] = {};
+      state.answers[id][n] = val;
+      if (state.checked[id]) delete state.checked[id][n];
+      saveState();
+      renderControls();
+      renderNavGrid();
+    }
+
+    function toggleSalamander(n, r, c) {
+      const id = state.topicId;
+      if (!state.answers[id]) state.answers[id] = {};
+      let arr = Array.isArray(state.answers[id][n]) ? [...state.answers[id][n]] : [];
+      const idx = arr.findIndex(([pr, pc]) => pr === r && pc === c);
+      if (idx >= 0) arr.splice(idx, 1);
+      else if (arr.length < 4) arr.push([r, c]);
+      state.answers[id][n] = arr;
+      if (state.checked[id]) delete state.checked[id][n];
+      saveState();
+      renderAll();
+    }
+
+    function setStar7(n, idx, val) {
+      const id = state.topicId;
+      if (!state.answers[id]) state.answers[id] = {};
+      let arr = Array.isArray(state.answers[id][n]) ? [...state.answers[id][n]] : ['','','','','','',''];
+      arr[idx] = val.replace(/[^1-7]/g, '');
+      state.answers[id][n] = arr;
+      if (state.checked[id]) delete state.checked[id][n];
+      saveState();
+      renderControls();
+      renderNavGrid();
+    }
+
+    function checkQ(n) {
+      const t = getTopic();
+      if (!state.checked[t.id]) state.checked[t.id] = {};
+      state.checked[t.id][n] = true;
+      const okCount = t.questions.filter(q => state.checked[t.id]?.[q.n] && isCorrect(t.id, q)).length;
+      updateBest(t.id, okCount, t.questions.length);
+      saveState();
+      renderAll();
+    }
+
+    function toggleHint(k) { state.hintsOpen[k] = !state.hintsOpen[k]; renderQuestions(); }
+    function toggleExpl(k) { state.explOpen[k] = !state.explOpen[k]; renderQuestions(); }
+    function scrollToQ(n) { const el = document.getElementById('q-' + n); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+    function updateBest(id, correct, total) {
+      const pct = Math.round((correct / total) * 100);
+      const stars = pct >= 90 ? 5 : pct >= 75 ? 4 : pct >= 60 ? 3 : pct >= 40 ? 2 : pct > 0 ? 1 : 0;
+      const prev = state.bestScores[id];
+      if (!prev || correct > prev.correct) state.bestScores[id] = { correct, total, stars };
+    }
+
+    // =========================================================================
+    // 7. MODALS & CONFETTI
+    // =========================================================================
+    let modalCb = null;
+    function openModal(icon, title, msg, cb) {
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = msg;
+      modalCb = cb;
+      const m = document.getElementById('custom-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.add('hidden'); m.classList.remove('flex'); modalCb = null;
+    }
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => { if (modalCb) modalCb(); closeModal(); });
+
+    function openResetModal() {
+      const t = getTopic();
+      openModal('🔄', `Làm lại ${t.title}?`, 'Tất cả đáp án hiện tại của Topic này sẽ được xóa để con làm lại từ đầu nhé!', () => {
+        delete state.answers[t.id];
+        delete state.checked[t.id];
+        delete state.submitted[t.id];
+        timeLeft = 3600; updateTimerDisplay(); saveState();
+        if (state.mode === 'test') startTimer();
+        renderAll();
+      });
+    }
+
+    function openSubmitModal() {
+      const t = getTopic();
+      const done = t.questions.filter(q => isAnswered(t.id, q)).length;
+      openModal('🚀', 'Nộp bài thi thử?', `Con đã làm ${done}/${t.questions.length} câu. Nộp bài để xem kết quả nhé!`, submitTest);
+    }
+
+    function submitTest() {
+      stopTimer();
+      const t = getTopic();
+      state.submitted[t.id] = true;
+      const ok = t.questions.filter(q => isCorrect(t.id, q)).length;
+      updateBest(t.id, ok, t.questions.length);
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (ok / t.questions.length >= 0.5) launchConfetti();
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#38bdf8','#fbbf24','#34d399','#f472b6','#818cf8'];
+      const pts = Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*100,r:5+Math.random()*6,col:cols[Math.floor(Math.random()*5)],vx:(Math.random()-0.5)*4,vy:3+Math.random()*4,rot:Math.random()*360,vr:(Math.random()-0.5)*10}));
+      let f = 0;
+      (function anim() {
+        ctx.clearRect(0,0,c.width,c.height);
+        pts.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.col; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.4); ctx.restore(); });
+        if (++f < 140) requestAnimationFrame(anim); else ctx.clearRect(0,0,c.width,c.height);
+      })();
+    }
+
+    window.onload = function () {
+      loadState();
+      renderAll();
+      if (state.mode === 'test' && !state.submitted[state.topicId]) startTimer();
+    };
+  </script>
+</body>
+</html>
