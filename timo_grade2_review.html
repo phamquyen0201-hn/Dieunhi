@@ -1957,5 +1957,20 @@
       }
     };
   </script>
+  <!-- Nút quay về Trang chủ -->
+<style>
+  .btn-back-home {
+    position: fixed; bottom: 20px; left: 20px; z-index: 9999;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 16px; border-radius: 999px;
+    background: #2563eb; color: #fff; font-family: inherit;
+    font-weight: 700; font-size: 14px; text-decoration: none;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn-back-home:hover { background: #1d4ed8; transform: translateY(-2px); }
+  @media print { .btn-back-home { display: none !important; } }
+</style>
+<a href="./index.html" class="btn-back-home">🏠 Trang chủ</a>
 </body>
 </html>
