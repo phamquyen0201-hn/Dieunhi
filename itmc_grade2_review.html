@@ -1086,6 +1086,16 @@
       return val !== undefined && String(val).trim() !== '';
     }
 
+    function isAllAnswered(t) {
+      return t.questions.every(q => isAnswered(t.id, q));
+    }
+
+    function canShowSolutions(t) {
+      const allDone = isAllAnswered(t);
+      if (state.mode === 'practice') return allDone;
+      return !!state.submitted[t.id] && allDone;
+    }
+
     function isCorrect(tid, q) {
       const val = state.answers[tid]?.[q.n];
       if (!isAnswered(tid, q)) return false;
@@ -1233,7 +1243,17 @@
         return;
       }
 
-      container.innerHTML = filtered.map(q => {
+      const unlocked = canShowSolutions(t);
+      const answeredCount = t.questions.filter(q => isAnswered(t.id, q)).length;
+      const lockNoticeHtml = !unlocked
+        ? `<div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4 text-sm font-extrabold text-amber-900 no-print">
+             🔒 Lời giải chi tiết sẽ tự động mở khóa khi con hoàn thành tất cả <b>${t.questions.length}/${t.questions.length}</b> câu hỏi của ${t.title} (hiện tại: <b>${answeredCount}/${t.questions.length}</b>).
+           </div>`
+        : `<div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 text-sm font-extrabold text-emerald-800 no-print">
+             🎉 Con đã hoàn thành tất cả <b>${t.questions.length}/${t.questions.length}</b> câu hỏi của ${t.title}! Lời giải chi tiết đã được mở khóa.
+           </div>`;
+
+      container.innerHTML = lockNoticeHtml + filtered.map(q => {
         const key = `${t.id}_${q.n}`;
         const val = state.answers[t.id]?.[q.n];
         const chk = isP ? state.checked[t.id]?.[q.n] !== undefined : sub;
@@ -1297,7 +1317,7 @@
           inputHtml = `
             <div class="flex flex-wrap items-center gap-2.5">
               <input ${dis} type="text" value="${sv}" placeholder="Nhập đáp án..."
-                oninput="handleText(${q.n},this.value)"
+                id="input-${q.n}" oninput="handleText(${q.n},this.value)"
                 onkeydown="if(event.key==='Enter' && state.mode==='practice') checkQ(${q.n})"
                 class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-400 focus:ring-4 focus:ring-sky-100 outline-none font-extrabold text-base text-indigo-900 bg-slate-50/60"/>
               ${isP ? `<button onclick="checkQ(${q.n})" class="btn-bounce px-5 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
@@ -1311,7 +1331,7 @@
         ) : '';
 
         const showH = !!state.hintsOpen[key];
-        const showE = !!state.explOpen[key] || (!isP && sub);
+        const showE = unlocked && state.explOpen[key] !== false;
 
         return `
           ${secHtml}
@@ -1324,7 +1344,9 @@
               ${isP ? `
                 <div class="flex gap-1.5 no-print">
                   <button onclick="toggleHint('${key}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
-                  <button onclick="toggleExpl('${key}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs border border-indigo-200">📖 Lời giải</button>
+                  <button onclick="toggleExpl('${key}')" class="btn-bounce px-2.5 py-1 rounded-xl font-extrabold text-xs border ${
+                    unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                  }" title="${unlocked ? 'Ẩn/Hiện lời giải' : 'Hoàn thành tất cả các câu hỏi để xem lời giải'}">${unlocked ? (showE ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}</button>
                 </div>` : ''}
             </div>
             <div class="mt-2.5 text-base font-extrabold text-slate-800 whitespace-pre-line leading-relaxed">${q.t}</div>
@@ -1371,13 +1393,24 @@
     }
 
     function handleText(n, val) {
-      const id = state.topicId;
+      const t = getTopic();
+      const id = t.id;
+      const wasUnlocked = canShowSolutions(t);
       if (!state.answers[id]) state.answers[id] = {};
       state.answers[id][n] = val;
       if (state.checked[id]) delete state.checked[id][n];
       saveState();
       renderControls();
       renderNavGrid();
+      if (wasUnlocked !== canShowSolutions(t)) {
+        const activeId = document.activeElement?.id;
+        const pos = document.activeElement?.selectionStart;
+        renderQuestions();
+        if (activeId) {
+          const el = document.getElementById(activeId);
+          if (el) { el.focus(); if (pos !== null && pos !== undefined) el.setSelectionRange(pos, pos); }
+        }
+      }
     }
 
     function toggleSalamander(n, r, c) {
@@ -1394,7 +1427,9 @@
     }
 
     function setStar7(n, idx, val) {
-      const id = state.topicId;
+      const t = getTopic();
+      const id = t.id;
+      const wasUnlocked = canShowSolutions(t);
       if (!state.answers[id]) state.answers[id] = {};
       let arr = Array.isArray(state.answers[id][n]) ? [...state.answers[id][n]] : ['','','','','','',''];
       arr[idx] = val.replace(/[^1-7]/g, '');
@@ -1403,6 +1438,7 @@
       saveState();
       renderControls();
       renderNavGrid();
+      if (wasUnlocked !== canShowSolutions(t)) renderQuestions();
     }
 
     function checkQ(n) {
@@ -1416,7 +1452,16 @@
     }
 
     function toggleHint(k) { state.hintsOpen[k] = !state.hintsOpen[k]; renderQuestions(); }
-    function toggleExpl(k) { state.explOpen[k] = !state.explOpen[k]; renderQuestions(); }
+    function toggleExpl(k) {
+      const t = getTopic();
+      if (!canShowSolutions(t)) {
+        const done = t.questions.filter(q => isAnswered(t.id, q)).length;
+        openModal('🔒', 'Chưa mở khóa Lời giải', `Con mới hoàn thành ${done}/${t.questions.length} câu của ${t.title}. Hãy làm hết tất cả các câu hỏi để xem lời giải chi tiết nhé!`, null);
+        return;
+      }
+      state.explOpen[k] = state.explOpen[k] === false ? true : false;
+      renderQuestions();
+    }
     function scrollToQ(n) { const el = document.getElementById('q-' + n); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 
     function updateBest(id, correct, total) {
@@ -1459,7 +1504,10 @@
     function openSubmitModal() {
       const t = getTopic();
       const done = t.questions.filter(q => isAnswered(t.id, q)).length;
-      openModal('🚀', 'Nộp bài thi thử?', `Con đã làm ${done}/${t.questions.length} câu. Nộp bài để xem kết quả nhé!`, submitTest);
+      const msg = done < t.questions.length
+        ? `Con mới làm ${done}/${t.questions.length} câu. Lưu ý: cần hoàn thành đủ ${t.questions.length}/${t.questions.length} câu mới mở khóa được Lời giải chi tiết. Con vẫn muốn nộp bài chứ?`
+        : `Con đã hoàn thành cả ${t.questions.length}/${t.questions.length} câu! Nộp bài để xem kết quả và lời giải chi tiết nhé!`;
+      openModal('🚀', 'Nộp bài thi thử?', msg, submitTest);
     }
 
     function submitTest() {

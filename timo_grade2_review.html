@@ -1335,6 +1335,16 @@
       return userVal !== undefined && String(userVal).trim() !== '';
     }
 
+    function isAllAnswered(exam) {
+      return exam.questions.every(q => isQuestionAnswered(exam.id, q));
+    }
+
+    function canShowSolutions(exam) {
+      const allDone = isAllAnswered(exam);
+      if (state.mode === 'practice') return allDone;
+      return !!state.testSubmitted[exam.id] && allDone;
+    }
+
     // =========================================================================
     // 4. TIMER FOR TEST MODE
     // =========================================================================
@@ -1506,15 +1516,26 @@
       const exam = getCurrentExam();
       const isPractice = state.mode === 'practice';
       const submitted = !!state.testSubmitted[exam.id];
+      const allDone = isAllAnswered(exam);
+      const unlocked = canShowSolutions(exam);
+      const answeredCount = exam.questions.filter(q => isQuestionAnswered(exam.id, q)).length;
       const container = document.getElementById('questions-container');
 
-      container.innerHTML = exam.questions.map(q => {
+      const lockNoticeHtml = !unlocked
+        ? `<div class="bg-amber-50 border-2 border-amber-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold text-amber-900 no-print">
+             <span>🔒 Lời giải chi tiết sẽ tự động mở khóa khi con hoàn thành tất cả <b>${exam.questions.length}/${exam.questions.length}</b> câu hỏi (hiện tại: <b>${answeredCount}/${exam.questions.length}</b>).</span>
+           </div>`
+        : `<div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold text-emerald-800 no-print">
+             <span>🎉 Con đã hoàn thành tất cả <b>${exam.questions.length}/${exam.questions.length}</b> câu hỏi! Lời giải chi tiết đã được mở khóa cho toàn bộ bài làm.</span>
+           </div>`;
+
+      container.innerHTML = lockNoticeHtml + exam.questions.map(q => {
         const key = `${exam.id}_${q.num}`;
         const userVal = state.answers[exam.id]?.[q.num];
         const isChecked = isPractice ? state.checked[exam.id]?.[q.num] !== undefined : submitted;
         const correct = isChecked ? isQuestionCorrect(exam.id, q) : false;
         const showHint = !!state.hintsOpen[key];
-        const showExpl = !!state.explOpen[key] || (!isPractice && submitted);
+        const showExpl = unlocked && state.explOpen[key] !== false;
 
         let borderCls = 'border-sky-100';
         if (isChecked) {
@@ -1674,8 +1695,12 @@
                   <button onclick="toggleHint('${key}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">
                     💡 Gợi ý
                   </button>
-                  <button onclick="toggleExpl('${key}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs border border-indigo-200">
-                    📖 Lời giải
+                  <button onclick="toggleExpl('${key}')" class="btn-bounce px-3 py-1.5 rounded-xl font-extrabold text-xs border ${
+                    unlocked
+                      ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                      : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                  }" title="${unlocked ? 'Ẩn/Hiện lời giải' : 'Hoàn thành tất cả các câu hỏi để xem lời giải'}">
+                    ${unlocked ? (showExpl ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}
                   </button>
                 </div>
               ` : ''}
@@ -1751,13 +1776,24 @@
     }
 
     function handleTextInput(qNum, val) {
-      const examId = state.currentExamId;
+      const exam = getCurrentExam();
+      const examId = exam.id;
+      const wasUnlocked = canShowSolutions(exam);
       if (!state.answers[examId]) state.answers[examId] = {};
       state.answers[examId][qNum] = val;
       if (state.checked[examId]) delete state.checked[examId][qNum];
       saveState();
       renderModeControls();
       renderNavGrid();
+      if (wasUnlocked !== canShowSolutions(exam)) {
+        const activeId = document.activeElement?.id;
+        const pos = document.activeElement?.selectionStart;
+        renderQuestions();
+        if (activeId) {
+          const el = document.getElementById(activeId);
+          if (el) { el.focus(); if (pos !== null && pos !== undefined) el.setSelectionRange(pos, pos); }
+        }
+      }
     }
 
     function handleOptionSelect(qNum, val) {
@@ -1807,7 +1843,13 @@
     }
 
     function toggleExpl(key) {
-      state.explOpen[key] = !state.explOpen[key];
+      const exam = getCurrentExam();
+      if (!canShowSolutions(exam)) {
+        const done = exam.questions.filter(q => isQuestionAnswered(exam.id, q)).length;
+        openModal('🔒', 'Chưa mở khóa Lời giải', `Con mới hoàn thành ${done}/${exam.questions.length} câu. Hãy làm hết tất cả các câu hỏi để xem lời giải chi tiết nhé!`, null);
+        return;
+      }
+      state.explOpen[key] = state.explOpen[key] === false ? true : false;
       renderQuestions();
     }
 
@@ -1880,8 +1922,8 @@
       const total = exam.questions.length;
       const answered = exam.questions.filter(q => isQuestionAnswered(exam.id, q)).length;
       const msg = answered < total
-        ? `Con mới làm ${answered}/${total} câu. Con có chắc chắn muốn nộp bài ngay không?`
-        : `Con đã hoàn thành cả ${total}/${total} câu! Nộp bài để xem điểm nhé!`;
+        ? `Con mới làm ${answered}/${total} câu. Lưu ý: cần hoàn thành đủ ${total}/${total} câu mới mở khóa được Lời giải chi tiết. Con vẫn muốn nộp bài chứ?`
+        : `Con đã hoàn thành cả ${total}/${total} câu! Nộp bài để xem điểm và lời giải chi tiết nhé!`;
       openModal('🚀', 'Nộp bài thi thử?', msg, submitTest);
     }
 
