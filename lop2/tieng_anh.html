@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🇬🇧 Cổng Ôn Tập Tiếng Anh Lớp 2 — ESL Oxford Blue Dot 2</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fffbeb 48%, #fdf2f8 100%);
+      min-height: 100vh;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.10), 0 8px 10px -6px rgba(59, 130, 246, 0.06);
+    }
+    .btn-bounce {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-bounce:active {
+      transform: scale(0.96);
+    }
+    .flashcard {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .flashcard:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.15);
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(14, 165, 233, 0); }
+    }
+    .speaking-active {
+      animation: pulseRing 1.1s infinite;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .video-aspect {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .video-aspect > iframe,
+    .video-aspect > video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .print-break { break-inside: avoid; }
+      .card-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top Header -->
+  <header class="bg-white/92 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-rose-400 flex items-center justify-center text-white text-2xl shadow-md shrink-0">
+          🇬🇧
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-indigo-950 leading-tight">
+            Ôn Tập Tiếng Anh Lớp 2 — ESL
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-sky-600" id="header-subtitle">
+            Oxford Blue Dot 2 • Bé Dieu nhi Sim (2A8)
+          </p>
+        </div>
+      </div>
+
+      <!-- Voice Speed, Accent & Action Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Speed Control -->
+        <div class="flex items-center bg-sky-50 border border-sky-200 rounded-xl p-0.5 text-xs font-extrabold" title="Tốc độ đọc tiếng Anh">
+          <button id="btn-rate-slow" onclick="setVoiceRate(0.75)" class="px-2.5 py-1.5 rounded-lg transition-all">🐢 0.75x</button>
+          <button id="btn-rate-normal" onclick="setVoiceRate(1.0)" class="px-2.5 py-1.5 rounded-lg transition-all">🐇 1.0x</button>
+        </div>
+        <!-- Accent Control -->
+        <div class="flex items-center bg-indigo-50 border border-indigo-200 rounded-xl p-0.5 text-xs font-extrabold" title="Giọng đọc tiếng Anh">
+          <button id="btn-lang-us" onclick="setVoiceLang('en-US')" class="px-2 py-1.5 rounded-lg transition-all">🇺🇸 US</button>
+          <button id="btn-lang-gb" onclick="setVoiceLang('en-GB')" class="px-2 py-1.5 rounded-lg transition-all">🇬🇧 UK</button>
+        </div>
+        <!-- Stop TTS -->
+        <button id="btn-stop-speech" onclick="stopSpeech()" class="hidden btn-bounce px-2.5 py-1.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs shadow-sm">
+          ⏹ Dừng đọc
+        </button>
+        <!-- Print -->
+        <button onclick="window.print()" title="In bài ôn tập" class="btn-bounce p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center gap-1">
+          <span>🖨️</span><span class="hidden md:inline">In</span>
+        </button>
+        <!-- Reset Current Tab -->
+        <button onclick="openResetModal()" title="Làm lại mô-đun đang mở" class="btn-bounce p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-xs flex items-center gap-1 border border-rose-200">
+          <span>🔄</span><span class="hidden md:inline">Làm lại</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+    <!-- 4-Module Navigation Tabs -->
+    <nav class="no-print" aria-label="4 Mô-đun học tập Tiếng Anh Lớp 2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="module-tabs"></div>
+    </nav>
+
+    <!-- Active Module Content -->
+    <div id="module-content" class="space-y-5"></div>
+  </main>
+
+  <!-- Confirm / Info Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 card-shadow">
+      <div class="text-4xl text-center mb-2" id="modal-icon">🔒</div>
+      <h3 class="text-xl font-black text-center text-slate-800" id="modal-title">Thông báo</h3>
+      <p class="text-center text-slate-600 font-semibold mt-2 leading-relaxed" id="modal-message"></p>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button id="modal-cancel-btn" onclick="closeConfirmModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold">
+          Để sau
+        </button>
+        <button id="modal-confirm-btn" class="btn-bounce px-5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold shadow-md">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Exam Summary Modal (Module 3) -->
+  <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 card-shadow my-8">
+      <div class="text-center">
+        <div id="sum-medal-icon" class="text-6xl mb-2">🥇</div>
+        <div id="sum-medal-badge" class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm border border-amber-300 mb-2">
+          Xuất sắc!
+        </div>
+        <h3 class="text-2xl font-black text-indigo-950" id="sum-title">Giỏi quá bé Dieu nhi Sim ơi!</h3>
+        <p class="text-slate-500 font-bold text-sm mt-1" id="sum-subtitle">Kết quả Đề Thi Thử Học Kỳ 1 (End-Term 1 LRW)</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 my-5">
+        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-center">
+          <div class="text-xs font-extrabold text-indigo-500 uppercase">Tổng điểm</div>
+          <div class="text-3xl font-black text-indigo-700 mt-1"><span id="sum-score">0</span><span class="text-lg text-indigo-400">/30</span></div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+          <div class="text-xs font-extrabold text-emerald-600 uppercase">Số câu đúng</div>
+          <div class="text-3xl font-black text-emerald-700 mt-1"><span id="sum-correct">0</span><span class="text-lg text-emerald-400">/30</span></div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 mb-6">
+        <div class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Điểm chi tiết từng kỹ năng</div>
+        <div id="sum-section-bars" class="space-y-2.5"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="closeSummaryModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold shadow-md">
+          Xem lại bài làm &amp; Lời giải 📖
+        </button>
+        <button onclick="closeSummaryModal(); openResetModal();" class="btn-bounce px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold">
+          Thi lại 🔄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dữ liệu tách riêng -->
+  <script src="./data_tieng_anh.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & LOCALSTORAGE (KHÓA RIÊNG: esl_grade2_review_v1)
+    // =========================================================================
+    const DATA = window.ESL_GRADE2_DATA;
+    const STORAGE_KEY = (DATA && DATA.config && DATA.config.storageKey) || 'esl_grade2_review_v1';
+
+    function defaultState() {
+      return {
+        activeTab: 'daily', // 'daily' | 'spring' | 'exam' | 'speaking'
+        voiceRate: 1.0,
+        voiceLang: 'en-US',
+        customMedia: {}, // { springEx1Audio: '...', springConnectPosterAudio: '...', endterm1ReviewVideo: '...', endterm1ListeningAudio: '...' }
+
+        // Module 1: Daily Lessons
+        dailyLessonId: DATA.dailyLessons[0].id,
+        flashcardMode: 'both', // 'both' | 'flip'
+        flippedCards: {},
+        pronounMatched: [], // ['I', 'you', ...]
+        pronounSelectedSubj: null,
+        dailyAnswers: {}, // { [qId]: val }
+        dailyChecked: {}, // { [qId]: true }
+        dailyHints: {},
+        dailyExpls: {},
+
+        // Module 2: Spring in Japan
+        springMode: 'practice', // 'practice' | 'test'
+        springSubmitted: false,
+        springEx1Repeated: {}, // { sj1_1: true } (Listen & Repeat)
+        springEx1Transcripts: {}, // optional Web Speech Recognition result
+        springShowScramble: false, // optional Word Scramble bonus drawer
+        springEx1Answers: {}, // { sj1_1: '...' }
+        springEx1Checked: {},
+        springEx2Order: [], // ['japan', ...]
+        springEx2Checked: false,
+        springEx3Words: {}, // { sj3_1: 'lives' }
+        springEx3Types: {}, // { sj3_1: 'fact' | 'opinion' }
+        springEx3Checked: {},
+        springEx4Answers: {}, // { sj4_1: 'Rafa' | 'Akari' }
+        springEx4Checked: {},
+        springHints: {},
+        springExpls: {},
+        springActiveBlank: null,
+
+        // Module 3: End-Term 1 Practice Test
+        examMode: 'practice', // 'practice' | 'test'
+        examSectionFilter: 'all', // 'all' | 'listening' | 'reading' | 'writing'
+        examStatusFilter: 'all', // 'all' | 'unanswered' | 'wrong'
+        examAnswers: {}, // { q1a: 'B', ... }
+        examChecked: {}, // { q1a: true, ... }
+        examSubmitted: false,
+        examBestScore: null,
+        examHints: {},
+        examExpls: {},
+        examVideoOpen: false,
+
+        // Module 4: Speaking Practice
+        speakingPracticed: {}, // { sp1_1: true }
+        speakingHints: {}, // toggles sample answer + hint
+        speakingTips: {}, // toggles 100%-locked grading tips
+        speakingTranscripts: {} // optional Web Speech Recognition result
+      };
+    }
+
+    let state = defaultState();
+    let timerInterval = null;
+    let timeLeftSeconds = (DATA.endterm1Exam.durationMinutes || 35) * 60;
+    let mediaConfigOpen = {}; // UI-only toggle for video settings drawers
+    let brokenAudioUrls = {}; // Tracks missing .mp3 files so UI degrades cleanly
+    let brokenVideoUrls = {}; // Tracks missing .mp4 files so UI shows friendly placeholder
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...defaultState(), ...parsed };
+          if (!DATA.dailyLessons.some(l => l.id === state.dailyLessonId)) {
+            state.dailyLessonId = DATA.dailyLessons[0].id;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. HELPERS: TEXT NORMALIZATION, ESCAPE, MEDIA PARSERS
+    // =========================================================================
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function jsStr(str) {
+      return esc(JSON.stringify(String(str == null ? '' : str)));
+    }
+
+    function norm(str) {
+      return String(str == null ? '' : str)
+        .trim()
+        .toLowerCase()
+        .replace(/[.,!?;:'"’‘`]/g, m => (m === "'" || m === '’' ? "'" : ''))
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normLoose(str) {
+      return norm(str).replace(/'/g, '');
+    }
+
+    function matchesAnswers(userVal, acceptedList) {
+      const u = norm(userVal);
+      const uLoose = normLoose(userVal);
+      if (!u) return false;
+      return acceptedList.some(a => norm(a) === u || normLoose(a) === uLoose);
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const trimmed = url.trim();
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+        /^([A-Za-z0-9_-]{11})$/
+      ];
+      for (const re of patterns) {
+        const m = trimmed.match(re);
+        if (m) return m[1];
+      }
+      return null;
+    }
+
+    function getMediaUrl(mediaKey) {
+      if (state.customMedia && state.customMedia[mediaKey] !== undefined && state.customMedia[mediaKey] !== '') {
+        return state.customMedia[mediaKey];
+      }
+      const cfg = DATA.config.media[mediaKey];
+      return cfg ? (cfg.videoUrl || cfg.audioUrl || '') : '';
+    }
+
+    // =========================================================================
+    // 3. WEB SPEECH API (TTS SINGLE + MULTI-SPEAKER DIALOGUE READER)
+    // =========================================================================
+    let speechActiveKey = null;
+    let dialogueQueueToken = 0;
+
+    function pickEnglishVoice(langPref, genderHint) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const prefix = langPref.toLowerCase();
+      const matching = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix))
+        .concat(voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en')));
+      if (!matching.length) return null;
+      if (genderHint === 'male') {
+        const m = matching.find(v => /male|david|daniel|alex|google uk english male|mark|george|arthur/i.test(v.name));
+        if (m) return m;
+      } else if (genderHint === 'female') {
+        const f = matching.find(v => /female|samantha|zira|victoria|karen|google us english|google uk english female|serena|susan/i.test(v.name));
+        if (f) return f;
+      }
+      return matching[0];
+    }
+
+    function updateSpeechUI() {
+      const stopBtn = document.getElementById('btn-stop-speech');
+      if (stopBtn) {
+        stopBtn.classList.toggle('hidden', !speechActiveKey);
+      }
+      document.querySelectorAll('[data-speech-key]').forEach(el => {
+        const isMe = el.getAttribute('data-speech-key') === speechActiveKey;
+        el.classList.toggle('speaking-active', isMe);
+      });
+    }
+
+    function stopSpeech() {
+      dialogueQueueToken++;
+      speechActiveKey = null;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.querySelectorAll('[id^="dialogue-status-"]').forEach(el => {
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+      updateSpeechUI();
+    }
+
+    function speakText(text, key = null) {
+      if (!('speechSynthesis' in window)) {
+        openConfirmModal('🔇', 'Trình duyệt chưa hỗ trợ đọc giọng nói', 'Hãy mở trang bằng Chrome, Edge hoặc Safari để nghe phát âm tiếng Anh tự động nhé!', null, true);
+        return;
+      }
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.voiceLang;
+      utter.rate = state.voiceRate;
+      utter.pitch = 1.02;
+      const voice = pickEnglishVoice(state.voiceLang, 'female');
+      if (voice) utter.voice = voice;
+      speechActiveKey = key || ('text_' + Date.now());
+      utter.onend = () => { speechActiveKey = null; updateSpeechUI(); };
+      utter.onerror = () => { speechActiveKey = null; updateSpeechUI(); };
+      updateSpeechUI();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playDialogueScript(qId) {
+      const q = DATA.endterm1Exam.questions.find(item => item.id === qId);
+      if (!q || !q.audioScript || !q.audioScript.length) return;
+      if (!('speechSynthesis' in window)) {
+        openConfirmModal('🔇', 'Trình duyệt chưa hỗ trợ đọc hội thoại', 'Hãy mở bằng Chrome, Edge hoặc Safari để nghe đọc hội thoại tự động nhé!', null, true);
+        return;
+      }
+      const key = 'dialogue_' + qId;
+      if (speechActiveKey === key) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      const myToken = ++dialogueQueueToken;
+      speechActiveKey = key;
+      updateSpeechUI();
+
+      const statusEl = document.getElementById('dialogue-status-' + qId);
+      let idx = 0;
+
+      function speakNextLine() {
+        if (myToken !== dialogueQueueToken) return;
+        if (idx >= q.audioScript.length) {
+          speechActiveKey = null;
+          if (statusEl) { statusEl.textContent = '✓ Đã đọc xong đoạn hội thoại!'; }
+          updateSpeechUI();
+          return;
+        }
+        const line = q.audioScript[idx];
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `🔊 Đang đọc (${idx + 1}/${q.audioScript.length}): ${line.speaker} (${state.voiceRate}x)...`;
+        }
+        const utter = new SpeechSynthesisUtterance(line.text);
+        utter.lang = state.voiceLang;
+        utter.rate = state.voiceRate;
+        utter.pitch = line.voice === 'male' ? 0.88 : 1.15;
+        const v = pickEnglishVoice(state.voiceLang, line.voice);
+        if (v) utter.voice = v;
+        utter.onend = () => {
+          idx++;
+          setTimeout(speakNextLine, 320);
+        };
+        utter.onerror = () => {
+          speechActiveKey = null;
+          if (statusEl) statusEl.classList.add('hidden');
+          updateSpeechUI();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      speakNextLine();
+    }
+
+    function setVoiceRate(rate) {
+      state.voiceRate = rate;
+      saveState();
+      renderVoiceControls();
+      document.querySelectorAll('audio').forEach(a => { a.playbackRate = rate; });
+    }
+
+    function setVoiceLang(lang) {
+      state.voiceLang = lang;
+      saveState();
+      renderVoiceControls();
+    }
+
+    function renderVoiceControls() {
+      const slow = document.getElementById('btn-rate-slow');
+      const normBtn = document.getElementById('btn-rate-normal');
+      const us = document.getElementById('btn-lang-us');
+      const gb = document.getElementById('btn-lang-gb');
+      if (slow && normBtn) {
+        slow.className = `px-2.5 py-1.5 rounded-lg transition-all ${state.voiceRate === 0.75 ? 'bg-sky-500 text-white shadow-sm' : 'text-sky-700 hover:bg-sky-100'}`;
+        normBtn.className = `px-2.5 py-1.5 rounded-lg transition-all ${state.voiceRate === 1.0 ? 'bg-sky-500 text-white shadow-sm' : 'text-sky-700 hover:bg-sky-100'}`;
+      }
+      if (us && gb) {
+        us.className = `px-2 py-1.5 rounded-lg transition-all ${state.voiceLang === 'en-US' ? 'bg-indigo-500 text-white shadow-sm' : 'text-indigo-700 hover:bg-indigo-100'}`;
+        gb.className = `px-2 py-1.5 rounded-lg transition-all ${state.voiceLang === 'en-GB' ? 'bg-indigo-500 text-white shadow-sm' : 'text-indigo-700 hover:bg-indigo-100'}`;
+      }
+    }
+
+    // Optional Speech Recognition for Module 4 Speaking
+    function startSpeakingMic(qId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        openConfirmModal('🎙️', 'Chưa hỗ trợ nhận diện giọng nói', 'Trình duyệt hiện tại chưa hỗ trợ Micro nhận diện giọng nói. Bé hãy bấm "🔊 Nghe câu hỏi", tự nói thật to rồi bấm "✅ Con đã tập nói" nhé!', null, true);
+        return;
+      }
+      stopSpeech();
+      const rec = new SR();
+      rec.lang = state.voiceLang;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      const btn = document.getElementById('mic-btn-' + qId);
+      if (btn) btn.textContent = '🔴 Đang nghe con nói...';
+      rec.onresult = (e) => {
+        const said = e.results[0][0].transcript;
+        state.speakingTranscripts[qId] = said;
+        state.speakingPracticed[qId] = true;
+        saveState();
+        renderModuleContent();
+      };
+      rec.onerror = () => {
+        if (btn) btn.textContent = '🎙️ Thử nói (Micro)';
+      };
+      rec.onend = () => {
+        if (btn) btn.textContent = '🎙️ Thử nói (Micro)';
+      };
+      rec.start();
+    }
+
+    // =========================================================================
+    // 4. SMART VIDEO PLAYER COMPONENT (MP4 + YOUTUBE IFRAME + CONFIG TOOLBAR)
+    // =========================================================================
+    function renderVideoCard(mediaKey, accentGrad = 'from-rose-500 to-pink-500', collapsible = false) {
+      const cfg = DATA.config.media[mediaKey];
+      const currentUrl = getMediaUrl(mediaKey);
+      const ytId = extractYouTubeId(currentUrl);
+      const isBroken = !!brokenVideoUrls[currentUrl];
+      const showConfig = !!mediaConfigOpen[mediaKey];
+      const isCollapsed = collapsible && !state.examVideoOpen;
+
+      let playerBody = '';
+      if (ytId) {
+        playerBody = `
+          <div class="video-aspect shadow-inner">
+            <iframe
+              src="https://www.youtube.com/embed/${ytId}?rel=0"
+              title="${esc(cfg.title)}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>`;
+      } else if (currentUrl && !isBroken) {
+        playerBody = `
+          <div class="video-aspect shadow-inner">
+            <video controls playsinline preload="metadata" src="${esc(currentUrl)}" onerror="handleVideoError(${jsStr(currentUrl)})">
+              Trình duyệt không hỗ trợ phát video MP4.
+            </video>
+          </div>`;
+      } else {
+        playerBody = `
+          <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/90 p-5 sm:p-6 text-center space-y-2.5">
+            <div class="text-4xl">🎬</div>
+            <div class="font-black text-slate-700 text-base">Khung Video đã sẵn sàng (${esc(currentUrl || 'Chưa gắn link')})</div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-500 max-w-lg mx-auto">
+              Chưa tìm thấy file <code class="px-1.5 py-0.5 rounded bg-white border text-indigo-700">${esc(cfg.videoUrl)}</code>.
+              Phụ huynh có thể tải file <b>.mp4</b> vào thư mục <code class="px-1 py-0.5 rounded bg-white border">lop2/video/</code>
+              hoặc nhấn nút <b>"⚙️ Gắn link YouTube / .mp4"</b> ở góc phải để dán link YouTube xem ngay!
+            </p>
+          </div>`;
+      }
+
+      return `
+        <section class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-slate-100 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 ${isCollapsed ? '' : 'mb-3.5'}">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${accentGrad} text-white flex items-center justify-center text-lg shadow-sm">🎥</span>
+              <div>
+                <h3 class="font-black text-indigo-950 text-sm sm:text-base">${esc(cfg.title)}</h3>
+                <p class="text-xs font-bold text-slate-500">${ytId ? 'Đang phát từ YouTube' : 'Hỗ trợ cả file .mp4 và link YouTube Unlisted'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${collapsible ? `
+                <button onclick="toggleExamVideo()" class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-xs border border-indigo-200">
+                  ${isCollapsed ? '▶️ Mở Video ôn tập' : '🔼 Thu gọn Video'}
+                </button>` : ''}
+              <button onclick="toggleMediaConfig('${mediaKey}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
+                ⚙️ Gắn link YouTube / .mp4
+              </button>
+            </div>
+          </div>
+
+          ${showConfig ? `
+            <div class="mb-3.5 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+              <div class="text-xs font-extrabold text-sky-900">
+                Dán link YouTube (ví dụ: <code>https://youtu.be/...</code> hoặc <code>https://www.youtube.com/watch?v=...</code>) hoặc đường dẫn file <code>.mp4</code>:
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input id="media-input-${mediaKey}" type="text" value="${esc(currentUrl)}" placeholder="Dán link YouTube hoặc ./video/ten_file.mp4"
+                  class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border-2 border-sky-200 focus:border-sky-400 outline-none text-sm font-bold bg-white"/>
+                <button onclick="saveCustomMedia('${mediaKey}')" class="btn-bounce px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">
+                  Lưu &amp; Phát ✓
+                </button>
+                <button onclick="resetCustomMedia('${mediaKey}')" class="btn-bounce px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 font-extrabold text-xs border border-slate-200">
+                  Mặc định
+                </button>
+              </div>
+            </div>` : ''}
+
+          ${isCollapsed ? '' : playerBody}
+        </section>`;
+    }
+
+    function handleVideoError(url) {
+      if (!brokenVideoUrls[url]) {
+        brokenVideoUrls[url] = true;
+        renderModuleContent();
+      }
+    }
+
+    function handleAudioError(url) {
+      if (!brokenAudioUrls[url]) {
+        brokenAudioUrls[url] = true;
+        renderModuleContent();
+      }
+    }
+
+    function toggleMediaConfig(key) {
+      mediaConfigOpen[key] = !mediaConfigOpen[key];
+      renderModuleContent();
+    }
+
+    function toggleExamVideo() {
+      state.examVideoOpen = !state.examVideoOpen;
+      saveState();
+      renderModuleContent();
+    }
+
+    function saveCustomMedia(key) {
+      const inp = document.getElementById('media-input-' + key);
+      if (!inp) return;
+      const val = inp.value.trim();
+      state.customMedia[key] = val;
+      delete brokenVideoUrls[val];
+      delete brokenAudioUrls[val];
+      mediaConfigOpen[key] = false;
+      if (key === 'endterm1ReviewVideo') state.examVideoOpen = true;
+      saveState();
+      renderModuleContent();
+    }
+
+    function resetCustomMedia(key) {
+      delete state.customMedia[key];
+      const def = getMediaUrl(key);
+      delete brokenVideoUrls[def];
+      delete brokenAudioUrls[def];
+      mediaConfigOpen[key] = false;
+      saveState();
+      renderModuleContent();
+    }
+
+    // =========================================================================
+    // 5. TOP 4-MODULE NAVIGATION TABS
+    // =========================================================================
+    function renderModuleTabs() {
+      const tabs = [
+        {
+          id: 'daily', icon: '📅', title: 'Bài học theo ngày',
+          sub: '10 buổi Tháng 12 (01/12 → 21/12)',
+          grad: 'from-sky-500 to-indigo-600', ring: 'border-sky-300',
+          badge: `${countAllDailyDone()}/${countAllDailyTotal()} câu`
+        },
+        {
+          id: 'spring', icon: '🌸', title: 'Spring in Japan',
+          sub: 'Unit 2 Lesson 5 • 4 Trò chơi',
+          grad: 'from-rose-500 to-pink-500', ring: 'border-rose-300',
+          badge: `${countSpringDone()}/${countSpringTotal()} câu`
+        },
+        {
+          id: 'exam', icon: '📝', title: 'Thi thử Học kỳ 1',
+          sub: 'LRW • 30 điểm / 35 phút',
+          grad: 'from-emerald-500 to-teal-600', ring: 'border-emerald-300',
+          badge: state.examBestScore !== null ? `🏅 ${state.examBestScore}/30đ` : `${countExamAnswered()}/30 câu`
+        },
+        {
+          id: 'speaking', icon: '🎤', title: 'Luyện Nói HK1',
+          sub: 'Speaking Practice • 10 điểm',
+          grad: 'from-violet-500 to-purple-600', ring: 'border-violet-300',
+          badge: `${countSpeakingDone()}/12 câu`
+        }
+      ];
+
+      document.getElementById('module-tabs').innerHTML = tabs.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')" class="btn-bounce text-left rounded-3xl p-4 border-2 transition-all ${
+            active
+              ? `bg-gradient-to-br ${t.grad} text-white border-transparent shadow-lg`
+              : `bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:${t.ring} card-shadow`
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-2xl">${t.icon}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${
+                active ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'
+              }">${t.badge}</span>
+            </div>
+            <div class="font-black text-sm sm:text-base leading-snug">${t.title}</div>
+            <div class="text-xs font-bold mt-0.5 ${active ? 'text-white/90' : 'text-slate-500'}">${t.sub}</div>
+          </button>`;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      stopSpeech();
+      state.activeTab = tabId;
+      saveState();
+      if (tabId === 'exam' && state.examMode === 'test' && !state.examSubmitted) {
+        startTimer();
+      } else {
+        stopTimer();
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: BÀI HỌC THEO NGÀY (THÁNG 12/2026)
+    // =========================================================================
+    function getActiveDailyLesson() {
+      return DATA.dailyLessons.find(l => l.id === state.dailyLessonId) || DATA.dailyLessons[0];
+    }
+
+    function isDailyQAnswered(q) {
+      const v = state.dailyAnswers[q.id];
+      return v !== undefined && String(v).trim() !== '';
+    }
+
+    function isDailyQCorrect(q) {
+      const v = state.dailyAnswers[q.id];
+      if (!isDailyQAnswered(q)) return false;
+      if (q.type === 'mcq') return norm(v) === norm(q.answer);
+      return matchesAnswers(v, q.answers);
+    }
+
+    function countDailyLessonDone(lesson) {
+      return lesson.quiz.filter(isDailyQAnswered).length;
+    }
+
+    function countAllDailyDone() {
+      return DATA.dailyLessons.reduce((sum, l) => sum + countDailyLessonDone(l), 0);
+    }
+
+    function countAllDailyTotal() {
+      return DATA.dailyLessons.reduce((sum, l) => sum + l.quiz.length, 0);
+    }
+
+    function isDailyLessonUnlocked(lesson) {
+      return countDailyLessonDone(lesson) === lesson.quiz.length;
+    }
+
+    function renderModule1() {
+      const lesson = getActiveDailyLesson();
+      const done = countDailyLessonDone(lesson);
+      const total = lesson.quiz.length;
+      const unlocked = isDailyLessonUnlocked(lesson);
+      const pct = Math.round((done / total) * 100);
+
+      // Day selector strip
+      const dayStrip = `
+        <section class="bg-white rounded-3xl p-4 card-shadow border border-sky-100 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm sm:text-base font-black text-indigo-950 flex items-center gap-2">
+              <span>📅</span> Chọn buổi học Tháng 12 (10 buổi: 01/12 → 21/12)
+            </h2>
+            <span class="text-xs font-extrabold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+              Tổng Mini Quiz: ${countAllDailyDone()}/${countAllDailyTotal()} câu
+            </span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            ${DATA.dailyLessons.map(l => {
+              const active = l.id === lesson.id;
+              const lDone = countDailyLessonDone(l);
+              const lTot = l.quiz.length;
+              const complete = lDone === lTot;
+              return `
+                <button onclick="selectDailyLesson('${l.id}')" class="btn-bounce p-2.5 rounded-2xl border-2 text-left transition-all ${
+                  active
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                    : complete
+                      ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:border-emerald-400'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-300 hover:bg-sky-50'
+                }">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-lg">${l.icon}</span>
+                    <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${
+                      active ? 'bg-white/25 text-white' : complete ? 'bg-emerald-200 text-emerald-900' : 'bg-white text-slate-500'
+                    }">${complete ? '✓ ' : ''}${lDone}/${lTot}</span>
+                  </div>
+                  <div class="font-black text-xs mt-1">${l.dateLabel}</div>
+                  <div class="text-[11px] font-bold truncate ${active ? 'text-indigo-100' : 'text-slate-500'}">${l.unit}</div>
+                </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      // Lesson Hero Banner
+      const banner = `
+        <section class="bg-gradient-to-r from-indigo-600 via-sky-500 to-cyan-500 text-white rounded-3xl p-5 sm:p-6 card-shadow">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">
+                <span>${lesson.icon}</span> Ngày ${lesson.dateLabel} • ${lesson.unit}
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black leading-snug">${esc(lesson.title)}</h2>
+              <p class="text-sky-50 text-xs sm:text-sm font-bold">
+                Gồm ${lesson.vocab.length} thẻ từ vựng phát âm + Mẫu câu giao tiếp + Mini Quiz ${total} câu
+              </p>
+            </div>
+            ${lesson.linkToModule2 ? `
+              <button onclick="switchTab('spring')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-sm shadow-md flex items-center gap-2">
+                <span>🌸</span> Vào chuyên đề Spring in Japan →
+              </button>` : ''}
+          </div>
+          ${lesson.grammarNote ? `
+            <div class="mt-4 p-3.5 rounded-2xl bg-white/18 backdrop-blur-sm border border-white/30 text-sm font-bold leading-relaxed">
+              <span class="font-black text-amber-200">📌 Ghi nhớ Ngữ pháp:</span> ${esc(lesson.grammarNote)}
+            </div>` : ''}
+        </section>`;
+
+      // Flashcards
+      const cardsHtml = `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-sky-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg font-black text-indigo-950 flex items-center gap-2">
+              <span>🃏</span> Flashcard Từ vựng (${lesson.vocab.length} từ)
+            </h3>
+            <div class="flex items-center gap-2 no-print">
+              <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
+                <button onclick="setFlashcardMode('both')" class="px-2.5 py-1 rounded-lg ${state.flashcardMode === 'both' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'}">Hiện đầy đủ</button>
+                <button onclick="setFlashcardMode('flip')" class="px-2.5 py-1 rounded-lg ${state.flashcardMode === 'flip' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'}">Lật thẻ nhớ từ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${lesson.vocab.map((v, idx) => {
+              const cardKey = `${lesson.id}_${idx}`;
+              const flipped = !!state.flippedCards[cardKey];
+              const speakWord = v.word.replace(/→/g, ', ');
+              const showBack = state.flashcardMode === 'both' || flipped;
+              return `
+                <div class="flashcard rounded-2xl border-2 ${flipped && state.flashcardMode === 'flip' ? 'border-amber-300 bg-amber-50/40' : 'border-sky-100 bg-gradient-to-b from-white to-sky-50/40'} p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="text-3xl">${v.emoji}</span>
+                      <div class="flex items-center gap-1.5 no-print">
+                        <button data-speech-key="v_${cardKey}" onclick="speakText(${jsStr(speakWord)}, 'v_${cardKey}')" title="Nghe phát âm từ"
+                          class="btn-bounce px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold text-xs">
+                          🔊 Nghe
+                        </button>
+                        ${state.flashcardMode === 'flip' ? `
+                          <button onclick="toggleFlipCard('${cardKey}')" class="btn-bounce px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold text-xs">
+                            🔄 Lật
+                          </button>` : ''}
+                      </div>
+                    </div>
+                    <div class="mt-2.5">
+                      <div class="text-lg font-black text-indigo-950">${esc(v.word)}</div>
+                      <div class="text-xs font-bold text-slate-400">${esc(v.phonetic)}</div>
+                    </div>
+                  </div>
+
+                  ${showBack ? `
+                    <div class="pt-2.5 border-t border-sky-100 space-y-2">
+                      <div class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-xs">
+                        🇻🇳 ${esc(v.meaning)}
+                      </div>
+                      <div class="text-xs font-bold text-slate-600 leading-relaxed flex items-start justify-between gap-2">
+                        <span class="italic">"${esc(v.example)}"</span>
+                        <button data-speech-key="ex_${cardKey}" onclick="speakText(${jsStr(v.example)}, 'ex_${cardKey}')" title="Nghe câu ví dụ"
+                          class="no-print shrink-0 px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-[11px]">
+                          🔊
+                        </button>
+                      </div>
+                    </div>` : `
+                    <button onclick="toggleFlipCard('${cardKey}')" class="mt-1 py-2 rounded-xl border border-dashed border-sky-300 text-sky-700 font-extrabold text-xs hover:bg-sky-50">
+                      👆 Nhấn để xem nghĩa &amp; câu ví dụ
+                    </button>`}
+                </div>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      // Sentence patterns
+      const patternsHtml = lesson.patterns && lesson.patterns.length ? `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-indigo-100 space-y-3">
+          <h3 class="text-lg font-black text-indigo-950 flex items-center gap-2">
+            <span>💬</span> Mẫu câu giao tiếp trọng tâm
+          </h3>
+          <div class="space-y-2.5">
+            ${lesson.patterns.map((p, i) => `
+              <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-black text-indigo-950 text-sm sm:text-base">${esc(p.en)}</div>
+                  <div class="text-xs font-bold text-slate-600 mt-0.5">🇻🇳 ${esc(p.vi)}</div>
+                </div>
+                <button data-speech-key="pat_${lesson.id}_${i}" onclick="speakText(${jsStr(p.en.replace(/–|\//g, ', '))}, 'pat_${lesson.id}_${i}')"
+                  class="no-print btn-bounce px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm">
+                  🔊 Nghe mẫu câu
+                </button>
+              </div>`).join('')}
+          </div>
+        </section>` : '';
+
+      // Special Pronoun Matching Game for 04/12
+      let pronounGameHtml = '';
+      if (lesson.pronounPairs) {
+        const matchedSet = new Set(state.pronounMatched || []);
+        const allMatched = matchedSet.size === lesson.pronounPairs.length;
+        const shuffledObjects = [
+          { subject: 'he', object: 'him' },
+          { subject: 'we', object: 'us' },
+          { subject: 'I', object: 'me' },
+          { subject: 'they', object: 'them' },
+          { subject: 'she', object: 'her' },
+          { subject: 'it', object: 'it' },
+          { subject: 'you', object: 'you' }
+        ];
+        pronounGameHtml = `
+          <section class="bg-white rounded-3xl p-5 card-shadow border-2 border-violet-200 space-y-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-black text-violet-950 flex items-center gap-2">
+                  <span>🎮</span> Trò chơi ghép cặp Đại từ Chủ ngữ – Tân ngữ
+                </h3>
+                <p class="text-xs font-bold text-slate-500">Chọn 1 thẻ Chủ ngữ (bên trái) rồi chọn thẻ Tân ngữ tương ứng (bên phải)!</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-violet-100 text-violet-800 font-black text-xs">
+                  Đã ghép: ${matchedSet.size}/${lesson.pronounPairs.length} cặp
+                </span>
+                <button onclick="resetPronounGame()" class="btn-bounce px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
+                  🔄 Chơi lại
+                </button>
+              </div>
+            </div>
+
+            ${allMatched ? `
+              <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800 font-black text-center">
+                🎉 Tuyệt vời! Con đã ghép đúng cả 7 cặp Đại từ Chủ ngữ – Tân ngữ!
+              </div>` : ''}
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <div class="text-xs font-black uppercase text-violet-600 text-center">Chủ ngữ (Subject)</div>
+                ${lesson.pronounPairs.map(p => {
+                  const isDone = matchedSet.has(p.subject);
+                  const isSel = state.pronounSelectedSubj === p.subject;
+                  return `
+                    <button ${isDone ? 'disabled' : ''} onclick="pickPronounSubject('${p.subject}')" class="btn-bounce w-full py-2.5 px-4 rounded-2xl border-2 font-black text-base flex items-center justify-between transition-all ${
+                      isDone
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                        : isSel
+                          ? 'bg-violet-600 text-white border-violet-700 shadow-md'
+                          : 'bg-white text-slate-800 border-slate-200 hover:border-violet-400 hover:bg-violet-50'
+                    }">
+                      <span>${p.subject}</span>
+                      <span class="text-xs font-bold ${isSel ? 'text-violet-100' : 'text-slate-400'}">${isDone ? '✓ ' + p.object : p.vi}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-xs font-black uppercase text-sky-600 text-center">Tân ngữ (Object)</div>
+                ${shuffledObjects.map(p => {
+                  const isDone = matchedSet.has(p.subject);
+                  return `
+                    <button ${isDone ? 'disabled' : ''} onclick="pickPronounObject('${p.subject}', '${p.object}')" class="btn-bounce w-full py-2.5 px-4 rounded-2xl border-2 font-black text-base flex items-center justify-between transition-all ${
+                      isDone
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-sky-400 hover:bg-sky-50'
+                    }">
+                      <span>${p.object}</span>
+                      <span class="text-xs font-bold text-slate-400">${isDone ? '✓ Đã ghép' : '→ chọn'}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      // Mini Quiz Section (with strict 100% solution lock)
+      const quizHtml = `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-sky-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-black text-indigo-950 flex items-center gap-2">
+                <span>🎯</span> Mini Quiz buổi học (${total} câu)
+              </h3>
+              <p class="text-xs font-bold text-slate-500">
+                ${unlocked ? '🔓 Đã hoàn thành 100%! Con có thể xem 📖 Lời giải chi tiết của tất cả các câu.' : `🔒 Hoàn thành đủ ${total}/${total} câu để mở khóa 📖 Lời giải chi tiết nhé!`}
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-36 sm:w-44">
+                <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-1">
+                  <span>Đã làm: ${done}/${total}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+              <button onclick="checkAllDailyQuiz()" class="no-print btn-bounce px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
+                Kiểm tra hết ✓
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${lesson.quiz.map((q, idx) => {
+              const userVal = state.dailyAnswers[q.id] || '';
+              const chk = !!state.dailyChecked[q.id];
+              const ok = chk && isDailyQCorrect(q);
+              const showHint = !!state.dailyHints[q.id];
+              const showExpl = unlocked && state.dailyExpls[q.id] !== false;
+              const borderCls = chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-slate-200';
+
+              let inputHtml = '';
+              if (q.type === 'mcq') {
+                inputHtml = `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${q.options.map(opt => {
+                      const sel = norm(userVal) === norm(opt);
+                      return `
+                        <button onclick="setDailyAnswer('${q.id}', ${jsStr(opt)}, true)" class="btn-bounce px-4 py-2.5 rounded-2xl border-2 text-left font-extrabold text-sm transition-all ${
+                          sel ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'
+                        }">${esc(opt)}</button>`;
+                    }).join('')}
+                  </div>`;
+              } else {
+                inputHtml = `
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <input id="daily-input-${q.id}" type="text" value="${esc(userVal)}" placeholder="Nhập từ tiếng Anh..."
+                      oninput="setDailyAnswer('${q.id}', this.value, false)"
+                      onkeydown="if(event.key==='Enter') checkDailyQuestion('${q.id}')"
+                      class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-400 outline-none font-extrabold text-base text-indigo-950 bg-slate-50"/>
+                    <button onclick="checkDailyQuestion('${q.id}')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">
+                      Kiểm tra ✓
+                    </button>
+                  </div>`;
+              }
+
+              return `
+                <article class="rounded-2xl p-4 border-2 ${borderCls} print-break space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="px-3 py-0.5 rounded-xl bg-indigo-600 text-white font-black text-xs">Câu ${idx + 1}</span>
+                      ${chk ? (ok ? '<span class="text-emerald-600 font-black text-xs">✓ Chính xác</span>' : '<span class="text-rose-600 font-black text-xs">✗ Chưa đúng</span>') : ''}
+                    </div>
+                    <div class="flex items-center gap-2 no-print">
+                      <button onclick="toggleDailyHint('${q.id}')" class="btn-bounce px-3 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">
+                        💡 Gợi ý
+                      </button>
+                      <button onclick="toggleDailyExpl('${q.id}')" class="btn-bounce px-3 py-1 rounded-xl font-extrabold text-xs border ${
+                        unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                      }">
+                        ${unlocked ? (showExpl ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="font-extrabold text-slate-800 text-sm sm:text-base">${esc(q.prompt)}</div>
+                  <div class="no-print">${inputHtml}</div>
+                  ${chk ? (ok
+                    ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm">🎉 Chính xác! Con giỏi quá!</div>`
+                    : `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-extrabold text-sm">💡 Chưa đúng rồi! Đáp án đúng: <span class="px-2 py-0.5 rounded bg-white border border-rose-200 text-rose-600">${esc(q.displayAnswer || q.answer)}</span></div>`) : ''}
+                  ${showHint ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs sm:text-sm no-print"><b>💡 Gợi ý:</b> ${esc(q.hint)}</div>` : ''}
+                  ${showExpl ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm"><b>📖 Lời giải chi tiết:</b> ${q.explanation}</div>` : ''}
+                </article>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      return dayStrip + banner + cardsHtml + patternsHtml + pronounGameHtml + quizHtml;
+    }
+
+    function selectDailyLesson(id) {
+      stopSpeech();
+      state.dailyLessonId = id;
+      saveState();
+      renderAll();
+    }
+
+    function setFlashcardMode(mode) {
+      state.flashcardMode = mode;
+      saveState();
+      renderModuleContent();
+    }
+
+    function toggleFlipCard(key) {
+      state.flippedCards[key] = !state.flippedCards[key];
+      saveState();
+      renderModuleContent();
+    }
+
+    function pickPronounSubject(subj) {
+      state.pronounSelectedSubj = state.pronounSelectedSubj === subj ? null : subj;
+      renderModuleContent();
+    }
+
+    function pickPronounObject(expectedSubj, objWord) {
+      if (!state.pronounSelectedSubj) {
+        openConfirmModal('👆', 'Chọn Chủ ngữ trước nhé!', 'Con hãy bấm vào một Đại từ Chủ ngữ ở cột bên trái trước, rồi bấm chọn Tân ngữ tương ứng ở bên phải nhé!', null, true);
+        return;
+      }
+      if (state.pronounSelectedSubj === expectedSubj) {
+        if (!state.pronounMatched.includes(expectedSubj)) {
+          state.pronounMatched.push(expectedSubj);
+        }
+        state.pronounSelectedSubj = null;
+        saveState();
+        renderModuleContent();
+        speakText(`${expectedSubj}, ${objWord}`);
+        const lesson = getActiveDailyLesson();
+        if (lesson.pronounPairs && state.pronounMatched.length === lesson.pronounPairs.length) {
+          launchConfetti();
+        }
+      } else {
+        const chosen = state.pronounSelectedSubj;
+        state.pronounSelectedSubj = null;
+        renderModuleContent();
+        openConfirmModal('🤔', 'Chưa khớp rồi!', `"${chosen}" không ghép với "${objWord}". Con thử lại nhé!`, null, true);
+      }
+    }
+
+    function resetPronounGame() {
+      state.pronounMatched = [];
+      state.pronounSelectedSubj = null;
+      saveState();
+      renderModuleContent();
+    }
+
+    function setDailyAnswer(qId, val, autoCheck) {
+      const lesson = getActiveDailyLesson();
+      const wasUnlocked = isDailyLessonUnlocked(lesson);
+      state.dailyAnswers[qId] = val;
+      if (autoCheck) state.dailyChecked[qId] = true;
+      else delete state.dailyChecked[qId];
+      saveState();
+      renderModuleTabs();
+      if (autoCheck || wasUnlocked !== isDailyLessonUnlocked(lesson)) {
+        const activeId = document.activeElement && document.activeElement.id;
+        const pos = document.activeElement && document.activeElement.selectionStart;
+        renderModuleContent();
+        if (!autoCheck && activeId) {
+          const el = document.getElementById(activeId);
+          if (el) { el.focus(); if (pos != null) el.setSelectionRange(pos, pos); }
+        }
+        if (autoCheck && lesson.quiz.every(isDailyQCorrect)) launchConfetti();
+      }
+    }
+
+    function checkDailyQuestion(qId) {
+      state.dailyChecked[qId] = true;
+      saveState();
+      renderAll();
+      const lesson = getActiveDailyLesson();
+      if (lesson.quiz.every(isDailyQCorrect)) launchConfetti();
+    }
+
+    function checkAllDailyQuiz() {
+      const lesson = getActiveDailyLesson();
+      lesson.quiz.forEach(q => {
+        if (isDailyQAnswered(q)) state.dailyChecked[q.id] = true;
+      });
+      saveState();
+      renderAll();
+      if (lesson.quiz.every(isDailyQCorrect)) launchConfetti();
+    }
+
+    function toggleDailyHint(qId) {
+      state.dailyHints[qId] = !state.dailyHints[qId];
+      saveState();
+      renderModuleContent();
+    }
+
+    function toggleDailyExpl(qId) {
+      const lesson = getActiveDailyLesson();
+      if (!isDailyLessonUnlocked(lesson)) {
+        const done = countDailyLessonDone(lesson);
+        openConfirmModal('🔒', 'Chưa mở khóa Lời giải', `Con mới hoàn thành ${done}/${lesson.quiz.length} câu của Mini Quiz ngày ${lesson.dateLabel}. Hãy làm đủ 100% các câu hỏi để xem Lời giải chi tiết nhé!`, null, true);
+        return;
+      }
+      state.dailyExpls[qId] = state.dailyExpls[qId] === false ? true : false;
+      saveState();
+      renderModuleContent();
+    }
+
+    // =========================================================================
+    // 7. MODULE 2: CHUYÊN ĐỀ "SPRING IN JAPAN" (UNIT 2 – LESSON 5)
+    // =========================================================================
+    function renderMp3AudioSlot(mediaKey, aiButtonLabel, aiSpeechText, speechKey) {
+      const cfg = DATA.config.media[mediaKey] || {};
+      const url = getMediaUrl(mediaKey);
+      const isBroken = !url || !!brokenAudioUrls[url];
+      const showConfig = !!mediaConfigOpen[mediaKey];
+      const githubPath = cfg.githubPath || url.replace(/^\.\//, 'lop2/');
+
+      return `
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-sky-50/90 border-2 border-sky-200 space-y-2.5 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🎧</span>
+              <div>
+                <div class="font-black text-sky-950 text-xs sm:text-sm">${esc(cfg.title || 'File nghe MP3')}</div>
+                <div class="text-[11px] font-bold text-sky-700">
+                  File GitHub: <code class="px-1.5 py-0.5 rounded bg-white border border-sky-200 text-indigo-700">${esc(githubPath)}</code>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-speech-key="${esc(speechKey)}" onclick="speakText(${jsStr(aiSpeechText)}, ${jsStr(speechKey)})"
+                class="btn-bounce px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-extrabold text-xs shadow-sm">
+                🔊 ${esc(aiButtonLabel)} (${state.voiceRate}x)
+              </button>
+              <button onclick="toggleMediaConfig('${mediaKey}')" class="btn-bounce px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-800 font-extrabold text-xs border border-sky-200">
+                ⚙️ Đổi tên/link .mp3
+              </button>
+            </div>
+          </div>
+
+          ${showConfig ? `
+            <div class="flex flex-wrap gap-2 pt-1">
+              <input id="media-input-${mediaKey}" type="text" value="${esc(url)}" placeholder="./audio/ten_file.mp3 hoặc link .mp3"
+                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border-2 border-sky-200 bg-white text-xs font-bold outline-none"/>
+              <button onclick="saveCustomMedia('${mediaKey}')" class="btn-bounce px-3.5 py-1.5 rounded-xl bg-sky-600 text-white font-extrabold text-xs">Lưu ✓</button>
+              <button onclick="resetCustomMedia('${mediaKey}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-white text-slate-600 font-extrabold text-xs border">Mặc định</button>
+            </div>` : ''}
+
+          ${!isBroken ? `
+            <audio controls class="w-full h-10" src="${esc(url)}" onloadedmetadata="this.playbackRate = state.voiceRate" onerror="handleAudioError(${jsStr(url)})"></audio>` : `
+            <div class="text-xs font-bold text-amber-900 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 flex flex-wrap items-center gap-1.5">
+              <span>📁</span>
+              <span><b>Cần tải file MP3 vào GitHub:</b> đặt file vào đúng đường dẫn <code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-indigo-700">${esc(githubPath)}</code> (khi chưa tải file, bé vẫn bấm nút <b>"🔊 ${esc(aiButtonLabel)}"</b> ở trên để nghe ngay!).</span>
+            </div>`}
+        </div>`;
+    }
+
+    function isSpringEx1Done() {
+      return DATA.springInJapan.ex1ListenRepeat.every(q => !!state.springEx1Repeated[q.id]);
+    }
+    function isSpringEx2Done() {
+      return (state.springEx2Order || []).length === DATA.springInJapan.ex2StoryOrder.correctOrder.length;
+    }
+    function isSpringEx3Done() {
+      return DATA.springInJapan.ex3FactOpinion.items.every(q =>
+        (state.springEx3Words[q.id] || '').trim() !== '' && !!state.springEx3Types[q.id]
+      );
+    }
+    function isSpringEx4Done() {
+      return DATA.springInJapan.ex4RafaAkari.every(q => !!state.springEx4Answers[q.id]);
+    }
+    function countSpringTotal() {
+      const sj = DATA.springInJapan;
+      return sj.ex1ListenRepeat.length + sj.ex2StoryOrder.correctOrder.length + sj.ex3FactOpinion.items.length + sj.ex4RafaAkari.length;
+    }
+    function countSpringDone() {
+      const sj = DATA.springInJapan;
+      const c1 = sj.ex1ListenRepeat.filter(q => !!state.springEx1Repeated[q.id]).length;
+      const c2 = (state.springEx2Order || []).length;
+      const c3 = sj.ex3FactOpinion.items.filter(q => (state.springEx3Words[q.id] || '').trim() !== '' && !!state.springEx3Types[q.id]).length;
+      const c4 = sj.ex4RafaAkari.filter(q => !!state.springEx4Answers[q.id]).length;
+      return c1 + c2 + c3 + c4;
+    }
+    function canUnlockSpringPart(partDoneFn) {
+      if (state.springMode === 'test') {
+        return countSpringDone() === countSpringTotal() && state.springSubmitted;
+      }
+      return partDoneFn();
+    }
+
+    function renderModule2() {
+      const sj = DATA.springInJapan;
+      const done = countSpringDone();
+      const total = countSpringTotal();
+      const pct = Math.round((done / total) * 100);
+      const isP = state.springMode === 'practice';
+
+      const headerBanner = `
+        <section class="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 text-white rounded-3xl p-5 sm:p-6 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold mb-1.5">
+                🌸 Unit 2 – Lesson 5 • SB tr.24–25 • Không dùng video MP4 (chỉ dùng file nghe MP3)
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black">${esc(sj.title)}</h2>
+              <p class="text-rose-50 text-xs sm:text-sm font-bold mt-0.5">${esc(sj.subtitle)}</p>
+            </div>
+            <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-3 min-w-[220px] border border-white/30">
+              <div class="flex justify-between gap-3 text-xs font-extrabold mb-1">
+                <span>Tiến độ chuyên đề</span>
+                <span>${done}/${total} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/30 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-300 rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex bg-white/20 p-1 rounded-2xl text-xs font-extrabold">
+              <button onclick="setSpringMode('practice')" class="px-3.5 py-1.5 rounded-xl ${isP ? 'bg-white text-rose-600 shadow-sm' : 'text-white hover:bg-white/10'}">📘 Luyện tập</button>
+              <button onclick="setSpringMode('test')" class="px-3.5 py-1.5 rounded-xl ${!isP ? 'bg-white text-rose-600 shadow-sm' : 'text-white hover:bg-white/10'}">⏱️ Tự kiểm tra</button>
+            </div>
+            ${!isP && !state.springSubmitted ? `
+              <button onclick="submitSpringTest()" class="btn-bounce px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-md">
+                Nộp bài Chuyên đề 🚀
+              </button>` : ''}
+            ${!isP && state.springSubmitted ? `
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-400 text-emerald-950 font-black text-xs">✓ Đã nộp bài Chuyên đề</span>` : ''}
+          </div>
+        </section>`;
+
+      // --- BÀI 1: LISTEN AND REPEAT (NGHE & LẶP LẠI — CÓ FILE MP3 CẦN TẢI VÀO GITHUB) ---
+      const ex1DoneCount = sj.ex1ListenRepeat.filter(q => !!state.springEx1Repeated[q.id]).length;
+      const ex1Unlocked = canUnlockSpringPart(isSpringEx1Done);
+      const ex1AllSpeechText = sj.ex1ListenRepeat.map((q, i) => `Number ${i + 1}: ${q.word}. ${q.fullSentence}`).join(' ');
+      const ex1AudioSlot = renderMp3AudioSlot(sj.ex1AudioKey, 'Nghe đọc toàn bộ Bài 1 (AI)', ex1AllSpeechText, 'sj1_all');
+
+      const ex1Html = `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-rose-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-black text-indigo-950">🎧 Bài 1: Listen and Repeat — Nghe &amp; Lặp lại (6 từ vựng &amp; câu)</h3>
+              <p class="text-xs font-bold text-slate-500">Bấm phát file MP3 hoặc từng thẻ để nghe và đọc to theo mẫu. ${ex1Unlocked ? '🔓 Đã mở khóa Lời giải!' : `🔒 Đánh dấu đã nghe & lặp lại đủ ${ex1DoneCount}/6 từ để mở khóa Lời giải.`}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-black text-xs">
+              ${ex1DoneCount}/6 đã lặp lại
+            </span>
+          </div>
+
+          ${ex1AudioSlot}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${sj.ex1ListenRepeat.map((q, idx) => {
+              const repeated = !!state.springEx1Repeated[q.id];
+              const showHint = !!state.springHints[q.id];
+              const showExpl = ex1Unlocked && state.springExpls[q.id] !== false;
+              const transcript = state.springEx1Transcripts && state.springEx1Transcripts[q.id];
+              const dis = !isP && state.springSubmitted ? 'disabled' : '';
+              return `
+                <article class="rounded-2xl p-4 border-2 ${repeated ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} space-y-3 print-break flex flex-col justify-between">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-xl bg-rose-500 text-white font-black text-xs">1.${idx + 1}</span>
+                        <span class="text-2xl">${q.emoji}</span>
+                        ${repeated ? '<span class="text-emerald-600 font-black text-xs">✓ Đã lặp lại</span>' : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5 no-print">
+                        <button onclick="toggleSpringHint('${q.id}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
+                        <button onclick="toggleSpringExpl('${q.id}', 'ex1')" class="btn-bounce px-2.5 py-1 rounded-xl font-extrabold text-xs border ${
+                          ex1Unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                        }">${ex1Unlocked ? (showExpl ? '📖 Ẩn' : '📖 Lời giải') : '🔒 Lời giải'}</button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div class="flex flex-wrap items-baseline gap-2">
+                        <span class="text-xl font-black text-indigo-950">${esc(q.word)}</span>
+                        <span class="text-xs font-bold text-slate-400">${esc(q.phonetic)}</span>
+                      </div>
+                      <div class="text-sm font-extrabold text-slate-700 italic mt-1">"${esc(q.fullSentence)}"</div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 no-print">
+                      <button data-speech-key="sj1w_${q.id}" onclick="speakText(${jsStr(q.word)}, 'sj1w_${q.id}')"
+                        class="btn-bounce px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">
+                        🔊 Nghe từ
+                      </button>
+                      <button data-speech-key="sj1s_${q.id}" onclick="speakText(${jsStr(q.fullSentence)}, 'sj1s_${q.id}')"
+                        class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold text-xs shadow-sm">
+                        🔊 Nghe cả câu
+                      </button>
+                      <button id="sj1-mic-${q.id}" onclick="startSpringMic('${q.id}')"
+                        class="btn-bounce px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold text-xs border border-purple-200">
+                        🎙️ Thử đọc
+                      </button>
+                    </div>
+
+                    ${transcript ? `<div class="p-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold">🎤 Máy nghe bé đọc: <i>"${esc(transcript)}"</i></div>` : ''}
+                    ${showHint ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold no-print"><b>💡 Gợi ý phát âm (${esc(q.meaning)}):</b> ${esc(q.hint)}</div>` : ''}
+                    ${showExpl ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs font-bold"><b>📖 Lời giải &amp; Nghĩa:</b> ${q.explanation}</div>` : ''}
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-100 no-print">
+                    <button ${dis} onclick="toggleSpringEx1Repeated('${q.id}')" class="btn-bounce w-full py-2 rounded-xl border-2 font-extrabold text-xs transition-all ${
+                      repeated
+                        ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50'
+                    }">
+                      ${repeated ? '✅ Con đã nghe & lặp lại từ này!' : '☑️ Đánh dấu con đã nghe & lặp lại'}
+                    </button>
+                  </div>
+                </article>`;
+            }).join('')}
+          </div>
+
+          <!-- Optional Word Scramble Bonus Drawer -->
+          <div class="pt-2 border-t border-slate-100 no-print">
+            <button onclick="toggleSpringScrambleDrawer()" class="btn-bounce px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs flex items-center gap-2">
+              <span>🔤</span>
+              <span>${state.springShowScramble ? '🔼 Ẩn phần luyện thêm ghép chữ (Word Scramble)' : '▶️ Luyện thêm: Trò chơi ghép chữ 6 từ vựng (Word Scramble)'}</span>
+            </button>
+            ${state.springShowScramble ? `
+              <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${sj.ex1ListenRepeat.map((q, idx) => {
+                  const val = state.springEx1Answers[q.id] || '';
+                  const chk = !!state.springEx1Checked[q.id];
+                  const ok = chk && norm(val) === norm(q.answer);
+                  const letters = q.scrambled.split(' ');
+                  return `
+                    <div class="rounded-2xl p-3.5 border-2 ${chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-amber-100 bg-amber-50/30'} space-y-2">
+                      <div class="font-extrabold text-slate-800 text-xs sm:text-sm">
+                        ${idx + 1}. ${esc(q.sentenceBefore)} <span class="px-2 py-0.5 rounded bg-white border border-rose-200 text-rose-700">${esc(val || '_____')}</span> ${esc(q.sentenceAfter)}
+                      </div>
+                      <div class="flex flex-wrap gap-1">
+                        ${letters.map(ch => `
+                          <button onclick="appendSpringLetter('${q.id}', '${ch}')" class="btn-bounce w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs border border-amber-300 uppercase">${ch}</button>`).join('')}
+                        <button onclick="setSpringEx1('${q.id}', '')" class="btn-bounce px-2 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">✕</button>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <input id="sj1-in-${q.id}" type="text" value="${esc(val)}" placeholder="Gõ hoặc bấm chữ cái..."
+                          oninput="setSpringEx1('${q.id}', this.value)"
+                          onkeydown="if(event.key==='Enter') checkSpringEx1('${q.id}')"
+                          class="flex-1 px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-rose-400 outline-none font-extrabold text-xs bg-white"/>
+                        <button onclick="checkSpringEx1('${q.id}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs">Kiểm tra</button>
+                      </div>
+                      ${chk ? (ok ? '<div class="text-xs font-black text-emerald-700">✓ Chính xác!</div>' : `<div class="text-xs font-bold text-rose-700">Đáp án đúng: <b>${esc(q.answer)}</b></div>`) : ''}
+                    </div>`;
+                }).join('')}
+              </div>` : ''}
+          </div>
+        </section>`;
+
+      // --- BÀI 2: SẮP XẾP THỨ TỰ CÂU CHUYỆN (5 MỐC) ---
+      const ex2Order = state.springEx2Order || [];
+      const ex2Unlocked = canUnlockSpringPart(isSpringEx2Done);
+      const ex2Chk = isP ? !!state.springEx2Checked : state.springSubmitted;
+      const ex2AllOk = ex2Chk && ex2Order.length === 5 && sj.ex2StoryOrder.correctOrder.every((id, i) => ex2Order[i] === id);
+      const showEx2Hint = !!state.springHints['sj2'];
+      const showEx2Expl = ex2Unlocked && state.springExpls['sj2'] !== false;
+
+      const ex2Html = `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-pink-100 space-y-4 print-break">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-black text-indigo-950">📖 Bài 2: Sắp xếp thứ tự câu chuyện "Spring in Japan" (5 mốc)</h3>
+              <p class="text-xs font-bold text-slate-500">Nhấn lần lượt 5 mốc từ 1 → 5 theo đúng mạch truyện. (${ex2Order.length}/5 mốc)</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button onclick="toggleSpringHint('sj2')" class="btn-bounce px-3 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
+              <button onclick="toggleSpringExpl('sj2', 'ex2')" class="btn-bounce px-3 py-1 rounded-xl font-extrabold text-xs border ${
+                ex2Unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+              }">${ex2Unlocked ? (showEx2Expl ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}</button>
+            </div>
+          </div>
+
+          <!-- Chosen Sequence Slots -->
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            ${[0, 1, 2, 3, 4].map(slotIdx => {
+              const itemId = ex2Order[slotIdx];
+              const item = sj.ex2StoryOrder.items.find(x => x.id === itemId);
+              const slotOk = ex2Chk && itemId === sj.ex2StoryOrder.correctOrder[slotIdx];
+              return `
+                <div class="rounded-2xl p-3 border-2 text-center min-h-[96px] flex flex-col items-center justify-center gap-1 ${
+                  item
+                    ? (ex2Chk ? (slotOk ? 'border-emerald-400 bg-emerald-50' : 'border-rose-400 bg-rose-50') : 'border-indigo-300 bg-indigo-50/70')
+                    : 'border-dashed border-slate-300 bg-slate-50'
+                }">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${item ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500'}">Bước ${slotIdx + 1}</span>
+                  ${item ? `
+                    <div class="text-2xl">${item.emoji}</div>
+                    <div class="font-black text-xs text-indigo-950">${esc(item.label)}</div>
+                    ${(!isP && state.springSubmitted) ? '' : `<button onclick="removeSpringOrder(${slotIdx})" class="no-print text-[11px] font-bold text-rose-600 hover:underline">Bỏ chọn</button>`}
+                  ` : `<div class="text-xs font-bold text-slate-400 mt-1">Chưa chọn</div>`}
+                </div>`;
+            }).join('')}
+          </div>
+
+          <!-- Available Story Cards -->
+          <div class="flex flex-wrap gap-2.5 no-print">
+            ${sj.ex2StoryOrder.items.map(it => {
+              const used = ex2Order.includes(it.id);
+              return `
+                <button ${used || (!isP && state.springSubmitted) ? 'disabled' : ''} onclick="pickSpringOrder('${it.id}')"
+                  class="btn-bounce px-4 py-2.5 rounded-2xl border-2 font-extrabold text-sm flex items-center gap-2 transition-all ${
+                    used
+                      ? 'bg-slate-100 text-slate-400 border-slate-200 opacity-60 cursor-not-allowed'
+                      : 'bg-white hover:bg-pink-50 text-slate-800 border-pink-200 hover:border-pink-400 shadow-sm'
+                  }">
+                  <span class="text-xl">${it.emoji}</span>
+                  <span>${esc(it.label)}</span>
+                </button>`;
+            }).join('')}
+            ${(!isP && state.springSubmitted) ? '' : `
+              <button onclick="resetSpringOrder()" class="btn-bounce px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">🔄 Xếp lại</button>
+              ${isP ? `<button onclick="checkSpringEx2()" class="btn-bounce px-4 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra thứ tự ✓</button>` : ''}`}
+          </div>
+
+          ${ex2Chk ? (ex2AllOk
+            ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm">🎉 Chính xác 100%! Con nhớ mạch truyện "Spring in Japan" rất giỏi!</div>`
+            : `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-extrabold text-sm">💡 Một vài mốc chưa đúng vị trí! Con xem lại nhé: 1. Japan → 2. cherry blossom → 3. chopsticks → 4. Sakura mochi → 5. song.</div>`) : ''}
+          ${showEx2Hint ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs sm:text-sm no-print"><b>💡 Gợi ý:</b> ${esc(sj.ex2StoryOrder.hint)}</div>` : ''}
+          ${showEx2Expl ? `<div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm"><b>📖 Lời giải chi tiết:</b> ${sj.ex2StoryOrder.explanation}</div>` : ''}
+        </section>`;
+
+      // --- BÀI 3: HOÀN THÀNH CÂU & PHÂN BIỆT FACT / OPINION (6 CÂU) ---
+      const ex3DoneCount = sj.ex3FactOpinion.items.filter(q => (state.springEx3Words[q.id] || '').trim() !== '' && !!state.springEx3Types[q.id]).length;
+      const ex3Unlocked = canUnlockSpringPart(isSpringEx3Done);
+      const ex3Html = `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-sky-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-black text-indigo-950">🔍 Bài 3: Điền từ &amp; Phân biệt FACT (Sự thật) / OPINION (Cảm nhận)</h3>
+              <p class="text-xs font-bold text-slate-500">Chọn từ trong ngân hàng từ rồi tích chọn Fact hay Opinion (${ex3DoneCount}/6 câu).</p>
+            </div>
+            ${isP ? `<button onclick="checkAllSpringEx3()" class="no-print btn-bounce px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs">Kiểm tra Bài 3 ✓</button>` : ''}
+          </div>
+
+          <!-- Word Bank -->
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-black text-sky-900 uppercase">Ngân hàng từ:</span>
+            ${sj.ex3FactOpinion.wordBank.map(w => `
+              <button onclick="speakText('${w}')" class="px-3 py-1 rounded-xl bg-white border border-sky-300 text-indigo-900 font-black text-sm shadow-sm hover:bg-sky-100">
+                ${w} 🔊
+              </button>`).join('')}
+          </div>
+
+          <div class="space-y-3">
+            ${sj.ex3FactOpinion.items.map((q, idx) => {
+              const wordVal = state.springEx3Words[q.id] || '';
+              const typeVal = state.springEx3Types[q.id] || '';
+              const chk = isP ? !!state.springEx3Checked[q.id] : state.springSubmitted;
+              const wordOk = norm(wordVal) === norm(q.wordAnswer);
+              const typeOk = typeVal === q.typeAnswer;
+              const ok = chk && wordOk && typeOk;
+              const showHint = !!state.springHints[q.id];
+              const showExpl = ex3Unlocked && state.springExpls[q.id] !== false;
+              const dis = !isP && state.springSubmitted ? 'disabled' : '';
+
+              return `
+                <article class="rounded-2xl p-4 border-2 ${chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-slate-200'} space-y-3 print-break">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-xl bg-sky-600 text-white font-black text-xs">3.${idx + 1}</span>
+                      ${chk ? (ok ? '<span class="text-emerald-600 font-black text-xs">✓ Chính xác cả 2 phần</span>' : '<span class="text-rose-600 font-black text-xs">✗ Kiểm tra lại nhé</span>') : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 no-print">
+                      <button onclick="toggleSpringHint('${q.id}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
+                      <button onclick="toggleSpringExpl('${q.id}', 'ex3')" class="btn-bounce px-2.5 py-1 rounded-xl font-extrabold text-xs border ${
+                        ex3Unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                      }">${ex3Unlocked ? (showExpl ? '📖 Ẩn' : '📖 Lời giải') : '🔒 Lời giải'}</button>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base font-extrabold text-slate-800">
+                    <span>${esc(q.before)}</span>
+                    <select ${dis} onchange="setSpringEx3Word('${q.id}', this.value)" class="px-3 py-1.5 rounded-xl border-2 border-sky-300 bg-white font-black text-indigo-700 outline-none focus:border-indigo-500">
+                      <option value="">-- chọn từ --</option>
+                      ${sj.ex3FactOpinion.wordBank.map(w => `<option value="${w}" ${wordVal === w ? 'selected' : ''}>${w}</option>`).join('')}
+                    </select>
+                    <span>${esc(q.after)}</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button ${dis} onclick="setSpringEx3Type('${q.id}', 'fact')" class="btn-bounce px-3.5 py-1.5 rounded-xl border-2 font-extrabold text-xs ${
+                      typeVal === 'fact' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'
+                    }">✓ Fact (Sự thật)</button>
+                    <button ${dis} onclick="setSpringEx3Type('${q.id}', 'opinion')" class="btn-bounce px-3.5 py-1.5 rounded-xl border-2 font-extrabold text-xs ${
+                      typeVal === 'opinion' ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
+                    }">💭 Opinion (Cảm nhận)</button>
+                    ${isP ? `<button onclick="checkSpringEx3('${q.id}')" class="btn-bounce px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs">Kiểm tra</button>` : ''}
+                  </div>
+
+                  ${chk && !ok ? `<div class="text-xs font-extrabold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">Đáp án chuẩn: <b>${q.wordAnswer}</b> — <b>${q.typeAnswer === 'fact' ? 'Fact (Sự thật)' : 'Opinion (Cảm nhận)'}</b></div>` : ''}
+                  ${showHint ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold no-print"><b>💡 Gợi ý:</b> ${esc(q.hint)}</div>` : ''}
+                  ${showExpl ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs font-bold"><b>📖 Lời giải:</b> ${q.explanation}</div>` : ''}
+                </article>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      // --- BÀI 4: NỐI HÀNH ĐỘNG RAFA & AKARI (6 HÀNH ĐỘNG) ---
+      const ex4DoneCount = sj.ex4RafaAkari.filter(q => !!state.springEx4Answers[q.id]).length;
+      const ex4Unlocked = canUnlockSpringPart(isSpringEx4Done);
+      const ex4Html = `
+        <section class="bg-white rounded-3xl p-5 card-shadow border border-amber-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-black text-indigo-950">👦👧 Bài 4: Hành động của Rafa hay Akari? (6 hành động)</h3>
+              <p class="text-xs font-bold text-slate-500">Chọn đúng nhân vật thực hiện từng hành động trong truyện (${ex4DoneCount}/6 câu).</p>
+            </div>
+            ${isP ? `<button onclick="checkAllSpringEx4()" class="no-print btn-bounce px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs">Kiểm tra Bài 4 ✓</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${sj.ex4RafaAkari.map((q, idx) => {
+              const val = state.springEx4Answers[q.id] || '';
+              const chk = isP ? !!state.springEx4Checked[q.id] : state.springSubmitted;
+              const ok = chk && val === q.answer;
+              const showHint = !!state.springHints[q.id];
+              const showExpl = ex4Unlocked && state.springExpls[q.id] !== false;
+              const dis = !isP && state.springSubmitted ? 'disabled' : '';
+              return `
+                <article class="rounded-2xl p-4 border-2 ${chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-slate-200'} space-y-2.5 print-break">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-xl bg-amber-500 text-white font-black text-xs">4.${idx + 1}</span>
+                      ${chk ? (ok ? '<span class="text-emerald-600 font-black text-xs">✓ Đúng</span>' : '<span class="text-rose-600 font-black text-xs">✗ Sai</span>') : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 no-print">
+                      <button onclick="speakText(${jsStr(q.action)})" class="px-2 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-extrabold text-xs">🔊</button>
+                      <button onclick="toggleSpringHint('${q.id}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
+                      <button onclick="toggleSpringExpl('${q.id}', 'ex4')" class="btn-bounce px-2.5 py-1 rounded-xl font-extrabold text-xs border ${
+                        ex4Unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                      }">${ex4Unlocked ? (showExpl ? '📖 Ẩn' : '📖 Lời giải') : '🔒 Lời giải'}</button>
+                    </div>
+                  </div>
+                  <div class="font-black text-indigo-950 text-sm sm:text-base">${esc(q.action)}</div>
+                  <div class="text-xs font-bold text-slate-500">🇻🇳 ${esc(q.vi)}</div>
+                  <div class="flex items-center gap-2 no-print">
+                    <button ${dis} onclick="setSpringEx4('${q.id}', 'Rafa')" class="btn-bounce flex-1 py-2 rounded-xl border-2 font-black text-sm ${
+                      val === 'Rafa' ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300'
+                    }">👦 Rafa</button>
+                    <button ${dis} onclick="setSpringEx4('${q.id}', 'Akari')" class="btn-bounce flex-1 py-2 rounded-xl border-2 font-black text-sm ${
+                      val === 'Akari' ? 'bg-rose-500 text-white border-rose-500 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-rose-300'
+                    }">👧 Akari</button>
+                  </div>
+                  ${chk && !ok ? `<div class="text-xs font-extrabold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">Đáp án đúng: <b>${q.answer}</b></div>` : ''}
+                  ${showHint ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold no-print"><b>💡 Gợi ý:</b> ${esc(q.hint)}</div>` : ''}
+                  ${showExpl ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs font-bold"><b>📖 Lời giải:</b> ${q.explanation}</div>` : ''}
+                </article>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      // --- CONNECT POSTER (CÓ FILE MP3 CHO LISTENING CẦN TẢI VÀO GITHUB) ---
+      const posterText = 'How can we make good relationships in a new place? We can ' + sj.connectPoster.map(p => p.en).join('. We can ') + '.';
+      const posterAudioSlot = renderMp3AudioSlot(sj.connectPosterAudioKey, 'Nghe cả Poster (AI)', posterText, 'poster_all');
+      const posterHtml = `
+        <section class="bg-gradient-to-br from-indigo-50 via-pink-50 to-amber-50 rounded-3xl p-5 sm:p-6 card-shadow border-2 border-pink-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-indigo-950">🌍 Connect Poster (Listening): 6 cách kết bạn ở nơi mới với "We can ..."</h3>
+              <p class="text-xs font-bold text-slate-600">Nghe file MP3 Listening hoặc bấm vào từng thẻ để nghe đọc mẫu câu tiếng Anh và nhắc lại theo nhé!</p>
+            </div>
+          </div>
+
+          ${posterAudioSlot}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${sj.connectPoster.map((item, i) => `
+              <button data-speech-key="poster_${i}" onclick="speakText(${jsStr('We can ' + item.en)}, 'poster_${i}')"
+                class="btn-bounce text-left p-4 rounded-2xl bg-white border-2 border-pink-100 hover:border-pink-300 shadow-sm flex items-start gap-3">
+                <span class="text-2xl shrink-0">${item.emoji}</span>
+                <div>
+                  <div class="text-[11px] font-extrabold text-rose-500 uppercase">We can ...</div>
+                  <div class="font-black text-indigo-950 text-sm">${esc(item.en)}</div>
+                  <div class="text-xs font-bold text-slate-500 mt-0.5">${esc(item.vi)}</div>
+                </div>
+              </button>`).join('')}
+          </div>
+        </section>`;
+
+      return headerBanner + ex1Html + ex2Html + ex3Html + ex4Html + posterHtml;
+    }
+
+    function setSpringMode(mode) {
+      state.springMode = mode;
+      saveState();
+      renderModuleContent();
+    }
+    function submitSpringTest() {
+      const done = countSpringDone(), total = countSpringTotal();
+      const msg = done < total
+        ? `Con mới làm ${done}/${total} câu. Cần làm đủ ${total}/${total} câu mới mở khóa Lời giải chi tiết. Con vẫn muốn nộp bài chứ?`
+        : `Con đã hoàn thành cả ${total}/${total} câu của chuyên đề Spring in Japan! Nộp bài để xem đáp án & Lời giải nhé!`;
+      openConfirmModal('🌸', 'Nộp bài chuyên đề Spring in Japan?', msg, () => {
+        state.springSubmitted = true;
+        saveState();
+        renderAll();
+        launchConfetti();
+      });
+    }
+    function toggleSpringEx1Repeated(qId) {
+      state.springEx1Repeated[qId] = !state.springEx1Repeated[qId];
+      saveState();
+      renderAll();
+      if (isSpringEx1Done()) launchConfetti();
+    }
+    function toggleSpringScrambleDrawer() {
+      state.springShowScramble = !state.springShowScramble;
+      saveState();
+      renderModuleContent();
+    }
+    function startSpringMic(qId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        openConfirmModal('🎙️', 'Chưa hỗ trợ nhận diện giọng nói', 'Trình duyệt hiện tại chưa hỗ trợ Micro. Bé hãy bấm "🔊 Nghe từ" / "🔊 Nghe cả câu", tự đọc to theo rồi bấm "✅ Đánh dấu con đã nghe & lặp lại" nhé!', null, true);
+        return;
+      }
+      stopSpeech();
+      const rec = new SR();
+      rec.lang = state.voiceLang;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      const btn = document.getElementById('sj1-mic-' + qId);
+      if (btn) btn.textContent = '🔴 Đang nghe...';
+      rec.onresult = (e) => {
+        const said = e.results[0][0].transcript;
+        if (!state.springEx1Transcripts) state.springEx1Transcripts = {};
+        state.springEx1Transcripts[qId] = said;
+        state.springEx1Repeated[qId] = true;
+        saveState();
+        renderAll();
+      };
+      rec.onerror = () => { if (btn) btn.textContent = '🎙️ Thử đọc'; };
+      rec.onend = () => { if (btn) btn.textContent = '🎙️ Thử đọc'; };
+      rec.start();
+    }
+    function appendSpringLetter(qId, ch) {
+      state.springEx1Answers[qId] = (state.springEx1Answers[qId] || '') + ch;
+      delete state.springEx1Checked[qId];
+      saveState();
+      renderAll();
+    }
+    function setSpringEx1(qId, val) {
+      state.springEx1Answers[qId] = val;
+      delete state.springEx1Checked[qId];
+      saveState();
+      if (val === '') renderModuleContent();
+    }
+    function checkSpringEx1(qId) { state.springEx1Checked[qId] = true; saveState(); renderAll(); }
+    function checkAllSpringEx1() { DATA.springInJapan.ex1ListenRepeat.forEach(q => { if ((state.springEx1Answers[q.id] || '').trim()) state.springEx1Checked[q.id] = true; }); saveState(); renderAll(); }
+
+    function pickSpringOrder(id) {
+      if (!state.springEx2Order.includes(id)) {
+        state.springEx2Order.push(id);
+        state.springEx2Checked = false;
+        saveState();
+        renderAll();
+      }
+    }
+    function removeSpringOrder(idx) {
+      state.springEx2Order.splice(idx, 1);
+      state.springEx2Checked = false;
+      saveState();
+      renderAll();
+    }
+    function resetSpringOrder() {
+      state.springEx2Order = [];
+      state.springEx2Checked = false;
+      saveState();
+      renderAll();
+    }
+    function checkSpringEx2() {
+      state.springEx2Checked = true;
+      saveState();
+      renderAll();
+      if (DATA.springInJapan.ex2StoryOrder.correctOrder.every((id, i) => state.springEx2Order[i] === id)) launchConfetti();
+    }
+
+    function setSpringEx3Word(qId, val) {
+      state.springEx3Words[qId] = val;
+      delete state.springEx3Checked[qId];
+      saveState();
+      renderAll();
+    }
+    function setSpringEx3Type(qId, type) {
+      state.springEx3Types[qId] = type;
+      delete state.springEx3Checked[qId];
+      saveState();
+      renderAll();
+    }
+    function checkSpringEx3(qId) { state.springEx3Checked[qId] = true; saveState(); renderAll(); }
+    function checkAllSpringEx3() { DATA.springInJapan.ex3FactOpinion.items.forEach(q => { if (state.springEx3Words[q.id] || state.springEx3Types[q.id]) state.springEx3Checked[q.id] = true; }); saveState(); renderAll(); }
+
+    function setSpringEx4(qId, who) {
+      state.springEx4Answers[qId] = who;
+      if (state.springMode === 'practice') state.springEx4Checked[qId] = true;
+      else delete state.springEx4Checked[qId];
+      saveState();
+      renderAll();
+    }
+    function checkAllSpringEx4() { DATA.springInJapan.ex4RafaAkari.forEach(q => { if (state.springEx4Answers[q.id]) state.springEx4Checked[q.id] = true; }); saveState(); renderAll(); }
+
+    function toggleSpringHint(id) { state.springHints[id] = !state.springHints[id]; saveState(); renderModuleContent(); }
+    function toggleSpringExpl(id, part) {
+      const fns = { ex1: isSpringEx1Done, ex2: isSpringEx2Done, ex3: isSpringEx3Done, ex4: isSpringEx4Done };
+      const labels = { ex1: 'Bài 1 (6 câu)', ex2: 'Bài 2 (5 mốc)', ex3: 'Bài 3 (6 câu)', ex4: 'Bài 4 (6 hành động)' };
+      if (!canUnlockSpringPart(fns[part])) {
+        const msg = state.springMode === 'test'
+          ? `Ở chế độ Tự kiểm tra, con cần làm đủ 100% (${countSpringDone()}/${countSpringTotal()} câu) và bấm "Nộp bài Chuyên đề" để mở khóa Lời giải chi tiết nhé!`
+          : `Con hãy hoàn thành 100% câu hỏi của ${labels[part]} để mở khóa mục 📖 Lời giải chi tiết nhé!`;
+        openConfirmModal('🔒', 'Chưa mở khóa Lời giải', msg, null, true);
+        return;
+      }
+      state.springExpls[id] = state.springExpls[id] === false ? true : false;
+      saveState();
+      renderModuleContent();
+    }
+
+    // =========================================================================
+    // 8. MODULE 3: ĐỀ THI THỬ HỌC KỲ 1 (END-TERM 1 LRW — 30 ĐIỂM / 35 PHÚT)
+    // =========================================================================
+    function isExamQAnswered(q) {
+      const v = state.examAnswers[q.id];
+      return v !== undefined && String(v).trim() !== '';
+    }
+
+    function isExamQCorrect(q) {
+      if (!isExamQAnswered(q)) return false;
+      const v = state.examAnswers[q.id];
+      if (q.type === 'mcq' || q.type === 'mcq_visual') {
+        return norm(v) === norm(q.answer);
+      }
+      return matchesAnswers(v, q.answers);
+    }
+
+    function countExamAnswered() {
+      return DATA.endterm1Exam.questions.filter(isExamQAnswered).length;
+    }
+
+    function canUnlockExamSolutions() {
+      const allDone = countExamAnswered() === DATA.endterm1Exam.questions.length;
+      if (state.examMode === 'practice') return allDone;
+      return allDone && state.examSubmitted;
+    }
+
+    function computeExamScore(onlyChecked) {
+      let score = 0, correct = 0;
+      DATA.endterm1Exam.questions.forEach(q => {
+        if (onlyChecked && !state.examChecked[q.id]) return;
+        if (isExamQCorrect(q)) {
+          score += q.points;
+          correct += 1;
+        }
+      });
+      return { score, correct };
+    }
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (timeLeftSeconds <= 0) {
+          stopTimer();
+          submitExamTest();
+          return;
+        }
+        timeLeftSeconds--;
+        const el = document.getElementById('exam-timer-display');
+        if (el) el.textContent = formatTimer(timeLeftSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function renderModule3() {
+      const ex = DATA.endterm1Exam;
+      const total = ex.questions.length;
+      const done = countExamAnswered();
+      const pct = Math.round((done / total) * 100);
+      const isP = state.examMode === 'practice';
+      const unlocked = canUnlockExamSolutions();
+
+      // Banner + Collapsible Video
+      const bannerHtml = `
+        <section class="bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-500 text-white rounded-3xl p-5 sm:p-6 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold mb-1.5">
+                📝 End-Term 1 Practice Test • Oxford Blue Dot 2
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black">${esc(ex.title)}</h2>
+              <p class="text-emerald-50 text-xs sm:text-sm font-bold mt-0.5">${esc(ex.subtitle)}</p>
+            </div>
+            <div class="flex items-center gap-2 bg-amber-400 text-amber-950 px-4 py-2 rounded-2xl font-black text-sm shadow-sm">
+              <span>🏅</span>
+              <span>${state.examBestScore !== null ? `Điểm cao nhất: ${state.examBestScore}/30` : 'Chưa có điểm'}</span>
+            </div>
+          </div>
+        </section>`;
+
+      const videoCard = renderVideoCard(ex.videoKey, 'from-emerald-500 to-teal-500', true);
+
+      // Master Listening Audio Banner (File nghe chính thức cho cả Section 1: Q1, Q2, Q3)
+      const masterCfg = DATA.config.media.endterm1ListeningAudio || {};
+      const masterAudioUrl = getMediaUrl('endterm1ListeningAudio');
+      const masterGithubPath = masterCfg.githubPath || 'lop2/audio/oic_e2_practice_audio.mp3';
+      const masterAudioBroken = !masterAudioUrl || !!brokenAudioUrls[masterAudioUrl];
+      const audioConfigBar = `
+        <section id="section1-master-audio" class="bg-sky-50/95 rounded-3xl p-4 sm:p-5 border-2 border-sky-200 no-print space-y-2.5 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🎧</span>
+              <div>
+                <div class="font-black text-sky-950 text-sm sm:text-base">${esc(masterCfg.title || 'File nghe chính thức Section 1 – Listening (Q1, Q2, Q3)')}</div>
+                <div class="text-xs font-bold text-sky-700">
+                  File GitHub: <code class="px-1.5 py-0.5 rounded bg-white border border-sky-200 text-indigo-700">${esc(masterGithubPath)}</code> • Chỉnh tốc độ <b>0.75x / 1.0x</b> ở góc trên!
+                </div>
+              </div>
+            </div>
+            <button onclick="toggleMediaConfig('endterm1ListeningAudio')" class="btn-bounce px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-800 font-extrabold text-xs border border-sky-200">
+              ⚙️ Đổi tên/link .mp3
+            </button>
+          </div>
+          ${mediaConfigOpen['endterm1ListeningAudio'] ? `
+            <div class="flex flex-wrap gap-2 pt-1">
+              <input id="media-input-endterm1ListeningAudio" type="text" value="${esc(masterAudioUrl)}" placeholder="./audio/oic_e2_practice_audio.mp3 hoặc link .mp3"
+                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border-2 border-sky-200 bg-white text-xs font-bold outline-none"/>
+              <button onclick="saveCustomMedia('endterm1ListeningAudio')" class="btn-bounce px-3.5 py-1.5 rounded-xl bg-sky-600 text-white font-extrabold text-xs">Lưu ✓</button>
+              <button onclick="resetCustomMedia('endterm1ListeningAudio')" class="btn-bounce px-3 py-1.5 rounded-xl bg-white text-slate-600 font-extrabold text-xs border">Mặc định</button>
+            </div>` : ''}
+          ${!masterAudioBroken ? `
+            <audio controls class="w-full h-10" src="${esc(masterAudioUrl)}" onloadedmetadata="this.playbackRate = state.voiceRate" onerror="handleAudioError(${jsStr(masterAudioUrl)})"></audio>` : `
+            <div class="text-xs font-bold text-amber-900 bg-amber-50 px-3.5 py-2.5 rounded-xl border border-amber-200 leading-relaxed">
+              📁 <b>Cần tải file MP3 vào GitHub:</b> đổi tên file <code>OIC_E2_PRACTICE AUDIO.mp3</code> thành <code class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-indigo-700">${esc(masterGithubPath)}</code> rồi tải lên kho GitHub (trong lúc chưa tải file, bé vẫn bấm nút <b>"🔊 Nghe đọc hội thoại (AI)"</b> trên từng câu 1a → 3b để luyện nghe bình thường!).
+            </div>`}
+        </section>`;
+
+      // Control Panel (Modes, Timer, Progress, Filters, 30-Q Nav Grid)
+      const controlsHtml = `
+        <section class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-sky-100 no-print space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex bg-sky-50 p-1.5 rounded-2xl border border-sky-100 self-start">
+              <button onclick="setExamMode('practice')" class="btn-bounce px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5 ${
+                isP ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'
+              }"><span>📘</span> Luyện tập</button>
+              <button onclick="setExamMode('test')" class="btn-bounce px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5 ${
+                !isP ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'
+              }"><span>⏱️</span> Thi thử 35 phút</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 flex-1 justify-end">
+              ${!isP ? `
+                <div class="flex items-center gap-2 bg-indigo-50 border-2 border-indigo-200 px-3.5 py-1.5 rounded-2xl">
+                  <span>⏰</span>
+                  <span id="exam-timer-display" class="font-black text-indigo-700 text-lg tabular-nums">${formatTimer(timeLeftSeconds)}</span>
+                </div>` : ''}
+
+              <div class="flex-1 min-w-[160px] max-w-xs">
+                <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-1">
+                  <span>Đã làm: ${done}/${total} câu</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+
+              ${!isP && !state.examSubmitted ? `
+                <button onclick="openExamSubmitModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-sm shadow-md">
+                  Nộp bài 🚀
+                </button>` : ''}
+              ${!isP && state.examSubmitted ? `
+                <button onclick="openExamSummaryModal()" class="btn-bounce px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-sm shadow-md">
+                  Xem bảng điểm 🏆
+                </button>` : ''}
+            </div>
+          </div>
+
+          <!-- Skill & Status Filters -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${[
+                { id: 'all', label: 'Tất cả (30)' },
+                { id: 'listening', label: '🎧 Listening (10đ)' },
+                { id: 'reading', label: '📖 Reading (10đ)' },
+                { id: 'writing', label: '✍️ Writing (10đ)' }
+              ].map(f => `
+                <button onclick="setExamSectionFilter('${f.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+                  state.examSectionFilter === f.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }">${f.label}</button>`).join('')}
+            </div>
+
+            ${isP ? `
+              <div class="flex bg-slate-100 p-1 rounded-2xl text-xs font-extrabold self-start sm:self-auto">
+                ${[
+                  { id: 'all', label: 'Tất cả' },
+                  { id: 'unanswered', label: 'Chưa làm' },
+                  { id: 'wrong', label: 'Làm sai' }
+                ].map(st => `
+                  <button onclick="setExamStatusFilter('${st.id}')" class="px-3 py-1 rounded-xl ${
+                    state.examStatusFilter === st.id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'
+                  }">${st.label}</button>`).join('')}
+              </div>` : ''}
+          </div>
+
+          <!-- 30-Question Map -->
+          <div class="pt-3 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Bản đồ 30 câu hỏi • ${unlocked ? '🔓 Đã mở khóa Lời giải' : '🔒 Làm 30/30 câu' + (!isP ? ' & Nộp bài' : '') + ' để mở Lời giải'}</span>
+              <div class="flex items-center gap-3 text-xs font-bold text-slate-500">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đúng</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Sai</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Đã điền</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> Chưa làm</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${ex.questions.map(q => {
+                const ans = isExamQAnswered(q);
+                const chk = isP ? !!state.examChecked[q.id] : state.examSubmitted;
+                const ok = chk && isExamQCorrect(q);
+                let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                if (chk) cls = ok ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+                else if (ans) cls = 'bg-sky-500 text-white';
+                return `<button onclick="scrollToExamQ('${q.id}')" class="btn-bounce w-9 h-8 rounded-xl font-black text-xs ${cls}">${q.numLabel}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </section>`;
+
+      // Filter questions
+      const visibleQuestions = ex.questions.filter(q => {
+        if (state.examSectionFilter !== 'all' && q.section !== state.examSectionFilter) return false;
+        if (isP && state.examStatusFilter === 'unanswered' && isExamQAnswered(q)) return false;
+        if (isP && state.examStatusFilter === 'wrong') {
+          const chk = !!state.examChecked[q.id];
+          if (!chk || isExamQCorrect(q)) return false;
+        }
+        return true;
+      });
+
+      // Render Questions grouped with section/group headers
+      let lastSection = '';
+      let lastGroup = '';
+      let lastSceneShown = '';
+
+      const questionsHtml = visibleQuestions.length ? visibleQuestions.map(q => {
+        const secMeta = ex.sections.find(s => s.id === q.section);
+        const userVal = state.examAnswers[q.id] || '';
+        const chk = isP ? !!state.examChecked[q.id] : state.examSubmitted;
+        const ok = chk && isExamQCorrect(q);
+        const showHint = !!state.examHints[q.id];
+        const showExpl = unlocked && state.examExpls[q.id] !== false;
+        const dis = !isP && state.examSubmitted ? 'disabled' : '';
+        const borderCls = chk ? (ok ? 'border-emerald-300 bg-emerald-50/15' : 'border-rose-300 bg-rose-50/15') : 'border-slate-200';
+
+        let headerBlocks = '';
+        if (q.section !== lastSection) {
+          lastSection = q.section;
+          headerBlocks += `
+            <div class="pt-2 flex items-center gap-2.5">
+              <span class="px-3.5 py-1.5 rounded-2xl border font-black text-sm ${secMeta.badge}">${secMeta.name} (${secMeta.maxPoints} điểm)</span>
+              <span class="text-xs font-extrabold text-slate-500">${secMeta.vi}</span>
+            </div>`;
+        }
+        if (q.group !== lastGroup) {
+          lastGroup = q.group;
+          headerBlocks += `
+            <div class="px-4 py-2.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-indigo-950 font-black text-sm">
+              📌 ${esc(q.group)}
+            </div>`;
+          if (q.sceneSvgKey && lastSceneShown !== q.sceneSvgKey) {
+            lastSceneShown = q.sceneSvgKey;
+            headerBlocks += `
+              <div class="bg-white rounded-3xl p-4 card-shadow border border-sky-100 text-center space-y-2">
+                <div class="text-xs font-extrabold text-sky-700 uppercase">Tranh dùng cho các câu 6a, 6b, 6c</div>
+                ${DATA.svgs[q.sceneSvgKey] || ''}
+              </div>`;
+          }
+        }
+
+        // Listening audio player block (2-tier: real .mp3 if present + Web Speech API Dialogue Reader)
+        let audioHtml = '';
+        if (q.section === 'listening') {
+          const qAudioBroken = !q.audioUrl || !!brokenAudioUrls[q.audioUrl];
+          audioHtml = `
+            <div class="p-3.5 rounded-2xl bg-sky-50/90 border border-sky-200 space-y-2 no-print">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button data-speech-key="dialogue_${q.id}" onclick="playDialogueScript('${q.id}')"
+                  class="btn-bounce px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-xs sm:text-sm shadow-sm flex items-center gap-2">
+                  <span>🔊</span>
+                  <span>Nghe đọc hội thoại (AI • ${state.voiceRate}x)</span>
+                </button>
+                ${!qAudioBroken ? `
+                  <audio controls class="h-9 max-w-[260px]" src="${esc(q.audioUrl)}" onerror="handleAudioError(${jsStr(q.audioUrl)})"></audio>` : ''}
+                <span class="text-[11px] font-bold text-sky-700">
+                  ${unlocked ? '📖 Audio Script đã mở ở Lời giải bên dưới' : '🔒 Hoàn thành 30/30 câu để xem Audio Script'}
+                </span>
+              </div>
+              <div id="dialogue-status-${q.id}" class="hidden text-xs font-extrabold text-indigo-700"></div>
+            </div>`;
+        }
+
+        // Input / options block
+        let inputHtml = '';
+        if (q.type === 'mcq_visual') {
+          const cols = q.options.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3';
+          inputHtml = `
+            <div class="grid grid-cols-1 ${cols} gap-3">
+              ${q.options.map(opt => {
+                const sel = norm(userVal) === norm(opt.value);
+                return `
+                  <button ${dis} onclick="setExamOption('${q.id}', ${jsStr(opt.value)})"
+                    class="btn-bounce p-3 rounded-2xl border-2 text-center flex flex-col items-center gap-2 transition-all ${
+                      sel ? 'bg-indigo-50 border-indigo-600 ring-2 ring-indigo-300 shadow-md' : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-sky-50/50'
+                    }">
+                    ${DATA.svgs[opt.svgKey] || ''}
+                    <span class="font-extrabold text-xs sm:text-sm ${sel ? 'text-indigo-800' : 'text-slate-700'}">${esc(opt.label)}</span>
+                    ${sel ? '<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">✓ Đã chọn</span>' : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+            ${isP ? `<div class="mt-3"><button onclick="checkExamQuestion('${q.id}')" class="btn-bounce px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button></div>` : ''}`;
+        } else if (q.type === 'mcq') {
+          inputHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${q.options.map(opt => {
+                const sel = norm(userVal) === norm(opt.value);
+                return `
+                  <button ${dis} onclick="setExamOption('${q.id}', ${jsStr(opt.value)})"
+                    class="btn-bounce px-4 py-3 rounded-2xl border-2 text-left font-extrabold text-sm transition-all ${
+                      sel ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'
+                    }">${esc(opt.label)}</button>`;
+              }).join('')}
+            </div>
+            ${isP ? `<div class="mt-3"><button onclick="checkExamQuestion('${q.id}')" class="btn-bounce px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button></div>` : ''}`;
+        } else if (q.type === 'fill_box') {
+          inputHtml = `
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-amber-50/80 border border-amber-200">
+                <span class="text-xs font-black text-amber-900">Word Box:</span>
+                ${q.wordBox.map(w => `
+                  <button ${dis} onclick="setExamOption('${q.id}', ${jsStr(w)})"
+                    class="btn-bounce px-3 py-1 rounded-xl border font-black text-sm ${
+                      norm(userVal) === norm(w) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-900 border-amber-300 hover:bg-amber-100'
+                    }">${esc(w)}</button>`).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <input id="exam-in-${q.id}" ${dis} type="text" value="${esc(userVal)}" placeholder="Chọn từ ở hộp trên hoặc gõ..."
+                  oninput="setExamText('${q.id}', this.value)"
+                  onkeydown="if(event.key==='Enter' && state.examMode==='practice') checkExamQuestion('${q.id}')"
+                  class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-400 outline-none font-extrabold text-base text-indigo-950 bg-slate-50"/>
+                ${isP ? `<button onclick="checkExamQuestion('${q.id}')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
+              </div>
+            </div>`;
+        } else if (q.type === 'unscramble') {
+          const letters = q.scrambled.split(' ');
+          inputHtml = `
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div class="shrink-0">${DATA.svgs[q.svgKey] || ''}</div>
+              <div class="flex-1 space-y-2.5 w-full">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${letters.map(ch => `
+                    <button ${dis} onclick="appendExamLetter('${q.id}', '${ch}')"
+                      class="btn-bounce w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-base border-2 border-amber-300 uppercase">
+                      ${ch}
+                    </button>`).join('')}
+                  <button ${dis} onclick="setExamText('${q.id}', '', true)" class="btn-bounce px-3 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">Xóa</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input id="exam-in-${q.id}" ${dis} type="text" value="${esc(userVal)}" placeholder="Nhập từ đúng..."
+                    oninput="setExamText('${q.id}', this.value)"
+                    onkeydown="if(event.key==='Enter' && state.examMode==='practice') checkExamQuestion('${q.id}')"
+                    class="w-full sm:w-56 px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 outline-none font-extrabold text-base text-indigo-950 bg-slate-50"/>
+                  ${isP ? `<button onclick="checkExamQuestion('${q.id}')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
+                </div>
+              </div>
+            </div>`;
+        } else if (q.type === 'sentence') {
+          inputHtml = `
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div class="shrink-0">${DATA.svgs[q.svgKey] || ''}</div>
+              <div class="flex-1 space-y-2.5 w-full">
+                <div class="text-xs font-extrabold text-indigo-600">Gợi mở đầu câu: <span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200">${esc(q.starter)} ...</span></div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input id="exam-in-${q.id}" ${dis} type="text" value="${esc(userVal)}" placeholder="${esc(q.placeholder)}"
+                    oninput="setExamText('${q.id}', this.value)"
+                    onkeydown="if(event.key==='Enter' && state.examMode==='practice') checkExamQuestion('${q.id}')"
+                    class="flex-1 min-w-[220px] px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-400 outline-none font-extrabold text-base text-indigo-950 bg-slate-50"/>
+                  ${isP ? `<button onclick="checkExamQuestion('${q.id}')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-sm">Kiểm tra ✓</button>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }
+
+        // Script display inside unlocked explanation
+        const scriptHtml = q.audioScript ? `
+          <div class="mt-2 p-3 rounded-xl bg-white border border-indigo-200 space-y-1 text-xs">
+            <div class="font-black text-sky-700 uppercase">🎧 Audio Script:</div>
+            ${q.audioScript.map(l => `<div><b class="text-indigo-800">${esc(l.speaker)}:</b> "${esc(l.text)}"</div>`).join('')}
+          </div>` : '';
+
+        return `
+          ${headerBlocks}
+          <article id="exam-q-${q.id}" class="bg-white rounded-3xl p-5 card-shadow border-2 ${borderCls} print-break space-y-3.5 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3.5 py-1 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-black text-sm shadow-sm">Câu ${q.numLabel}</span>
+                <span class="px-2.5 py-1 rounded-xl border text-xs font-extrabold ${secMeta.badge}">${secMeta.vi}</span>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-extrabold">${q.points} điểm</span>
+                ${chk ? (ok ? '<span class="text-emerald-600 font-black text-sm">✓ Đúng</span>' : '<span class="text-rose-600 font-black text-sm">✗ Sai</span>') : ''}
+              </div>
+
+              <!-- QUY TẮC BẮT BUỘC: Nút 💡 Gợi ý & 🔒/📖 Lời giải LUÔN HIỂN THỊ ở cả Luyện tập & Thi thử -->
+              <div class="flex items-center gap-2 no-print">
+                <button onclick="toggleExamHint('${q.id}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">
+                  💡 Gợi ý
+                </button>
+                <button onclick="toggleExamExpl('${q.id}')" class="btn-bounce px-3 py-1.5 rounded-xl font-extrabold text-xs border ${
+                  unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                }" title="${unlocked ? 'Ẩn/Hiện lời giải' : 'Hoàn thành 100% các câu hỏi' + (!isP ? ' và bấm Nộp bài' : '') + ' để mở khóa lời giải'}">
+                  ${unlocked ? (showExpl ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}
+                </button>
+              </div>
+            </div>
+
+            <div class="text-base sm:text-lg font-extrabold text-slate-800 leading-relaxed">${esc(q.prompt)}</div>
+
+            ${audioHtml}
+            <div class="no-print">${inputHtml}</div>
+
+            ${chk ? (ok
+              ? `<div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm flex items-center gap-2"><span class="text-lg">🎉</span> Chính xác! (+${q.points} điểm)</div>`
+              : `<div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-extrabold text-sm flex flex-wrap items-center gap-2"><span class="text-lg">💡</span> Chưa đúng rồi! Đáp án chuẩn: <span class="px-2.5 py-0.5 rounded-lg bg-white border border-rose-200 text-rose-600">${esc(q.displayAnswer)}</span></div>`) : ''}
+
+            ${showHint ? `<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold no-print"><span class="font-black">💡 Gợi ý:</span> ${esc(q.hint)}</div>` : ''}
+
+            ${showExpl ? `
+              <div class="p-4 rounded-2xl bg-indigo-50/85 border border-indigo-200 text-indigo-950 text-sm font-bold leading-relaxed">
+                <div class="font-black text-indigo-700 mb-1">📖 Lời giải chi tiết:</div>
+                <div>${q.explanation}</div>
+                ${scriptHtml}
+              </div>` : ''}
+          </article>`;
+      }).join('') : `
+        <div class="bg-white rounded-3xl p-8 text-center card-shadow border border-slate-100">
+          <div class="text-4xl mb-2">✨</div>
+          <div class="font-black text-slate-700">Không có câu hỏi nào trong bộ lọc này!</div>
+        </div>`;
+
+      return bannerHtml + videoCard + audioConfigBar + controlsHtml + `<div class="space-y-4">${questionsHtml}</div>`;
+    }
+
+    function setExamMode(mode) {
+      state.examMode = mode;
+      saveState();
+      if (mode === 'test' && !state.examSubmitted) startTimer();
+      else stopTimer();
+      renderAll();
+    }
+
+    function setExamSectionFilter(sec) {
+      state.examSectionFilter = sec;
+      saveState();
+      renderModuleContent();
+    }
+
+    function setExamStatusFilter(st) {
+      state.examStatusFilter = st;
+      saveState();
+      renderModuleContent();
+    }
+
+    function setExamOption(qId, val) {
+      state.examAnswers[qId] = val;
+      delete state.examChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function setExamText(qId, val, forceRender = false) {
+      const wasUnlocked = canUnlockExamSolutions();
+      state.examAnswers[qId] = val;
+      delete state.examChecked[qId];
+      saveState();
+      renderModuleTabs();
+      if (forceRender || wasUnlocked !== canUnlockExamSolutions()) {
+        const activeId = document.activeElement && document.activeElement.id;
+        const pos = document.activeElement && document.activeElement.selectionStart;
+        renderModuleContent();
+        if (!forceRender && activeId) {
+          const el = document.getElementById(activeId);
+          if (el) { el.focus(); if (pos != null) el.setSelectionRange(pos, pos); }
+        }
+      }
+    }
+
+    function appendExamLetter(qId, ch) {
+      state.examAnswers[qId] = (state.examAnswers[qId] || '') + ch;
+      delete state.examChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function checkExamQuestion(qId) {
+      state.examChecked[qId] = true;
+      const { score, correct } = computeExamScore(true);
+      if (state.examBestScore === null || score > state.examBestScore) {
+        state.examBestScore = score;
+      }
+      saveState();
+      renderAll();
+      if (correct === DATA.endterm1Exam.questions.length) launchConfetti();
+    }
+
+    function toggleExamHint(qId) {
+      state.examHints[qId] = !state.examHints[qId];
+      saveState();
+      renderModuleContent();
+    }
+
+    function toggleExamExpl(qId) {
+      if (!canUnlockExamSolutions()) {
+        const done = countExamAnswered();
+        const total = DATA.endterm1Exam.questions.length;
+        const extra = state.examMode === 'test' && !state.examSubmitted
+          ? ' và bấm nút "Nộp bài 🚀"' : '';
+        openConfirmModal(
+          '🔒',
+          'Chưa mở khóa Lời giải',
+          `Con mới hoàn thành ${done}/${total} câu của Đề Thi Thử Học Kỳ 1. Hãy làm đủ ${total}/${total} câu${extra} để mở khóa 📖 Lời giải chi tiết & Audio Script nhé!`,
+          null,
+          true
+        );
+        return;
+      }
+      state.examExpls[qId] = state.examExpls[qId] === false ? true : false;
+      saveState();
+      renderModuleContent();
+    }
+
+    function scrollToExamQ(qId) {
+      const el = document.getElementById('exam-q-' + qId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        state.examSectionFilter = 'all';
+        state.examStatusFilter = 'all';
+        renderModuleContent();
+        setTimeout(() => {
+          const t = document.getElementById('exam-q-' + qId);
+          if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+      }
+    }
+
+    function openExamSubmitModal() {
+      const total = DATA.endterm1Exam.questions.length;
+      const done = countExamAnswered();
+      const msg = done < total
+        ? `Con mới làm ${done}/${total} câu. Lưu ý: cần làm đủ ${total}/${total} câu mới mở khóa được 📖 Lời giải chi tiết & Audio Script. Con vẫn muốn nộp bài chứ?`
+        : `Con đã hoàn thành đủ cả ${total}/${total} câu! Bấm Đồng ý để chấm điểm, nhận huy chương và mở khóa Lời giải chi tiết nhé!`;
+      openConfirmModal('🚀', 'Nộp bài Thi Thử HK1?', msg, submitExamTest);
+    }
+
+    function submitExamTest() {
+      stopTimer();
+      state.examSubmitted = true;
+      const { score } = computeExamScore(false);
+      if (state.examBestScore === null || score > state.examBestScore) {
+        state.examBestScore = score;
+      }
+      saveState();
+      renderAll();
+      openExamSummaryModal();
+      if (score >= 18) launchConfetti();
+    }
+
+    function openExamSummaryModal() {
+      const ex = DATA.endterm1Exam;
+      const { score, correct } = computeExamScore(false);
+      const ratio = score / ex.maxScore;
+
+      let medalIcon = '🌟', medalName = 'Hoàn thành bài thi', title = 'Cố gắng thêm chút nữa nhé bé yêu! 💪';
+      if (ratio >= 0.85) { medalIcon = '🥇'; medalName = 'Xuất sắc (Huy chương Vàng)'; title = 'Xuất sắc quá bé Dieu nhi Sim ơi! 🎉'; }
+      else if (ratio >= 0.7) { medalIcon = '🥈'; medalName = 'Giỏi (Huy chương Bạc)'; title = 'Tuyệt vời lắm con yêu! 👏'; }
+      else if (ratio >= 0.5) { medalIcon = '🥉'; medalName = 'Khá (Huy chương Đồng)'; title = 'Làm tốt lắm! Cố thêm chút nữa nhé! ✨'; }
+
+      document.getElementById('sum-medal-icon').textContent = medalIcon;
+      document.getElementById('sum-medal-badge').textContent = medalName;
+      document.getElementById('sum-title').textContent = title;
+      document.getElementById('sum-score').textContent = score;
+      document.getElementById('sum-correct').textContent = correct;
+
+      document.getElementById('sum-section-bars').innerHTML = ex.sections.map(sec => {
+        const qs = ex.questions.filter(q => q.section === sec.id);
+        const ok = qs.filter(isExamQCorrect).length;
+        const pct = Math.round((ok / qs.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1">
+              <span>${sec.name} (${sec.vi})</span>
+              <span>${ok}/${qs.length} điểm</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${sec.bar} rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const m = document.getElementById('summary-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSummaryModal() {
+      const m = document.getElementById('summary-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. MODULE 4: LUYỆN NÓI HỌC KỲ 1 (SPEAKING PRACTICE — 10 ĐIỂM)
+    // =========================================================================
+    function countSpeakingDone() {
+      return DATA.speakingPractice.parts.reduce((sum, p) =>
+        sum + p.questions.filter(q => !!state.speakingPracticed[q.id]).length, 0);
+    }
+
+    function isSpeakingPartUnlocked(part) {
+      return part.questions.every(q => !!state.speakingPracticed[q.id]);
+    }
+
+    function renderModule4() {
+      const sp = DATA.speakingPractice;
+      const done = countSpeakingDone();
+      const total = sp.parts.reduce((s, p) => s + p.questions.length, 0);
+      const pct = Math.round((done / total) * 100);
+
+      const banner = `
+        <section class="bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 text-white rounded-3xl p-5 sm:p-6 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold mb-1.5">
+                🎤 End-Term 1 Speaking • 10 điểm
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black">${esc(sp.title)}</h2>
+              <p class="text-purple-100 text-xs sm:text-sm font-bold mt-0.5">${esc(sp.subtitle)}</p>
+            </div>
+            <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-3 min-w-[220px] border border-white/30">
+              <div class="flex justify-between gap-3 text-xs font-extrabold mb-1">
+                <span>Tiến độ luyện nói</span>
+                <span>${done}/${total} câu (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/30 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-300 rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+
+      const videoCard = renderVideoCard(sp.videoKey, 'from-violet-500 to-purple-500', false);
+
+      const partsHtml = sp.parts.map(part => {
+        const partDone = part.questions.filter(q => !!state.speakingPracticed[q.id]).length;
+        const partTotal = part.questions.length;
+        const unlocked = isSpeakingPartUnlocked(part);
+
+        return `
+          <section class="bg-white rounded-3xl p-5 card-shadow border border-purple-100 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${part.icon}</span>
+                <div>
+                  <h3 class="text-lg font-black text-indigo-950">${esc(part.title)}</h3>
+                  <p class="text-xs font-bold text-slate-500">${esc(part.vi)} • ${unlocked ? '🔓 Đã mở khóa Mẹo đạt điểm 10!' : `🔒 Đánh dấu tập nói đủ ${partDone}/${partTotal} câu để mở khóa 📖 Lời giải & Mẹo điểm 10.`}</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full border text-xs font-black ${part.badge}">${partDone}/${partTotal} đã nói</span>
+            </div>
+
+            ${part.pictureSvgKey ? `
+              <div class="p-4 rounded-3xl bg-indigo-50/50 border-2 border-indigo-100 text-center space-y-2.5">
+                <div class="text-xs font-black uppercase text-indigo-700">🖼️ Tranh thi Nói (Part 2 — Picture Questions)</div>
+                ${DATA.svgs[part.pictureSvgKey] || ''}
+                <p class="text-xs font-bold text-slate-600 max-w-2xl mx-auto leading-relaxed">${esc(part.pictureCaption)}</p>
+              </div>` : ''}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${part.questions.map((q, idx) => {
+                const practiced = !!state.speakingPracticed[q.id];
+                const showHint = !!state.speakingHints[q.id];
+                const showTip = unlocked && state.speakingTips[q.id] !== false;
+                const transcript = state.speakingTranscripts[q.id];
+
+                return `
+                  <article class="rounded-2xl p-4 border-2 ${practiced ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} space-y-3 print-break flex flex-col justify-between">
+                    <div class="space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-xl bg-purple-600 text-white font-black text-xs">Câu ${idx + 1}</span>
+                        <div class="flex items-center gap-1.5 no-print">
+                          <button onclick="toggleSpeakingHint('${q.id}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">
+                            💡 Gợi ý &amp; Câu mẫu
+                          </button>
+                          <button onclick="toggleSpeakingTip('${q.id}', '${part.id}')" class="btn-bounce px-2.5 py-1 rounded-xl font-extrabold text-xs border ${
+                            unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                          }">
+                            ${unlocked ? (showTip ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="font-black text-indigo-950 text-base leading-snug">${esc(q.question)}</div>
+                      <div class="text-xs font-bold text-slate-500">🇻🇳 ${esc(q.viQuestion)}</div>
+
+                      <!-- Audio & Practice Buttons -->
+                      <div class="flex flex-wrap items-center gap-2 no-print pt-1">
+                        <button data-speech-key="spq_${q.id}" onclick="speakText(${jsStr(q.question)}, 'spq_${q.id}')"
+                          class="btn-bounce px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">
+                          🔊 Nghe câu hỏi (${state.voiceRate}x)
+                        </button>
+                        <button id="mic-btn-${q.id}" onclick="startSpeakingMic('${q.id}')"
+                          class="btn-bounce px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold text-xs border border-purple-200">
+                          🎙️ Thử nói (Micro)
+                        </button>
+                      </div>
+
+                      ${transcript ? `
+                        <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold">
+                          🎤 Máy nghe bé nói: <i>"${esc(transcript)}"</i>
+                        </div>` : ''}
+
+                      <!-- Hint + Sample Answer with Read-aloud -->
+                      ${showHint ? `
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2 no-print">
+                          <div class="text-xs font-bold text-amber-900"><b>💡 Gợi ý:</b> ${esc(q.hint)}</div>
+                          <div class="p-2.5 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs font-extrabold text-indigo-900 italic">"${esc(q.sampleDisplay)}"</div>
+                            <button data-speech-key="spa_${q.id}" onclick="speakText(${jsStr(q.sampleAnswer)}, 'spa_${q.id}')"
+                              class="btn-bounce px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs">
+                              🔊 Nghe câu mẫu
+                            </button>
+                          </div>
+                        </div>` : ''}
+
+                      <!-- 100%-Locked Solution / Speaking Tip -->
+                      ${showTip ? `
+                        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs font-bold space-y-1.5">
+                          <div><b>📖 Câu trả lời mẫu chuẩn:</b> <i>"${esc(q.sampleDisplay)}"</i></div>
+                          <div><b>⭐ Mẹo đạt điểm 10:</b> ${esc(q.tip)}</div>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 no-print">
+                      <button onclick="toggleSpeakingPracticed('${q.id}')" class="btn-bounce w-full py-2 rounded-xl border-2 font-extrabold text-xs transition-all ${
+                        practiced
+                          ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50'
+                      }">
+                        ${practiced ? '✅ Con đã tập nói câu này!' : '☑️ Đánh dấu con đã tập nói câu này'}
+                      </button>
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>
+          </section>`;
+      }).join('');
+
+      return banner + videoCard + partsHtml;
+    }
+
+    function toggleSpeakingHint(qId) {
+      state.speakingHints[qId] = !state.speakingHints[qId];
+      saveState();
+      renderModuleContent();
+    }
+
+    function toggleSpeakingPracticed(qId) {
+      state.speakingPracticed[qId] = !state.speakingPracticed[qId];
+      saveState();
+      renderAll();
+      if (countSpeakingDone() === 12) launchConfetti();
+    }
+
+    function toggleSpeakingTip(qId, partId) {
+      const part = DATA.speakingPractice.parts.find(p => p.id === partId);
+      if (!part || !isSpeakingPartUnlocked(part)) {
+        const done = part ? part.questions.filter(q => !!state.speakingPracticed[q.id]).length : 0;
+        const total = part ? part.questions.length : 4;
+        openConfirmModal('🔒', 'Chưa mở khóa Lời giải', `Con mới tập nói ${done}/${total} câu của ${part.title}. Hãy bấm "✅ Đánh dấu con đã tập nói" đủ ${total}/${total} câu để mở khóa 📖 Lời giải & Mẹo đạt điểm 10 nhé!`, null, true);
+        return;
+      }
+      state.speakingTips[qId] = state.speakingTips[qId] === false ? true : false;
+      saveState();
+      renderModuleContent();
+    }
+
+    // =========================================================================
+    // 10. MODALS, RESET, CONFETTI & MASTER RENDER
+    // =========================================================================
+    let modalCb = null;
+    function openConfirmModal(icon, title, msg, cb, infoOnly = false) {
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = msg;
+      modalCb = cb;
+      const cancelBtn = document.getElementById('modal-cancel-btn');
+      const okBtn = document.getElementById('modal-confirm-btn');
+      if (infoOnly) {
+        cancelBtn.classList.add('hidden');
+        okBtn.textContent = 'Đã hiểu 👍';
+      } else {
+        cancelBtn.classList.remove('hidden');
+        okBtn.textContent = 'Đồng ý';
+      }
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      modalCb = null;
+    }
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      const fn = modalCb;
+      closeConfirmModal();
+      if (typeof fn === 'function') fn();
+    });
+
+    function openResetModal() {
+      const labels = {
+        daily: `Mini Quiz ngày ${getActiveDailyLesson().dateLabel}`,
+        spring: 'Chuyên đề Spring in Japan',
+        exam: 'Đề Thi Thử Học Kỳ 1 (30 câu)',
+        speaking: 'tiến độ Luyện Nói Học Kỳ 1'
+      };
+      openConfirmModal('🔄', `Làm lại ${labels[state.activeTab]}?`, 'Các câu trả lời trong mục đang mở sẽ được đặt lại để con ôn luyện lại từ đầu (không ảnh hưởng các mô-đun khác và các trang Toán).', () => {
+        if (state.activeTab === 'daily') {
+          const lesson = getActiveDailyLesson();
+          lesson.quiz.forEach(q => {
+            delete state.dailyAnswers[q.id];
+            delete state.dailyChecked[q.id];
+            delete state.dailyHints[q.id];
+            delete state.dailyExpls[q.id];
+          });
+          if (lesson.pronounPairs) {
+            state.pronounMatched = [];
+            state.pronounSelectedSubj = null;
+          }
+        } else if (state.activeTab === 'spring') {
+          state.springSubmitted = false;
+          state.springEx1Repeated = {};
+          state.springEx1Transcripts = {};
+          state.springEx1Answers = {};
+          state.springEx1Checked = {};
+          state.springEx2Order = [];
+          state.springEx2Checked = false;
+          state.springEx3Words = {};
+          state.springEx3Types = {};
+          state.springEx3Checked = {};
+          state.springEx4Answers = {};
+          state.springEx4Checked = {};
+          state.springHints = {};
+          state.springExpls = {};
+        } else if (state.activeTab === 'exam') {
+          state.examAnswers = {};
+          state.examChecked = {};
+          state.examSubmitted = false;
+          state.examHints = {};
+          state.examExpls = {};
+          timeLeftSeconds = (DATA.endterm1Exam.durationMinutes || 35) * 60;
+          if (state.examMode === 'test') startTimer();
+        } else if (state.activeTab === 'speaking') {
+          state.speakingPracticed = {};
+          state.speakingHints = {};
+          state.speakingTips = {};
+          state.speakingTranscripts = {};
+        }
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38bdf8', '#fbbf24', '#34d399', '#f472b6', '#818cf8'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 10
+      }));
+      let frame = 0;
+      (function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        if (++frame < 140) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    function renderModuleContent() {
+      const container = document.getElementById('module-content');
+      if (state.activeTab === 'daily') container.innerHTML = renderModule1();
+      else if (state.activeTab === 'spring') container.innerHTML = renderModule2();
+      else if (state.activeTab === 'exam') container.innerHTML = renderModule3();
+      else if (state.activeTab === 'speaking') container.innerHTML = renderModule4();
+      updateSpeechUI();
+    }
+
+    function renderAll() {
+      renderVoiceControls();
+      renderModuleTabs();
+      renderModuleContent();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+      loadState();
+      renderAll();
+      if (state.activeTab === 'exam' && state.examMode === 'test' && !state.examSubmitted) {
+        startTimer();
+      }
+    });
+  </script>
+
+  <!-- Nút nổi cố định góc dưới bên trái quay về Trang chủ (ẩn khi in) -->
+  <style>
+    .btn-back-home {
+      position: fixed; bottom: 20px; left: 20px; z-index: 9999;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 16px; border-radius: 999px;
+      background: #2563eb; color: #fff; font-family: inherit;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-back-home:hover { background: #1d4ed8; transform: translateY(-2px); }
+    @media print { .btn-back-home { display: none !important; } }
+  </style>
+  <a href="./index.html" class="btn-back-home">🏠 Trang chủ</a>
+</body>
+</html>
