@@ -9,8 +9,8 @@
  *    - Hoặc dán link YouTube: "https://www.youtube.com/watch?v=VIDEO_ID"
  *      hay "https://youtu.be/VIDEO_ID"
  * 2. File nghe Listening .mp3 (cần tải vào thư mục lop2/audio/ trên GitHub):
- *    - Spring in Japan – Bài 1 (Listen & Repeat): "./audio/spring_in_japan_ex1.mp3"
- *    - Spring in Japan – Connect Poster: "./audio/spring_in_japan_connect_poster.mp3"
+ *    - Spring in Japan – Bài 1 (Learn new words): "./audio/bluedot2_listening_17.mp3"
+ *    - Spring in Japan – Bài 2 (Story listening): "./audio/bluedot2_listening_16.mp3"
  *    - End-Term 1 Listening (Q1, Q2, Q3): "./audio/oic_e2_practice_audio.mp3"
  *    - Nếu chưa tải file .mp3 thật lên GitHub, nút "🔊 Nghe đọc (AI)" sẽ tự động đọc dự phòng!
  * 3. Thêm bài học mới theo ngày:
@@ -26,14 +26,14 @@ window.ESL_GRADE2_DATA = {
     storageKey: 'esl_grade2_review_v1',
     media: {
       springEx1Audio: {
-        title: 'File nghe Bài 1: Listen and Repeat (.mp3)',
-        audioUrl: './audio/spring_in_japan_ex1.mp3',
-        githubPath: 'lop2/audio/spring_in_japan_ex1.mp3'
+        title: 'File nghe Bài 1: Learn new words (.mp3)',
+        audioUrl: './audio/bluedot2_listening_17.mp3',
+        githubPath: 'lop2/audio/bluedot2_listening_17.mp3'
       },
-      springConnectPosterAudio: {
-        title: 'File nghe mục Connect Poster – Listening (.mp3)',
-        audioUrl: './audio/spring_in_japan_connect_poster.mp3',
-        githubPath: 'lop2/audio/spring_in_japan_connect_poster.mp3'
+      springEx2Audio: {
+        title: 'File nghe Bài 2: Câu chuyện "Spring in Japan" (.mp3)',
+        audioUrl: './audio/bluedot2_listening_16.mp3',
+        githubPath: 'lop2/audio/bluedot2_listening_16.mp3'
       },
       endterm1ReviewVideo: {
         title: 'Video ôn tập tổng hợp Học kỳ 1 (End-Term 1 Review)',
@@ -1138,100 +1138,100 @@ window.ESL_GRADE2_DATA = {
   // ==========================================================================
   springInJapan: {
     title: 'Chuyên đề: Spring in Japan',
-    subtitle: 'Unit 2 – Lesson 5 (SB tr.24–25) • Listen & Repeat (MP3) • 4 Bài tập tương tác & Connect Poster (MP3)',
+    subtitle: 'Unit 2 – Lesson 5 (SB tr.24–25) • Bài 1 & Bài 2 có file nghe MP3 • 4 Bài tập tương tác & Connect Poster',
     ex1AudioKey: 'springEx1Audio',
-    connectPosterAudioKey: 'springConnectPosterAudio',
+    ex2AudioKey: 'springEx2Audio',
+    ex1AudioScript: 'Learn new words. Cherry. Chopsticks. Excited. Invite. Ask. Celebration.',
 
-    // Bài 1: Listen and Repeat (Nghe & Lặp lại — 6 từ & câu, có file MP3 tải lên GitHub + đọc AI dự phòng)
-    ex1ListenRepeat: [
+    // Phần 1A: Học 6 từ mới theo đúng thứ tự file bluedot2_listening_17.mp3
+    ex1NewWords: [
+      { word: 'Cherry', phonetic: '/ˈtʃer.i/', meaning: 'quả anh đào / hoa anh đào', emoji: '🍒' },
+      { word: 'Chopsticks', phonetic: '/ˈtʃɒp.stɪks/', meaning: 'đôi đũa', emoji: '🥢' },
+      { word: 'Excited', phonetic: '/ɪkˈsaɪ.tɪd/', meaning: 'hào hứng, phấn khích', emoji: '🤩' },
+      { word: 'Invite', phonetic: '/ɪnˈvaɪt/', meaning: 'mời', emoji: '✉️' },
+      { word: 'Ask', phonetic: '/ɑːsk/', meaning: 'hỏi', emoji: '🙋' },
+      { word: 'Celebration', phonetic: '/ˌsel.əˈbreɪ.ʃən/', meaning: 'lễ kỷ niệm, tiệc mừng', emoji: '🎉' }
+    ],
+
+    // Phần 1B: Điền từ / Ghép chữ vào câu (6 câu)
+    ex1Scramble: [
       {
         id: 'sj1_1',
         word: 'chopsticks',
-        phonetic: '/ˈtʃɒp.stɪks/',
-        meaning: 'đôi đũa',
         fullSentence: 'I eat my dinner with chopsticks.',
         sentenceBefore: 'I eat my dinner with',
         sentenceAfter: '.',
         scrambled: 's c i t k p c h o s',
         answer: 'chopsticks',
         emoji: '🥢',
-        hint: 'Đọc tách rõ 2 âm tiết: "chop-sticks" (/ˈtʃɒp.stɪks/), nhớ phát âm âm /s/ ở cuối nhé!',
-        explanation: '<b>chopsticks</b> (/ˈtʃɒp.stɪks/ — đôi đũa): <i>I eat my dinner with chopsticks.</i> (Con ăn tối bằng đôi đũa.)'
+        hint: 'Vật dùng để gắp thức ăn, gồm 10 chữ cái, bắt đầu bằng "chop...".',
+        explanation: '<b>chopsticks</b> (/ˈtʃɒp.stɪks/ — đôi đũa): <i>I eat my dinner with chopsticks.</i>'
       },
       {
         id: 'sj1_2',
         word: 'invite',
-        phonetic: '/ɪnˈvaɪt/',
-        meaning: 'mời',
         fullSentence: 'Can I invite her to the party?',
         sentenceBefore: 'Can I',
         sentenceAfter: 'her to the party?',
         scrambled: 'v i t e n i',
         answer: 'invite',
         emoji: '✉️',
-        hint: 'Nhấn mạnh âm tiết thứ hai: in-VITE (/ɪnˈvaɪt/), nhớ âm /t/ nhẹ ở cuối.',
-        explanation: '<b>invite</b> (/ɪnˈvaɪt/ — mời): <i>Can I invite her to the party?</i> (Con có thể mời bạn ấy tới bữa tiệc không?)'
+        hint: 'Động từ nghĩa là "mời", bắt đầu bằng "in...".',
+        explanation: '<b>invite</b> (/ɪnˈvaɪt/ — mời): <i>Can I invite her to the party?</i>'
       },
       {
         id: 'sj1_3',
         word: 'celebration',
-        phonetic: '/ˌsel.əˈbreɪ.ʃən/',
-        meaning: 'lễ kỷ niệm, tiệc mừng',
         fullSentence: "We're having a new year celebration.",
         sentenceBefore: "We're having a new year",
         sentenceAfter: '.',
         scrambled: 'b r a t e c e l i o n',
         answer: 'celebration',
         emoji: '🎉',
-        hint: 'Chia 4 nhịp dễ đọc: ce-le-BRA-tion (/ˌsel.əˈbreɪ.ʃən/).',
-        explanation: '<b>celebration</b> (/ˌsel.əˈbreɪ.ʃən/ — lễ kỷ niệm): <i>We\'re having a new year celebration.</i> (Chúng con đang tổ chức tiệc mừng năm mới.)'
+        hint: 'Lễ kỷ niệm / tiệc mừng, gồm 11 chữ cái, bắt đầu bằng "cel...".',
+        explanation: '<b>celebration</b> (/ˌsel.əˈbreɪ.ʃən/ — lễ kỷ niệm): <i>We\'re having a new year celebration.</i>'
       },
       {
         id: 'sj1_4',
         word: 'ask',
-        phonetic: '/ɑːsk/',
-        meaning: 'hỏi',
         fullSentence: 'I want to ask you a question.',
         sentenceBefore: 'I want to',
         sentenceAfter: 'you a question.',
         scrambled: 'k s a',
         answer: 'ask',
         emoji: '🙋',
-        hint: 'Đọc rõ cụm âm cuối /sk/ trong "ask" nhé!',
-        explanation: '<b>ask</b> (/ɑːsk/ — hỏi): <i>I want to ask you a question.</i> (Con muốn hỏi bạn một câu hỏi.)'
+        hint: 'Động từ nghĩa là "hỏi", gồm 3 chữ cái.',
+        explanation: '<b>ask</b> (/ɑːsk/ — hỏi): <i>I want to ask you a question.</i>'
       },
       {
         id: 'sj1_5',
         word: 'cherry',
-        phonetic: '/ˈtʃer.i/',
-        meaning: 'quả anh đào / hoa anh đào',
         fullSentence: 'I love cherry ice-cream.',
         sentenceBefore: 'I love',
         sentenceAfter: 'ice-cream.',
         scrambled: 'r e r c h y',
         answer: 'cherry',
         emoji: '🍒',
-        hint: 'Đọc bật âm /tʃ/ đầu từ: "CHE-rry" (/ˈtʃer.i/).',
-        explanation: '<b>cherry</b> (/ˈtʃer.i/ — quả anh đào): <i>I love cherry ice-cream.</i> (Con rất thích kem anh đào.)'
+        hint: 'Quả anh đào màu đỏ, bắt đầu bằng "ch...".',
+        explanation: '<b>cherry</b> (/ˈtʃer.i/ — quả anh đào): <i>I love cherry ice-cream.</i>'
       },
       {
         id: 'sj1_6',
         word: 'excited',
-        phonetic: '/ɪkˈsaɪ.tɪd/',
-        meaning: 'hào hứng, phấn khích',
         fullSentence: "She's very excited at the park.",
         sentenceBefore: "She's very",
         sentenceAfter: 'at the park.',
         scrambled: 'd e t i x c e',
         answer: 'excited',
         emoji: '🤩',
-        hint: 'Đọc 3 âm tiết: ex-CI-ted (/ɪkˈsaɪ.tɪd/), nhớ đuôi "-ted" đọc là /tɪd/.',
-        explanation: '<b>excited</b> (/ɪkˈsaɪ.tɪd/ — hào hứng): <i>She\'s very excited at the park.</i> (Bạn ấy rất hào hứng ở công viên.)'
+        hint: 'Tính từ nghĩa là "hào hứng, phấn khích", bắt đầu bằng "ex...".',
+        explanation: '<b>excited</b> (/ɪkˈsaɪ.tɪd/ — hào hứng): <i>She\'s very excited at the park.</i>'
       }
     ],
 
-    // Bài 2: Sắp xếp thứ tự câu chuyện "Spring in Japan" (5 mốc)
+    // Bài 2: Sắp xếp thứ tự câu chuyện "Spring in Japan" (5 mốc — có file nghe bluedot2_listening_16.mp3)
     ex2StoryOrder: {
+      audioScript: "Spring in Japan. Rafa lives in Japan now. Akari invites Rafa's family to a cherry blossom celebration. Rafa tries hard to use chopsticks and eats Sakura mochi. Rafa and Akari sing a Japanese song together.",
       correctOrder: ['japan', 'cherry_blossom', 'chopsticks', 'sakura_mochi', 'song'],
       items: [
         { id: 'sakura_mochi', label: 'Sakura mochi', vi: 'Bánh mochi hoa anh đào', emoji: '🍡', order: 4 },
