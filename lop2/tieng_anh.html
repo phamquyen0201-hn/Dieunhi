@@ -198,7 +198,7 @@
         activeTab: 'daily', // 'daily' | 'spring' | 'exam' | 'speaking'
         voiceRate: 1.0,
         voiceLang: 'en-US',
-        customMedia: {}, // { springEx1Audio: '...', springConnectPosterAudio: '...', endterm1ReviewVideo: '...', endterm1ListeningAudio: '...' }
+        customMedia: {}, // { springEx1Audio: '...', springEx2Audio: '...', endterm1ReviewVideo: '...', endterm1ListeningAudio: '...' }
 
         // Module 1: Daily Lessons
         dailyLessonId: DATA.dailyLessons[0].id,
@@ -1237,7 +1237,7 @@
     }
 
     function isSpringEx1Done() {
-      return DATA.springInJapan.ex1ListenRepeat.every(q => !!state.springEx1Repeated[q.id]);
+      return DATA.springInJapan.ex1Scramble.every(q => (state.springEx1Answers[q.id] || '').trim() !== '');
     }
     function isSpringEx2Done() {
       return (state.springEx2Order || []).length === DATA.springInJapan.ex2StoryOrder.correctOrder.length;
@@ -1252,11 +1252,11 @@
     }
     function countSpringTotal() {
       const sj = DATA.springInJapan;
-      return sj.ex1ListenRepeat.length + sj.ex2StoryOrder.correctOrder.length + sj.ex3FactOpinion.items.length + sj.ex4RafaAkari.length;
+      return sj.ex1Scramble.length + sj.ex2StoryOrder.correctOrder.length + sj.ex3FactOpinion.items.length + sj.ex4RafaAkari.length;
     }
     function countSpringDone() {
       const sj = DATA.springInJapan;
-      const c1 = sj.ex1ListenRepeat.filter(q => !!state.springEx1Repeated[q.id]).length;
+      const c1 = sj.ex1Scramble.filter(q => (state.springEx1Answers[q.id] || '').trim() !== '').length;
       const c2 = (state.springEx2Order || []).length;
       const c3 = sj.ex3FactOpinion.items.filter(q => (state.springEx3Words[q.id] || '').trim() !== '' && !!state.springEx3Types[q.id]).length;
       const c4 = sj.ex4RafaAkari.filter(q => !!state.springEx4Answers[q.id]).length;
@@ -1281,7 +1281,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold mb-1.5">
-                🌸 Unit 2 – Lesson 5 • SB tr.24–25 • Không dùng video MP4 (chỉ dùng file nghe MP3)
+                🌸 Unit 2 – Lesson 5 • SB tr.24–25 • Không dùng video MP4 (Bài 1 &amp; Bài 2 có file nghe MP3)
               </div>
               <h2 class="text-xl sm:text-2xl font-black">${esc(sj.title)}</h2>
               <p class="text-rose-50 text-xs sm:text-sm font-bold mt-0.5">${esc(sj.subtitle)}</p>
@@ -1310,41 +1310,68 @@
           </div>
         </section>`;
 
-      // --- BÀI 1: LISTEN AND REPEAT (NGHE & LẶP LẠI — CÓ FILE MP3 CẦN TẢI VÀO GITHUB) ---
-      const ex1DoneCount = sj.ex1ListenRepeat.filter(q => !!state.springEx1Repeated[q.id]).length;
+      // --- BÀI 1: LISTEN & LEARN NEW WORDS (MP3: bluedot2_listening_17.mp3) + ĐIỀN TỪ (6 CÂU) ---
+      const ex1DoneCount = sj.ex1Scramble.filter(q => (state.springEx1Answers[q.id] || '').trim() !== '').length;
       const ex1Unlocked = canUnlockSpringPart(isSpringEx1Done);
-      const ex1AllSpeechText = sj.ex1ListenRepeat.map((q, i) => `Number ${i + 1}: ${q.word}. ${q.fullSentence}`).join(' ');
-      const ex1AudioSlot = renderMp3AudioSlot(sj.ex1AudioKey, 'Nghe đọc toàn bộ Bài 1 (AI)', ex1AllSpeechText, 'sj1_all');
+      const ex1AudioSlot = renderMp3AudioSlot(sj.ex1AudioKey, 'Nghe 6 từ mới (AI)', sj.ex1AudioScript, 'sj1_all');
 
       const ex1Html = `
         <section class="bg-white rounded-3xl p-5 card-shadow border border-rose-100 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h3 class="text-lg font-black text-indigo-950">🎧 Bài 1: Listen and Repeat — Nghe &amp; Lặp lại (6 từ vựng &amp; câu)</h3>
-              <p class="text-xs font-bold text-slate-500">Bấm phát file MP3 hoặc từng thẻ để nghe và đọc to theo mẫu. ${ex1Unlocked ? '🔓 Đã mở khóa Lời giải!' : `🔒 Đánh dấu đã nghe & lặp lại đủ ${ex1DoneCount}/6 từ để mở khóa Lời giải.`}</p>
+              <h3 class="text-lg font-black text-indigo-950">🎧 Bài 1: Listen — Học từ mới (MP3) &amp; Điền từ hoàn thành câu (6 câu)</h3>
+              <p class="text-xs font-bold text-slate-500">Nghe file MP3 học 6 từ mới rồi điền từ thích hợp vào 6 câu bên dưới. ${ex1Unlocked ? '🔓 Đã mở khóa Lời giải!' : `🔒 Làm đủ ${ex1DoneCount}/6 câu điền từ để mở khóa Lời giải.`}</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-black text-xs">
-              ${ex1DoneCount}/6 đã lặp lại
-            </span>
+            ${isP ? `<button onclick="checkAllSpringEx1()" class="no-print btn-bounce px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs">Kiểm tra Bài 1 ✓</button>` : ''}
           </div>
 
+          <!-- Phần 1A: Nghe file bluedot2_listening_17.mp3 & Học 6 từ mới -->
           ${ex1AudioSlot}
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${sj.ex1ListenRepeat.map((q, idx) => {
-              const repeated = !!state.springEx1Repeated[q.id];
-              const showHint = !!state.springHints[q.id];
-              const showExpl = ex1Unlocked && state.springExpls[q.id] !== false;
-              const transcript = state.springEx1Transcripts && state.springEx1Transcripts[q.id];
-              const dis = !isP && state.springSubmitted ? 'disabled' : '';
-              return `
-                <article class="rounded-2xl p-4 border-2 ${repeated ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'} space-y-3 print-break flex flex-col justify-between">
-                  <div class="space-y-2.5">
+          <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-black text-rose-900 uppercase tracking-wide">
+                ✨ Learn new words (thứ tự chuẩn theo file nghe):
+              </div>
+              <span class="text-[11px] font-bold text-rose-700">Bấm từng thẻ để nghe đọc lại từ</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              ${sj.ex1NewWords.map((w, i) => `
+                <button data-speech-key="sj1nw_${i}" onclick="speakText(${jsStr(w.word)}, 'sj1nw_${i}')"
+                  class="btn-bounce p-3 rounded-2xl bg-white border-2 border-rose-100 hover:border-rose-300 shadow-sm text-center space-y-1">
+                  <div class="flex items-center justify-between text-[10px] font-black text-rose-400">
+                    <span>#${i + 1}</span>
+                    <span>🔊</span>
+                  </div>
+                  <div class="text-2xl">${w.emoji}</div>
+                  <div class="font-black text-indigo-950 text-sm">${esc(w.word)}</div>
+                  <div class="text-[10px] font-bold text-slate-400">${esc(w.phonetic)}</div>
+                  <div class="text-[11px] font-extrabold text-emerald-700">${esc(w.meaning)}</div>
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <!-- Phần 1B: Điền từ / Ghép chữ vào câu (6 câu) -->
+          <div class="pt-1">
+            <div class="text-xs font-black text-indigo-900 uppercase tracking-wide mb-3">
+              ✍️ Thực hành điền từ / ghép chữ vào câu (${ex1DoneCount}/6 câu):
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${sj.ex1Scramble.map((q, idx) => {
+                const val = state.springEx1Answers[q.id] || '';
+                const chk = isP ? !!state.springEx1Checked[q.id] : state.springSubmitted;
+                const ok = chk && norm(val) === norm(q.answer);
+                const showHint = !!state.springHints[q.id];
+                const showExpl = ex1Unlocked && state.springExpls[q.id] !== false;
+                const letters = q.scrambled.split(' ');
+                const fullSentence = q.fullSentence || `${q.sentenceBefore} ${q.answer}${q.sentenceAfter}`;
+                return `
+                  <article class="rounded-2xl p-4 border-2 ${chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-slate-200'} space-y-2.5 print-break">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5">
                         <span class="px-2.5 py-0.5 rounded-xl bg-rose-500 text-white font-black text-xs">1.${idx + 1}</span>
-                        <span class="text-2xl">${q.emoji}</span>
-                        ${repeated ? '<span class="text-emerald-600 font-black text-xs">✓ Đã lặp lại</span>' : ''}
+                        <span class="text-lg">${q.emoji}</span>
+                        ${chk ? (ok ? '<span class="text-emerald-600 font-black text-xs">✓ Đúng</span>' : '<span class="text-rose-600 font-black text-xs">✗ Sai</span>') : ''}
                       </div>
                       <div class="flex items-center gap-1.5 no-print">
                         <button onclick="toggleSpringHint('${q.id}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
@@ -1353,99 +1380,53 @@
                         }">${ex1Unlocked ? (showExpl ? '📖 Ẩn' : '📖 Lời giải') : '🔒 Lời giải'}</button>
                       </div>
                     </div>
-
-                    <div>
-                      <div class="flex flex-wrap items-baseline gap-2">
-                        <span class="text-xl font-black text-indigo-950">${esc(q.word)}</span>
-                        <span class="text-xs font-bold text-slate-400">${esc(q.phonetic)}</span>
-                      </div>
-                      <div class="text-sm font-extrabold text-slate-700 italic mt-1">"${esc(q.fullSentence)}"</div>
+                    <div class="font-extrabold text-slate-800 text-sm sm:text-base">
+                      ${esc(q.sentenceBefore)} <span class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">${esc(val || '_____')}</span> ${esc(q.sentenceAfter)}
                     </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5 no-print">
-                      <button data-speech-key="sj1w_${q.id}" onclick="speakText(${jsStr(q.word)}, 'sj1w_${q.id}')"
-                        class="btn-bounce px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">
-                        🔊 Nghe từ
-                      </button>
-                      <button data-speech-key="sj1s_${q.id}" onclick="speakText(${jsStr(q.fullSentence)}, 'sj1s_${q.id}')"
-                        class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold text-xs shadow-sm">
-                        🔊 Nghe cả câu
-                      </button>
-                      <button id="sj1-mic-${q.id}" onclick="startSpringMic('${q.id}')"
-                        class="btn-bounce px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold text-xs border border-purple-200">
-                        🎙️ Thử đọc
-                      </button>
+                    <div class="flex flex-wrap gap-1 no-print">
+                      ${letters.map(ch => `
+                        <button ${!isP && state.springSubmitted ? 'disabled' : ''} onclick="appendSpringLetter('${q.id}', '${ch}')"
+                          class="btn-bounce w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs border border-amber-300 uppercase">
+                          ${ch}
+                        </button>`).join('')}
+                      <button ${!isP && state.springSubmitted ? 'disabled' : ''} onclick="setSpringEx1('${q.id}', '')" title="Xóa ô nhập"
+                        class="btn-bounce px-2 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">✕</button>
                     </div>
-
-                    ${transcript ? `<div class="p-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold">🎤 Máy nghe bé đọc: <i>"${esc(transcript)}"</i></div>` : ''}
-                    ${showHint ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold no-print"><b>💡 Gợi ý phát âm (${esc(q.meaning)}):</b> ${esc(q.hint)}</div>` : ''}
-                    ${showExpl ? `<div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs font-bold"><b>📖 Lời giải &amp; Nghĩa:</b> ${q.explanation}</div>` : ''}
-                  </div>
-
-                  <div class="pt-2 border-t border-slate-100 no-print">
-                    <button ${dis} onclick="toggleSpringEx1Repeated('${q.id}')" class="btn-bounce w-full py-2 rounded-xl border-2 font-extrabold text-xs transition-all ${
-                      repeated
-                        ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50'
-                    }">
-                      ${repeated ? '✅ Con đã nghe & lặp lại từ này!' : '☑️ Đánh dấu con đã nghe & lặp lại'}
-                    </button>
-                  </div>
-                </article>`;
-            }).join('')}
-          </div>
-
-          <!-- Optional Word Scramble Bonus Drawer -->
-          <div class="pt-2 border-t border-slate-100 no-print">
-            <button onclick="toggleSpringScrambleDrawer()" class="btn-bounce px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs flex items-center gap-2">
-              <span>🔤</span>
-              <span>${state.springShowScramble ? '🔼 Ẩn phần luyện thêm ghép chữ (Word Scramble)' : '▶️ Luyện thêm: Trò chơi ghép chữ 6 từ vựng (Word Scramble)'}</span>
-            </button>
-            ${state.springShowScramble ? `
-              <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${sj.ex1ListenRepeat.map((q, idx) => {
-                  const val = state.springEx1Answers[q.id] || '';
-                  const chk = !!state.springEx1Checked[q.id];
-                  const ok = chk && norm(val) === norm(q.answer);
-                  const letters = q.scrambled.split(' ');
-                  return `
-                    <div class="rounded-2xl p-3.5 border-2 ${chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-amber-100 bg-amber-50/30'} space-y-2">
-                      <div class="font-extrabold text-slate-800 text-xs sm:text-sm">
-                        ${idx + 1}. ${esc(q.sentenceBefore)} <span class="px-2 py-0.5 rounded bg-white border border-rose-200 text-rose-700">${esc(val || '_____')}</span> ${esc(q.sentenceAfter)}
-                      </div>
-                      <div class="flex flex-wrap gap-1">
-                        ${letters.map(ch => `
-                          <button onclick="appendSpringLetter('${q.id}', '${ch}')" class="btn-bounce w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs border border-amber-300 uppercase">${ch}</button>`).join('')}
-                        <button onclick="setSpringEx1('${q.id}', '')" class="btn-bounce px-2 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">✕</button>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <input id="sj1-in-${q.id}" type="text" value="${esc(val)}" placeholder="Gõ hoặc bấm chữ cái..."
-                          oninput="setSpringEx1('${q.id}', this.value)"
-                          onkeydown="if(event.key==='Enter') checkSpringEx1('${q.id}')"
-                          class="flex-1 px-3 py-1.5 rounded-xl border-2 border-slate-200 focus:border-rose-400 outline-none font-extrabold text-xs bg-white"/>
-                        <button onclick="checkSpringEx1('${q.id}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs">Kiểm tra</button>
-                      </div>
-                      ${chk ? (ok ? '<div class="text-xs font-black text-emerald-700">✓ Chính xác!</div>' : `<div class="text-xs font-bold text-rose-700">Đáp án đúng: <b>${esc(q.answer)}</b></div>`) : ''}
-                    </div>`;
-                }).join('')}
-              </div>` : ''}
+                    <div class="flex items-center gap-2 no-print">
+                      <input id="sj1-in-${q.id}" ${!isP && state.springSubmitted ? 'disabled' : ''} type="text" value="${esc(val)}" placeholder="Gõ hoặc bấm chữ cái..."
+                        oninput="setSpringEx1('${q.id}', this.value)"
+                        onkeydown="if(event.key==='Enter' && state.springMode==='practice') checkSpringEx1('${q.id}')"
+                        class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-rose-400 outline-none font-extrabold text-sm bg-slate-50"/>
+                      ${isP ? `<button onclick="checkSpringEx1('${q.id}')" class="btn-bounce px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs">Kiểm tra</button>` : ''}
+                    </div>
+                    ${chk && !ok ? `<div class="text-xs font-extrabold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">Đáp án đúng: <b>${esc(q.answer)}</b></div>` : ''}
+                    ${showHint ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold no-print"><b>💡 Gợi ý:</b> ${esc(q.hint)}</div>` : ''}
+                    ${showExpl ? `
+                      <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs font-bold flex items-center justify-between gap-2">
+                        <div><b>📖 Lời giải:</b> ${q.explanation}</div>
+                        <button onclick="speakText(${jsStr(fullSentence)})" class="no-print shrink-0 px-2 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-black">🔊</button>
+                      </div>` : ''}
+                  </article>`;
+              }).join('')}
+            </div>
           </div>
         </section>`;
 
-      // --- BÀI 2: SẮP XẾP THỨ TỰ CÂU CHUYỆN (5 MỐC) ---
+      // --- BÀI 2: SẮP XẾP THỨ TỰ CÂU CHUYỆN (5 MỐC — CÓ FILE MP3: bluedot2_listening_16.mp3) ---
       const ex2Order = state.springEx2Order || [];
       const ex2Unlocked = canUnlockSpringPart(isSpringEx2Done);
       const ex2Chk = isP ? !!state.springEx2Checked : state.springSubmitted;
       const ex2AllOk = ex2Chk && ex2Order.length === 5 && sj.ex2StoryOrder.correctOrder.every((id, i) => ex2Order[i] === id);
       const showEx2Hint = !!state.springHints['sj2'];
       const showEx2Expl = ex2Unlocked && state.springExpls['sj2'] !== false;
+      const ex2AudioSlot = renderMp3AudioSlot(sj.ex2AudioKey, 'Nghe tóm tắt truyện (AI)', sj.ex2StoryOrder.audioScript, 'sj2_story');
 
       const ex2Html = `
         <section class="bg-white rounded-3xl p-5 card-shadow border border-pink-100 space-y-4 print-break">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h3 class="text-lg font-black text-indigo-950">📖 Bài 2: Sắp xếp thứ tự câu chuyện "Spring in Japan" (5 mốc)</h3>
-              <p class="text-xs font-bold text-slate-500">Nhấn lần lượt 5 mốc từ 1 → 5 theo đúng mạch truyện. (${ex2Order.length}/5 mốc)</p>
+              <h3 class="text-lg font-black text-indigo-950">📖 Bài 2: Nghe truyện (MP3) &amp; Sắp xếp thứ tự "Spring in Japan" (5 mốc)</h3>
+              <p class="text-xs font-bold text-slate-500">Nghe file MP3 câu chuyện rồi nhấn lần lượt 5 mốc từ 1 → 5 theo đúng mạch truyện. (${ex2Order.length}/5 mốc)</p>
             </div>
             <div class="flex items-center gap-2 no-print">
               <button onclick="toggleSpringHint('sj2')" class="btn-bounce px-3 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
@@ -1454,6 +1435,8 @@
               }">${ex2Unlocked ? (showEx2Expl ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}</button>
             </div>
           </div>
+
+          ${ex2AudioSlot}
 
           <!-- Chosen Sequence Slots -->
           <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
@@ -1634,20 +1617,19 @@
           </div>
         </section>`;
 
-      // --- CONNECT POSTER (CÓ FILE MP3 CHO LISTENING CẦN TẢI VÀO GITHUB) ---
+      // --- CONNECT POSTER (KHÔNG CÓ FILE MP3 — DÙNG LOA ĐỌC MẪU TỪNG THẺ) ---
       const posterText = 'How can we make good relationships in a new place? We can ' + sj.connectPoster.map(p => p.en).join('. We can ') + '.';
-      const posterAudioSlot = renderMp3AudioSlot(sj.connectPosterAudioKey, 'Nghe cả Poster (AI)', posterText, 'poster_all');
       const posterHtml = `
         <section class="bg-gradient-to-br from-indigo-50 via-pink-50 to-amber-50 rounded-3xl p-5 sm:p-6 card-shadow border-2 border-pink-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-lg sm:text-xl font-black text-indigo-950">🌍 Connect Poster (Listening): 6 cách kết bạn ở nơi mới với "We can ..."</h3>
-              <p class="text-xs font-bold text-slate-600">Nghe file MP3 Listening hoặc bấm vào từng thẻ để nghe đọc mẫu câu tiếng Anh và nhắc lại theo nhé!</p>
+              <h3 class="text-lg sm:text-xl font-black text-indigo-950">🌍 Connect Poster: 6 cách kết bạn ở nơi mới với "We can ..."</h3>
+              <p class="text-xs font-bold text-slate-600">Bấm vào từng thẻ để nghe đọc mẫu câu tiếng Anh và nhắc lại theo nhé!</p>
             </div>
+            <button data-speech-key="poster_all" onclick="speakText(${jsStr(posterText)}, 'poster_all')" class="no-print btn-bounce px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow-sm">
+              🔊 Nghe cả Poster
+            </button>
           </div>
-
-          ${posterAudioSlot}
-
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${sj.connectPoster.map((item, i) => `
               <button data-speech-key="poster_${i}" onclick="speakText(${jsStr('We can ' + item.en)}, 'poster_${i}')"
@@ -1682,42 +1664,6 @@
         launchConfetti();
       });
     }
-    function toggleSpringEx1Repeated(qId) {
-      state.springEx1Repeated[qId] = !state.springEx1Repeated[qId];
-      saveState();
-      renderAll();
-      if (isSpringEx1Done()) launchConfetti();
-    }
-    function toggleSpringScrambleDrawer() {
-      state.springShowScramble = !state.springShowScramble;
-      saveState();
-      renderModuleContent();
-    }
-    function startSpringMic(qId) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        openConfirmModal('🎙️', 'Chưa hỗ trợ nhận diện giọng nói', 'Trình duyệt hiện tại chưa hỗ trợ Micro. Bé hãy bấm "🔊 Nghe từ" / "🔊 Nghe cả câu", tự đọc to theo rồi bấm "✅ Đánh dấu con đã nghe & lặp lại" nhé!', null, true);
-        return;
-      }
-      stopSpeech();
-      const rec = new SR();
-      rec.lang = state.voiceLang;
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      const btn = document.getElementById('sj1-mic-' + qId);
-      if (btn) btn.textContent = '🔴 Đang nghe...';
-      rec.onresult = (e) => {
-        const said = e.results[0][0].transcript;
-        if (!state.springEx1Transcripts) state.springEx1Transcripts = {};
-        state.springEx1Transcripts[qId] = said;
-        state.springEx1Repeated[qId] = true;
-        saveState();
-        renderAll();
-      };
-      rec.onerror = () => { if (btn) btn.textContent = '🎙️ Thử đọc'; };
-      rec.onend = () => { if (btn) btn.textContent = '🎙️ Thử đọc'; };
-      rec.start();
-    }
     function appendSpringLetter(qId, ch) {
       state.springEx1Answers[qId] = (state.springEx1Answers[qId] || '') + ch;
       delete state.springEx1Checked[qId];
@@ -1725,13 +1671,23 @@
       renderAll();
     }
     function setSpringEx1(qId, val) {
+      const wasUnlocked = canUnlockSpringPart(isSpringEx1Done);
       state.springEx1Answers[qId] = val;
       delete state.springEx1Checked[qId];
       saveState();
-      if (val === '') renderModuleContent();
+      renderModuleTabs();
+      if (wasUnlocked !== canUnlockSpringPart(isSpringEx1Done) || val === '') {
+        const activeId = document.activeElement && document.activeElement.id;
+        const pos = document.activeElement && document.activeElement.selectionStart;
+        renderModuleContent();
+        if (activeId) {
+          const el = document.getElementById(activeId);
+          if (el) { el.focus(); if (pos != null) el.setSelectionRange(pos, pos); }
+        }
+      }
     }
     function checkSpringEx1(qId) { state.springEx1Checked[qId] = true; saveState(); renderAll(); }
-    function checkAllSpringEx1() { DATA.springInJapan.ex1ListenRepeat.forEach(q => { if ((state.springEx1Answers[q.id] || '').trim()) state.springEx1Checked[q.id] = true; }); saveState(); renderAll(); }
+    function checkAllSpringEx1() { DATA.springInJapan.ex1Scramble.forEach(q => { if ((state.springEx1Answers[q.id] || '').trim()) state.springEx1Checked[q.id] = true; }); saveState(); renderAll(); }
 
     function pickSpringOrder(id) {
       if (!state.springEx2Order.includes(id)) {
