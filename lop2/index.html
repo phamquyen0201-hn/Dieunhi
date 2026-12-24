@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎒 Cổng Ôn Tập Lớp 2 — Toán &amp; Tiếng Anh | Bé Dieu nhi Sim</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 35%, #fefce8 70%, #fdf2f8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-16px) rotate(7deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(14px) rotate(-7deg); }
+    }
+    .bg-float {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      opacity: 0.13;
+      font-weight: 900;
+    }
+    .float-a { animation: floatSlow 7s ease-in-out infinite; }
+    .float-b { animation: floatReverse 9s ease-in-out infinite; }
+    .float-c { animation: floatSlow 11s ease-in-out infinite; }
+    .portal-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+      box-shadow: 0 12px 28px -8px rgba(30, 58, 138, 0.09), 0 4px 10px -4px rgba(30, 58, 138, 0.05);
+    }
+    .portal-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 38px -10px rgba(30, 58, 138, 0.16), 0 8px 16px -6px rgba(30, 58, 138, 0.08);
+    }
+    .btn-bounce {
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn-bounce:active {
+      transform: scale(0.96);
+    }
+    @keyframes starPop {
+      0% { transform: scale(0.7); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+    .star-pop {
+      animation: starPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #burst-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+    @media print {
+      .no-print, .btn-back-home { display: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased relative pb-20">
+  <canvas id="burst-canvas"></canvas>
+
+  <!-- Subtle Floating Background Icons -->
+  <div aria-hidden="true">
+    <span class="bg-float float-a text-sky-500 text-6xl top-16 left-[5%]">+</span>
+    <span class="bg-float float-b text-amber-500 text-5xl top-32 right-[8%]">★</span>
+    <span class="bg-float float-c text-rose-400 text-5xl top-[45%] left-[4%]">A</span>
+    <span class="bg-float float-a text-indigo-500 text-6xl bottom-28 right-[6%]">B</span>
+    <span class="bg-float float-b text-emerald-500 text-5xl bottom-24 left-[10%]">×</span>
+  </div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-10 space-y-8">
+    <!-- Top Header with Breadcrumb -->
+    <header class="bg-white/85 backdrop-blur-md rounded-3xl px-5 py-3.5 border border-white shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-rose-400 flex items-center justify-center text-white text-2xl shadow-md">
+          🎒
+        </div>
+        <div>
+          <nav class="flex items-center gap-1.5 text-xs font-extrabold text-sky-600 mb-0.5" aria-label="Đường dẫn">
+            <a href="../index.html" class="hover:underline">Cổng tổng</a>
+            <span aria-hidden="true">›</span>
+            <span class="text-indigo-700">Lớp 2</span>
+          </nav>
+          <h1 class="text-base sm:text-xl font-black text-indigo-950 leading-tight">
+            Cổng Ôn Tập Lớp 2 — Toán &amp; Tiếng Anh
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 no-print">
+        <a href="../index.html" class="btn-bounce px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>🏫</span>
+          <span>Chọn khối lớp</span>
+        </a>
+        <button onclick="openNameModal()" class="btn-bounce px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>✏️</span>
+          <span>Đổi tên bé</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Greeting + 7-Day Star Streak -->
+    <section class="bg-gradient-to-br from-indigo-600 via-sky-500 to-cyan-500 rounded-[2rem] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/10 pointer-events-none"></div>
+      <div class="absolute -bottom-16 -left-10 w-56 h-56 rounded-full bg-white/10 pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wide">
+            <span>🌟</span> Học kỳ Lớp 2 • 2 Môn ôn tập trọng tâm
+          </div>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black leading-snug">
+            Xin chào bé
+            <button onclick="openNameModal()" title="Nhấn để đổi tên bé" class="inline-flex items-center gap-1.5 underline decoration-amber-300 decoration-4 underline-offset-4 hover:text-amber-200 transition-colors">
+              <span id="student-name-display">Dieu nhi Sim</span>
+            </button>!
+          </h2>
+          <p class="text-sky-50 text-sm sm:text-base font-bold max-w-xl leading-relaxed">
+            Hôm nay con muốn chinh phục môn <b>Toán tư duy TIMO &amp; ITMC</b> hay luyện <b>Tiếng Anh Oxford Blue Dot 2</b> nào? Hãy chọn môn học bên dưới nhé! 🚀
+          </p>
+        </div>
+
+        <!-- 7-Day Daily Star Streak (synced with math_portal_daily_stars) -->
+        <div class="lg:col-span-5 bg-white/15 backdrop-blur-md rounded-3xl p-4 sm:p-5 border border-white/25">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-100">Chuỗi sao chăm chỉ</div>
+              <div class="text-sm font-black text-white">Nhấn để nhận sao hôm nay!</div>
+            </div>
+            <div class="bg-amber-400 text-amber-950 px-3 py-1 rounded-full font-black text-sm shadow-sm flex items-center gap-1">
+              <span>⭐</span>
+              <span id="streak-count">0</span>/7
+            </div>
+          </div>
+          <div id="daily-stars-grid" class="grid grid-cols-7 gap-1.5"></div>
+          <p class="text-[11px] font-bold text-sky-100 mt-2.5 text-center" id="streak-message">
+            Mỗi ngày ôn một chút để thắp sáng đủ 7 ngôi sao nhé! ✨
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Subject Cards (Toán & Tiếng Anh) -->
+    <section aria-label="Chọn môn học Lớp 2">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-xl sm:text-2xl font-black text-indigo-950 flex items-center gap-2">
+          <span>📚</span> Chọn Môn Học Lớp 2
+        </h2>
+        <span class="text-xs sm:text-sm font-extrabold text-slate-500">
+          2 Môn học • Tự động lưu tiến độ
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- SUBJECT 1: TOÁN LỚP 2 -->
+        <article class="portal-card bg-white rounded-[2rem] border-2 border-indigo-100 flex flex-col justify-between overflow-hidden">
+          <div>
+            <div class="bg-gradient-to-r from-sky-500 via-indigo-500 to-blue-600 p-6 text-white relative">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold">
+                  🏆 Toán Tư Duy Quốc Tế
+                </span>
+                <span id="prog-math" class="hidden px-2.5 py-1 rounded-full bg-emerald-400 text-emerald-950 text-[11px] font-black shadow-sm">
+                  ✓ Đã có tiến độ
+                </span>
+              </div>
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0">
+                  🦉
+                </div>
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-black leading-snug">Toán Lớp 2</h3>
+                  <p class="text-sky-100 text-xs sm:text-sm font-bold">TIMO &amp; ITMC • Kho Đề Luyện Thi</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="flex flex-wrap gap-1.5 text-xs font-extrabold text-indigo-700">
+                <span class="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-100">3 Bộ đề lớn</span>
+                <span class="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-100">441 Câu hỏi</span>
+                <span class="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-100">Luyện tập &amp; Thi thử</span>
+              </div>
+
+              <ul class="space-y-2.5 text-sm font-bold text-slate-600">
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-500 mt-0.5">✔</span>
+                  <span><b>TIMO Lớp 2 (Đề 6, 7, 8):</b> 67 câu tư duy chọn lọc</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-500 mt-0.5">✔</span>
+                  <span><b>ITMC Lớp 2 (9 Topics):</b> 289 câu + trò chơi tương tác</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-500 mt-0.5">✔</span>
+                  <span><b>TIMO VQG 2026–2027 &amp; ITMC Đề 3, 4:</b> 85 câu đếm ngược</span>
+                </li>
+              </ul>
+
+              <!-- Quick shortcuts into the 3 Math sets -->
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+                <a href="./timo_grade2_review.html" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold transition-colors">
+                  TIMO 6–8
+                </a>
+                <a href="./itmc_grade2_review.html" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold transition-colors">
+                  ITMC 9 Topics
+                </a>
+                <a href="./timo_vqg_2627_g2.html" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition-colors">
+                  TIMO VQG &amp; ITMC 3–4
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 pt-0">
+            <a href="./toan.html" class="btn-bounce w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-center flex items-center justify-center gap-2 shadow-md">
+              <span>Vào ôn tập Toán Lớp 2</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- SUBJECT 2: TIẾNG ANH LỚP 2 -->
+        <article class="portal-card bg-white rounded-[2rem] border-2 border-rose-200 flex flex-col justify-between overflow-hidden">
+          <div>
+            <div class="bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 p-6 text-white relative">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold">
+                  🎧 ESL – Oxford Blue Dot 2
+                </span>
+                <span id="prog-esl" class="hidden px-2.5 py-1 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black shadow-sm">
+                  ✓ Đã có tiến độ
+                </span>
+              </div>
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0">
+                  🇬🇧
+                </div>
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-black leading-snug">Tiếng Anh Lớp 2</h3>
+                  <p class="text-rose-100 text-xs sm:text-sm font-bold">Nghe • Đọc • Viết • Nói (Lớp 2A8)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="flex flex-wrap gap-1.5 text-xs font-extrabold text-rose-700">
+                <span class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100">4 Mô-đun học tập</span>
+                <span class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100">File nghe MP3 + AI</span>
+                <span class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-100">Flashcard &amp; Speaking</span>
+              </div>
+
+              <ul class="space-y-2.5 text-sm font-bold text-slate-600">
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-500 mt-0.5">✔</span>
+                  <span><b>Bài học Tháng 12:</b> 69 Flashcard phát âm + Mini Quiz</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-500 mt-0.5">✔</span>
+                  <span><b>Chuyên đề Spring in Japan:</b> Audio MP3 + 4 trò chơi sách Blue Dot 2</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-rose-500 mt-0.5">✔</span>
+                  <span><b>Thi thử HK1 (30đ/35p) &amp; Luyện Nói (10đ):</b> Đủ 4 kỹ năng</span>
+                </li>
+              </ul>
+
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 text-xs font-extrabold">📅 Bài theo ngày</span>
+                <span class="px-3 py-1.5 rounded-xl bg-pink-50 text-pink-700 border border-pink-100 text-xs font-extrabold">🌸 Spring in Japan</span>
+                <span class="px-3 py-1.5 rounded-xl bg-purple-50 text-purple-700 border border-purple-100 text-xs font-extrabold">📝 HK1 &amp; 🎤 Nói</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 pt-0">
+            <a href="./tieng_anh.html" class="btn-bounce w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 hover:from-rose-600 hover:to-purple-700 text-white font-black text-center flex items-center justify-center gap-2 shadow-md">
+              <span>Vào ôn tập Tiếng Anh Lớp 2</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="text-center pt-2">
+      <p class="text-xs font-bold text-slate-400">
+        Cổng học tập Lớp 2 dành riêng cho bé Dieu nhi Sim • Học mỗi ngày thật vui nhé! 🌟
+      </p>
+    </footer>
+  </div>
+
+  <!-- Modal: Edit Student Name -->
+  <div id="name-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="text-4xl text-center mb-2">👋</div>
+      <h3 class="text-xl font-black text-center text-indigo-950">Tên của bé là gì nhỉ?</h3>
+      <p class="text-center text-slate-500 text-sm font-bold mt-1">
+        Nhập tên hoặc biệt danh của bé để trang web chào bé mỗi ngày nhé!
+      </p>
+      <input id="student-name-input" type="text" maxlength="30" placeholder="Ví dụ: Dieu nhi Sim..."
+        onkeydown="if(event.key==='Enter') saveStudentName()"
+        class="mt-4 w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-extrabold text-center text-lg text-indigo-950 bg-sky-50/40" />
+      <div class="flex items-center justify-center gap-3 mt-5">
+        <button onclick="closeNameModal()" class="btn-bounce px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold">
+          Hủy
+        </button>
+        <button onclick="saveStudentName()" class="btn-bounce px-6 py-2.5 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-extrabold shadow-md">
+          Lưu tên ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NAME_KEY = 'math_portal_student_name';
+    const STARS_KEY = 'math_portal_daily_stars';
+    const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+    function loadStudentName() {
+      try {
+        const saved = localStorage.getItem(NAME_KEY);
+        if (saved && saved.trim()) {
+          document.getElementById('student-name-display').textContent = saved.trim();
+        }
+      } catch (e) {}
+    }
+
+    function openNameModal() {
+      const input = document.getElementById('student-name-input');
+      try { input.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) { input.value = ''; }
+      const m = document.getElementById('name-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeNameModal() {
+      const m = document.getElementById('name-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveStudentName() {
+      const val = document.getElementById('student-name-input').value.trim();
+      document.getElementById('student-name-display').textContent = val || 'Dieu nhi Sim';
+      try {
+        if (val) localStorage.setItem(NAME_KEY, val);
+        else localStorage.removeItem(NAME_KEY);
+      } catch (e) {}
+      closeNameModal();
+    }
+
+    let dailyStars = [false, false, false, false, false, false, false];
+    function loadDailyStars() {
+      try {
+        const saved = localStorage.getItem(STARS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 7) dailyStars = parsed;
+        }
+      } catch (e) {}
+      renderDailyStars();
+    }
+
+    function renderDailyStars(popIndex = -1) {
+      const grid = document.getElementById('daily-stars-grid');
+      const count = dailyStars.filter(Boolean).length;
+      document.getElementById('streak-count').textContent = count;
+      const msgEl = document.getElementById('streak-message');
+      if (count === 7) msgEl.textContent = '🎉 Tuyệt vời! Con đã thắp sáng đủ 7 ngôi sao cả tuần!';
+      else if (count >= 4) msgEl.textContent = `🌟 Giỏi quá! Chỉ còn ${7 - count} ngôi sao nữa là đủ tuần rồi!`;
+      else msgEl.textContent = 'Mỗi ngày ôn một chút để thắp sáng đủ 7 ngôi sao nhé! ✨';
+
+      grid.innerHTML = DAYS.map((day, idx) => {
+        const active = dailyStars[idx];
+        return `
+          <button onclick="toggleDayStar(${idx}, event)" title="Nhận sao ${day}"
+            class="btn-bounce flex flex-col items-center justify-center py-2 rounded-2xl border transition-all ${
+              active
+                ? 'bg-amber-400/95 border-amber-200 text-amber-950 shadow-md'
+                : 'bg-white/15 border-white/25 text-white hover:bg-white/25'
+            }">
+            <span class="text-lg sm:text-xl leading-none ${popIndex === idx ? 'star-pop' : ''}">${active ? '⭐' : '☆'}</span>
+            <span class="text-[10px] font-black mt-1">${day}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function toggleDayStar(idx, evt) {
+      dailyStars[idx] = !dailyStars[idx];
+      try { localStorage.setItem(STARS_KEY, JSON.stringify(dailyStars)); } catch (e) {}
+      renderDailyStars(dailyStars[idx] ? idx : -1);
+      if (dailyStars[idx]) {
+        const x = evt && evt.clientX ? evt.clientX : window.innerWidth / 2;
+        const y = evt && evt.clientY ? evt.clientY : window.innerHeight / 3;
+        launchStarBurst(x, y);
+      }
+    }
+
+    function detectSavedProgress() {
+      // Read-only detection of Math progress
+      try {
+        let mathCount = 0;
+        const t = JSON.parse(localStorage.getItem('timo_grade2_review_state_v1') || 'null');
+        if (t && t.answers && Object.keys(t.answers).length > 0) mathCount++;
+        const i = JSON.parse(localStorage.getItem('itmc_grade2_review_v1') || 'null');
+        if (i && i.answers && Object.keys(i.answers).length > 0) mathCount++;
+        const v2 = JSON.parse(localStorage.getItem('timo_vqg_2627_g2_multi_v2') || 'null');
+        const v1 = JSON.parse(localStorage.getItem('timo_vqg_2627_g2') || 'null');
+        if ((v2 && v2.answers && Object.keys(v2.answers).length > 0) || (v1 && v1.answers && Object.keys(v1.answers).length > 0)) mathCount++;
+        if (mathCount > 0) {
+          const el = document.getElementById('prog-math');
+          el.textContent = `✓ Đang ôn ${mathCount}/3 bộ đề`;
+          el.classList.remove('hidden');
+        }
+      } catch (e) {}
+
+      // Read-only detection of ESL progress
+      try {
+        const esl = JSON.parse(localStorage.getItem('esl_grade2_review_v1') || 'null');
+        if (esl) {
+          const hasAny = (esl.dailyAnswers && Object.keys(esl.dailyAnswers).length > 0) ||
+            (esl.examAnswers && Object.keys(esl.examAnswers).length > 0) ||
+            (esl.speakingPracticed && Object.keys(esl.speakingPracticed).length > 0) ||
+            (esl.springEx1Answers && Object.keys(esl.springEx1Answers).length > 0);
+          const el = document.getElementById('prog-esl');
+          if (esl.examBestScore !== null && esl.examBestScore !== undefined) {
+            el.textContent = `🏅 HK1: ${esl.examBestScore}/30đ`;
+            el.classList.remove('hidden');
+          } else if (hasAny) {
+            el.classList.remove('hidden');
+          }
+        }
+      } catch (e) {}
+    }
+
+    function launchStarBurst(originX, originY) {
+      const canvas = document.getElementById('burst-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#ffffff'];
+      const particles = Array.from({ length: 28 }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 5;
+        return {
+          x: originX, y: originY,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)], alpha: 1
+        };
+      });
+      let frame = 0;
+      (function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.14;
+          p.alpha = Math.max(0, 1 - frame / 45);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        if (++frame < 45) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStudentName();
+      loadDailyStars();
+      detectSavedProgress();
+    });
+  </script>
+
+  <!-- Nút quay về Cổng tổng chọn Khối lớp -->
+  <style>
+    .btn-back-home {
+      position: fixed; bottom: 20px; left: 20px; z-index: 9999;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 16px; border-radius: 999px;
+      background: #2563eb; color: #fff; font-family: inherit;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-back-home:hover { background: #1d4ed8; transform: translateY(-2px); }
+    @media print { .btn-back-home { display: none !important; } }
+  </style>
+  <a href="../index.html" class="btn-back-home">🏠 Trang chủ</a>
+</body>
+</html>
