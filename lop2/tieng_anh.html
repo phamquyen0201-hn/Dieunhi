@@ -118,9 +118,9 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
-    <!-- 4-Module Navigation Tabs -->
-    <nav class="no-print" aria-label="4 Mô-đun học tập Tiếng Anh Lớp 2">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="module-tabs"></div>
+    <!-- 5-Module Navigation Tabs -->
+    <nav class="no-print" aria-label="5 Mô-đun học tập Tiếng Anh Lớp 2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5" id="module-tabs"></div>
     </nav>
 
     <!-- Active Module Content -->
@@ -246,16 +246,30 @@
         speakingPracticed: {}, // { sp1_1: true }
         speakingHints: {}, // toggles sample answer + hint
         speakingTips: {}, // toggles 100%-locked grading tips
-        speakingTranscripts: {} // optional Web Speech Recognition result
+        speakingTranscripts: {}, // optional Web Speech Recognition result
+
+        // Module 5: Oxford Blue Dot 2 – Workbook (19 Units)
+        workbookUnitId: null, // null = 19-Unit grid; 'unit_01'..'unit_19' = active unit
+        workbookSectionId: null, // active section id inside open unit
+        workbookMode: 'practice', // 'practice' | 'test'
+        workbookSubmitted: {}, // { 'unit_01__vocab1': true }
+        workbookAnswers: {}, // { [qId]: value }
+        workbookChecked: {}, // { [qId]: true }
+        workbookHints: {}, // { [qId]: true }
+        workbookExpls: {} // { [qId]: false | true }
       };
     }
 
+    window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
     let state = defaultState();
     let timerInterval = null;
     let timeLeftSeconds = (DATA.endterm1Exam.durationMinutes || 35) * 60;
     let mediaConfigOpen = {}; // UI-only toggle for video settings drawers
     let brokenAudioUrls = {}; // Tracks missing .mp3 files so UI degrades cleanly
     let brokenVideoUrls = {}; // Tracks missing .mp4 files so UI shows friendly placeholder
+    let wbLoadingUnitId = null; // Unit currently being dynamically loaded
+    let wbLoadError = {}; // { unit_01: 'error message' }
+    let wbMatchSelected = {}; // { [qId]: leftKey } for match questions
 
     function loadState() {
       try {
@@ -650,7 +664,7 @@
     }
 
     // =========================================================================
-    // 5. TOP 4-MODULE NAVIGATION TABS
+    // 5. TOP 5-MODULE NAVIGATION TABS
     // =========================================================================
     function renderModuleTabs() {
       const tabs = [
@@ -677,25 +691,31 @@
           sub: 'Speaking Practice • 10 điểm',
           grad: 'from-violet-500 to-purple-600', ring: 'border-violet-300',
           badge: `${countSpeakingDone()}/12 câu`
+        },
+        {
+          id: 'workbook', icon: '📘', title: 'OXFORD BLUE DOT 2 – WORKBOOK',
+          sub: '18 Units & Writing Resource',
+          grad: 'from-blue-600 to-cyan-500', ring: 'border-blue-300',
+          badge: `${countWorkbookAvailableUnits()}/${(DATA.workbook && DATA.workbook.units ? DATA.workbook.units.length : 19)} Unit`
         }
       ];
 
       document.getElementById('module-tabs').innerHTML = tabs.map(t => {
         const active = state.activeTab === t.id;
         return `
-          <button onclick="switchTab('${t.id}')" class="btn-bounce text-left rounded-3xl p-4 border-2 transition-all ${
+          <button onclick="switchTab('${t.id}')" class="btn-bounce text-left rounded-3xl p-3.5 border-2 transition-all ${
             active
               ? `bg-gradient-to-br ${t.grad} text-white border-transparent shadow-lg`
               : `bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:${t.ring} card-shadow`
           }">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center justify-between gap-1.5 mb-1.5">
               <span class="text-2xl">${t.icon}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${
                 active ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'
               }">${t.badge}</span>
             </div>
-            <div class="font-black text-sm sm:text-base leading-snug">${t.title}</div>
-            <div class="text-xs font-bold mt-0.5 ${active ? 'text-white/90' : 'text-slate-500'}">${t.sub}</div>
+            <div class="font-black text-xs sm:text-sm leading-snug">${t.title}</div>
+            <div class="text-[11px] font-bold mt-0.5 ${active ? 'text-white/90' : 'text-slate-500'}">${t.sub}</div>
           </button>`;
       }).join('');
     }
@@ -2546,6 +2566,834 @@
     }
 
     // =========================================================================
+    // 9B. MODULE 5: OXFORD BLUE DOT 2 – WORKBOOK (18 UNITS & WRITING RESOURCE)
+    //     Tự động tải động file ./workbook/unit_XX.js khi bấm vào từng Unit
+    // =========================================================================
+    function getWorkbookUnits() {
+      return (DATA.workbook && DATA.workbook.units) || [];
+    }
+
+    function isWorkbookUnitAvailable(unitMeta) {
+      if (!unitMeta) return false;
+      return !!unitMeta.available || !!(window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitMeta.id]);
+    }
+
+    function countWorkbookAvailableUnits() {
+      return getWorkbookUnits().filter(isWorkbookUnitAvailable).length;
+    }
+
+    function loadWorkbookUnitScript(unitMeta) {
+      return new Promise((resolve, reject) => {
+        if (window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitMeta.id]) {
+          resolve(window.ESL_WORKBOOK_UNITS[unitMeta.id]);
+          return;
+        }
+        const existing = document.querySelector(`script[data-wb-unit="${unitMeta.id}"]`);
+        if (existing) existing.remove();
+
+        const script = document.createElement('script');
+        script.src = unitMeta.file;
+        script.async = true;
+        script.setAttribute('data-wb-unit', unitMeta.id);
+        script.onload = () => {
+          if (window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitMeta.id]) {
+            unitMeta.available = true;
+            resolve(window.ESL_WORKBOOK_UNITS[unitMeta.id]);
+          } else {
+            reject(new Error(`Đã tải ${unitMeta.file} nhưng chưa tìm thấy window.ESL_WORKBOOK_UNITS['${unitMeta.id}'].`));
+          }
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error(`Chưa có file ${unitMeta.file} trên hệ thống.`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function openWorkbookUnit(unitId, forceTryLoad = false) {
+      const unitMeta = getWorkbookUnits().find(u => u.id === unitId);
+      if (!unitMeta) return;
+
+      if (!isWorkbookUnitAvailable(unitMeta) && !forceTryLoad) {
+        openConfirmModal(
+          '📘',
+          `${unitMeta.label}: Sắp cập nhật`,
+          `${unitMeta.label} (${unitMeta.title} — tr. ${unitMeta.page}) hiện chưa có file dữ liệu lop2/workbook/${unitMeta.id}.js. Nếu phụ huynh vừa tải file lên GitHub, hãy bấm Đồng ý để thử nạp file ngay!`,
+          () => openWorkbookUnit(unitId, true),
+          false
+        );
+        return;
+      }
+
+      stopSpeech();
+      delete wbLoadError[unitId];
+
+      if (window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitId]) {
+        const unitData = window.ESL_WORKBOOK_UNITS[unitId];
+        state.workbookUnitId = unitId;
+        const secs = unitData.sections || [];
+        if (!secs.some(s => s.id === state.workbookSectionId)) {
+          state.workbookSectionId = secs.length ? secs[0].id : null;
+        }
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      wbLoadingUnitId = unitId;
+      state.workbookUnitId = unitId;
+      renderAll();
+
+      loadWorkbookUnitScript(unitMeta)
+        .then(unitData => {
+          wbLoadingUnitId = null;
+          state.workbookUnitId = unitId;
+          const secs = unitData.sections || [];
+          if (!secs.some(s => s.id === state.workbookSectionId)) {
+            state.workbookSectionId = secs.length ? secs[0].id : null;
+          }
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(err => {
+          wbLoadingUnitId = null;
+          state.workbookUnitId = null;
+          wbLoadError[unitId] = err.message;
+          saveState();
+          renderAll();
+          openConfirmModal(
+            '⏳',
+            `${unitMeta.label} chưa có file dữ liệu`,
+            `Chưa tìm thấy file ${unitMeta.file}. Khi file lop2/workbook/${unitMeta.id}.js được tải lên GitHub, bé bấm vào thẻ này là có thể làm bài ngay!`,
+            null,
+            true
+          );
+        });
+    }
+
+    function closeWorkbookUnit() {
+      stopSpeech();
+      state.workbookUnitId = null;
+      state.workbookSectionId = null;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectWorkbookSection(secId) {
+      stopSpeech();
+      state.workbookSectionId = secId;
+      saveState();
+      renderModuleContent();
+    }
+
+    function setWorkbookMode(mode) {
+      state.workbookMode = mode;
+      saveState();
+      renderModuleContent();
+    }
+
+    function isWbQAnswered(q) {
+      const val = state.workbookAnswers[q.id];
+      if (q.type === 'match') {
+        const pairs = q.pairs || [];
+        return !!val && typeof val === 'object' && pairs.length > 0 && pairs.every(p => !!val[p.left]);
+      }
+      if (q.type === 'tick' || q.type === 'check') {
+        if (Array.isArray(q.answers)) return Array.isArray(val) && val.length > 0;
+        return val !== undefined && String(val).trim() !== '';
+      }
+      if (q.type === 'order') {
+        return Array.isArray(val) && val.length > 0;
+      }
+      return val !== undefined && String(val).trim() !== '';
+    }
+
+    function isWbQCorrect(q) {
+      if (!isWbQAnswered(q)) return false;
+      const val = state.workbookAnswers[q.id];
+      if (q.type === 'match') {
+        return (q.pairs || []).every(p => norm(val[p.left]) === norm(p.right));
+      }
+      if (q.type === 'tick' || q.type === 'check') {
+        if (Array.isArray(q.answers)) {
+          const got = [...val].map(norm).sort();
+          const exp = [...q.answers].map(norm).sort();
+          return got.length === exp.length && got.every((v, i) => v === exp[i]);
+        }
+        return norm(val) === norm(q.answer);
+      }
+      if (q.type === 'order') {
+        const sentence = Array.isArray(val) ? val.join(' ') : String(val);
+        const accepted = q.answers || (q.answer ? [q.answer] : []);
+        return matchesAnswers(sentence, accepted);
+      }
+      if (q.type === 'true_false') {
+        return norm(val) === norm(q.answer);
+      }
+      const accepted = q.answers || (q.answer !== undefined ? [q.answer] : []);
+      return matchesAnswers(val, accepted);
+    }
+
+    function countWbSectionStats(section) {
+      const qs = (section && section.questions) || [];
+      const done = qs.filter(isWbQAnswered).length;
+      const correct = qs.filter(isWbQCorrect).length;
+      return { done, total: qs.length, correct };
+    }
+
+    function countWbUnitStats(unitData) {
+      const secs = (unitData && unitData.sections) || [];
+      return secs.reduce((acc, s) => {
+        const st = countWbSectionStats(s);
+        acc.done += st.done;
+        acc.total += st.total;
+        acc.correct += st.correct;
+        return acc;
+      }, { done: 0, total: 0, correct: 0 });
+    }
+
+    function wbSectionSubmitKey(unitId, sectionId) {
+      return `${unitId}__${sectionId}`;
+    }
+
+    function canUnlockWbSection(unitId, section) {
+      const st = countWbSectionStats(section);
+      if (st.total === 0) return true;
+      const allDone = st.done === st.total;
+      if (state.workbookMode === 'test') {
+        return allDone && !!state.workbookSubmitted[wbSectionSubmitKey(unitId, section.id)];
+      }
+      return allDone;
+    }
+
+    function renderModule5() {
+      const wb = DATA.workbook;
+      const units = getWorkbookUnits();
+
+      // Loading state while fetching ./workbook/unit_XX.js
+      if (wbLoadingUnitId) {
+        const meta = units.find(u => u.id === wbLoadingUnitId);
+        return `
+          <section class="bg-white rounded-3xl p-8 card-shadow border-2 border-blue-100 text-center space-y-3">
+            <div class="text-5xl animate-bounce">📘</div>
+            <h2 class="text-xl font-black text-indigo-950">Đang tải ${meta ? esc(meta.label + ': ' + meta.title) : 'Unit'}...</h2>
+            <p class="text-sm font-bold text-slate-500">Đang nạp file <code>${meta ? esc(meta.file) : ''}</code></p>
+          </section>`;
+      }
+
+      // Open Unit Workspace
+      if (state.workbookUnitId) {
+        const unitMeta = units.find(u => u.id === state.workbookUnitId);
+        const unitData = window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[state.workbookUnitId];
+        if (unitMeta && unitData) {
+          return renderWorkbookUnitView(unitMeta, unitData);
+        }
+      }
+
+      // Default: 19-Unit Overview Grid
+      const availCount = countWorkbookAvailableUnits();
+      const stdSections = (wb && wb.standardSections) || [];
+
+      const bannerHtml = `
+        <section class="bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 text-white rounded-3xl p-5 sm:p-6 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold mb-1.5">
+                📘 Module 5 • Oxford Blue Dot 2 Workbook
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black">${esc(wb.title)}</h2>
+              <p class="text-sky-50 text-xs sm:text-sm font-bold mt-0.5">${esc(wb.subtitle)}</p>
+            </div>
+            <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2.5 border border-white/30 text-center">
+              <div class="text-[11px] font-extrabold uppercase text-sky-100">Unit đã mở</div>
+              <div class="text-xl font-black">${availCount} / ${units.length}</div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            ${stdSections.map(s => `
+              <span class="px-2.5 py-1 rounded-xl bg-white/18 border border-white/25 text-[11px] font-extrabold">
+                ${s.icon} ${esc(s.name)}
+              </span>`).join('')}
+          </div>
+        </section>`;
+
+      const gridHtml = `
+        <section class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-black text-indigo-950 flex items-center gap-2">
+              <span>📚</span> Danh sách 18 Units &amp; Writing Resource (19 mục)
+            </h3>
+            <span class="text-xs font-bold text-slate-500">
+              Unit sáng màu: đã có bài tập • Nhãn mờ: sắp cập nhật
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${units.map(u => {
+              const avail = isWorkbookUnitAvailable(u);
+              const loadedData = window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[u.id];
+              const stats = loadedData ? countWbUnitStats(loadedData) : null;
+              const isWritingRes = u.id === 'unit_19';
+              return `
+                <button onclick="openWorkbookUnit('${u.id}')"
+                  class="btn-bounce text-left rounded-3xl p-4 sm:p-5 border-2 transition-all flex flex-col justify-between gap-3 ${
+                    avail
+                      ? 'flashcard bg-white border-blue-200 hover:border-blue-500 card-shadow'
+                      : 'bg-slate-50/90 border-slate-200/90 opacity-75 hover:opacity-95'
+                  }">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl ${
+                          avail
+                            ? (isWritingRes ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800')
+                            : 'bg-slate-200/80 grayscale-[40%]'
+                        }">${u.icon}</span>
+                        <div>
+                          <div class="text-xs font-black uppercase tracking-wide ${avail ? 'text-blue-700' : 'text-slate-500'}">
+                            ${esc(u.label)}
+                          </div>
+                          <div class="text-[11px] font-bold text-slate-400">Trang ${u.page}</div>
+                        </div>
+                      </div>
+
+                      ${avail ? `
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-black">
+                          ${stats && stats.total > 0 ? `✓ ${stats.done}/${stats.total} câu` : '✨ Sẵn sàng'}
+                        </span>` : `
+                        <span class="px-2.5 py-1 rounded-full bg-slate-200/90 text-slate-500 text-[11px] font-extrabold">
+                          ⏳ Sắp cập nhật
+                        </span>`}
+                    </div>
+
+                    <div class="font-black text-sm sm:text-base leading-snug ${avail ? 'text-indigo-950' : 'text-slate-600'}">
+                      ${esc(u.title)}
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t ${avail ? 'border-blue-100' : 'border-slate-200/80'} flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono font-bold ${avail ? 'text-sky-600' : 'text-slate-400'}">
+                      workbook/${u.id}.js
+                    </span>
+                    <span class="text-xs font-black ${avail ? 'text-blue-600' : 'text-slate-400'}">
+                      ${avail ? 'Mở Unit →' : 'Chờ dữ liệu'}
+                    </span>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      return bannerHtml + gridHtml;
+    }
+
+    function renderWorkbookUnitView(unitMeta, unitData) {
+      const secs = unitData.sections || [];
+      const activeSec = secs.find(s => s.id === state.workbookSectionId) || secs[0] || null;
+      const unitStats = countWbUnitStats(unitData);
+      const unitPct = unitStats.total ? Math.round((unitStats.done / unitStats.total) * 100) : 0;
+      const isP = state.workbookMode === 'practice';
+
+      const unitHeader = `
+        <section class="bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 text-white rounded-3xl p-5 sm:p-6 card-shadow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="closeWorkbookUnit()" class="no-print btn-bounce px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs border border-white/30">
+              ← Danh sách 19 Unit
+            </button>
+            <div class="flex items-center gap-2 no-print">
+              <div class="flex bg-white/20 p-1 rounded-2xl text-xs font-extrabold">
+                <button onclick="setWorkbookMode('practice')" class="px-3 py-1 rounded-xl ${isP ? 'bg-white text-blue-700 shadow-sm' : 'text-white hover:bg-white/10'}">📘 Luyện tập</button>
+                <button onclick="setWorkbookMode('test')" class="px-3 py-1 rounded-xl ${!isP ? 'bg-white text-blue-700 shadow-sm' : 'text-white hover:bg-white/10'}">⏱️ Tự kiểm tra</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">${unitMeta.icon}</span>
+              <div>
+                <div class="text-xs font-extrabold text-sky-100">${esc(unitMeta.label)} • Trang ${unitMeta.page} • Oxford Blue Dot 2 Workbook</div>
+                <h2 class="text-xl sm:text-2xl font-black leading-snug">${esc(unitData.title || unitMeta.title)}</h2>
+              </div>
+            </div>
+            <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-3 min-w-[210px] border border-white/30">
+              <div class="flex justify-between gap-3 text-xs font-extrabold mb-1">
+                <span>Tiến độ ${esc(unitMeta.label)}</span>
+                <span>${unitStats.done}/${unitStats.total} (${unitPct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/30 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-300 rounded-full transition-all" style="width:${unitPct}%"></div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+
+      if (!activeSec) {
+        return unitHeader + `
+          <section class="bg-white rounded-3xl p-8 text-center card-shadow border border-slate-100">
+            <div class="text-4xl mb-2">📝</div>
+            <div class="font-black text-slate-700">Unit này chưa có phần bài tập nào.</div>
+          </section>`;
+      }
+
+      // Section sub-tabs (Vocabulary 1, Grammar, Reading, Vocabulary 2, Vocabulary 3, Writing study, Unit Review)
+      const secTabsHtml = `
+        <section class="bg-white rounded-3xl p-4 card-shadow border border-blue-100 no-print">
+          <div class="flex flex-wrap gap-2">
+            ${secs.map(s => {
+              const active = s.id === activeSec.id;
+              const st = countWbSectionStats(s);
+              const full = st.total > 0 && st.done === st.total;
+              return `
+                <button onclick="selectWorkbookSection('${esc(s.id)}')"
+                  class="btn-bounce px-3.5 py-2 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all ${
+                    active
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                      : full
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:border-emerald-400'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50'
+                  }">
+                  <span>${s.icon || '📄'}</span>
+                  <span>${esc(s.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${
+                    active ? 'bg-white/25 text-white' : full ? 'bg-emerald-200 text-emerald-900' : 'bg-white text-slate-500'
+                  }">${full ? '✓ ' : ''}${st.done}/${st.total}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </section>`;
+
+      // Active Section Content
+      const secStats = countWbSectionStats(activeSec);
+      const secUnlocked = canUnlockWbSection(unitMeta.id, activeSec);
+      const secSubKey = wbSectionSubmitKey(unitMeta.id, activeSec.id);
+      const secSubmitted = !!state.workbookSubmitted[secSubKey];
+
+      const secHeaderHtml = `
+        <div class="bg-white rounded-3xl p-5 card-shadow border border-blue-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">${activeSec.icon || '📄'}</span>
+                <h3 class="text-lg font-black text-indigo-950">${esc(activeSec.name)}${activeSec.page ? ` (tr. ${esc(activeSec.page)})` : ''}</h3>
+              </div>
+              <p class="text-xs font-bold text-slate-500 mt-0.5">
+                ${activeSec.instruction ? esc(activeSec.instruction) + ' • ' : ''}
+                ${secUnlocked
+                  ? '🔓 Đã hoàn thành 100%! Con có thể xem 📖 Lời giải chi tiết của phần này.'
+                  : `🔒 Hoàn thành đủ ${secStats.done}/${secStats.total} câu${!isP ? ' và bấm Nộp bài' : ''} để mở khóa 📖 Lời giải chi tiết.`}
+              </p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              ${isP ? `
+                <button onclick="checkAllWbSection('${esc(unitMeta.id)}', '${esc(activeSec.id)}')" class="btn-bounce px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
+                  Kiểm tra phần này ✓
+                </button>` : (!secSubmitted ? `
+                <button onclick="submitWbSection('${esc(unitMeta.id)}', '${esc(activeSec.id)}')" class="btn-bounce px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-md">
+                  Nộp bài phần này 🚀
+                </button>` : `
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs">
+                  ✓ Đã nộp (${secStats.correct}/${secStats.total} đúng)
+                </span>`)}
+            </div>
+          </div>
+
+          ${activeSec.audioUrl ? `
+            <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 no-print">
+              <audio controls class="w-full h-10" src="${esc(activeSec.audioUrl)}" onloadedmetadata="this.playbackRate = state.voiceRate"></audio>
+            </div>` : ''}
+
+          ${activeSec.passage ? `
+            <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border-2 border-amber-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black uppercase text-amber-900">📖 ${esc(activeSec.passageTitle || 'Bài đọc (Reading Passage)')}</span>
+                <button data-speech-key="wbp_${esc(activeSec.id)}" onclick="speakText(${jsStr(activeSec.passage)}, 'wbp_${esc(activeSec.id)}')"
+                  class="no-print btn-bounce px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs">
+                  🔊 Nghe bài đọc (${state.voiceRate}x)
+                </button>
+              </div>
+              <div class="text-sm sm:text-base font-bold text-slate-800 whitespace-pre-line leading-relaxed">${esc(activeSec.passage)}</div>
+            </div>` : ''}
+
+          ${activeSec.svg ? `<div class="flex justify-center">${activeSec.svg}</div>` : ''}
+
+          <div class="space-y-4">
+            ${(activeSec.questions || []).map((q, idx) => renderWorkbookQuestionCard(unitMeta.id, activeSec.id, q, idx, secUnlocked, secSubmitted)).join('')}
+          </div>
+        </div>`;
+
+      return unitHeader + secTabsHtml + secHeaderHtml;
+    }
+
+    function renderWorkbookQuestionCard(unitId, sectionId, q, idx, unlocked, secSubmitted) {
+      const isP = state.workbookMode === 'practice';
+      const dis = !isP && secSubmitted ? 'disabled' : '';
+      const chk = isP ? !!state.workbookChecked[q.id] : secSubmitted;
+      const ok = chk && isWbQCorrect(q);
+      const showHint = !!state.workbookHints[q.id];
+      const showExpl = unlocked && state.workbookExpls[q.id] !== false;
+      const val = state.workbookAnswers[q.id];
+      const borderCls = chk ? (ok ? 'border-emerald-300 bg-emerald-50/20' : 'border-rose-300 bg-rose-50/20') : 'border-slate-200';
+      const typeLabels = {
+        circle: 'Khoanh tròn (Circle)',
+        underline: 'Gạch chân (Underline)',
+        complete: 'Điền từ (Complete)',
+        match: 'Nối cặp (Match)',
+        write: 'Viết câu trả lời (Write)',
+        read_write: 'Đọc & Viết (Read & Write)',
+        tick: 'Đánh dấu (Check / Tick)',
+        check: 'Đánh dấu (Check / Tick)',
+        true_false: 'Đúng / Sai (True / False)',
+        order: 'Sắp xếp từ (Correct Order)'
+      };
+      const speakPayload = q.speakText || q.prompt;
+      let inputHtml = '';
+
+      if (q.type === 'circle') {
+        inputHtml = `
+          <div class="flex flex-wrap gap-2.5">
+            ${(q.options || []).map(opt => {
+              const sel = norm(val) === norm(opt);
+              return `
+                <button ${dis} onclick="setWbChoice('${esc(q.id)}', ${jsStr(opt)})"
+                  class="btn-bounce px-4 py-2 rounded-full border-2 font-extrabold text-sm transition-all ${
+                    sel
+                      ? 'bg-indigo-600 text-white border-indigo-600 ring-4 ring-indigo-200 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50'
+                  }">${esc(opt)}</button>`;
+            }).join('')}
+            ${isP ? `<button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button>` : ''}
+          </div>`;
+      } else if (q.type === 'underline') {
+        const segs = q.segments || q.options || [];
+        inputHtml = `
+          <div class="flex flex-wrap items-center gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            ${segs.map(seg => {
+              const sel = norm(val) === norm(seg);
+              return `
+                <button ${dis} onclick="setWbChoice('${esc(q.id)}', ${jsStr(seg)})"
+                  class="btn-bounce px-3 py-1.5 rounded-xl font-extrabold text-sm sm:text-base transition-all ${
+                    sel
+                      ? 'bg-sky-100 text-sky-900 underline decoration-4 decoration-sky-500 underline-offset-4'
+                      : 'bg-white text-slate-700 hover:bg-sky-50 border border-slate-200'
+                  }">${esc(seg)}</button>`;
+            }).join('')}
+          </div>
+          ${isP ? `<div class="mt-2"><button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button></div>` : ''}`;
+      } else if (q.type === 'true_false') {
+        inputHtml = `
+          <div class="flex flex-wrap items-center gap-2.5">
+            ${[
+              { v: 'True', label: '✅ True (Đúng)', cls: 'bg-emerald-600 text-white border-emerald-600' },
+              { v: 'False', label: '❌ False (Sai)', cls: 'bg-rose-600 text-white border-rose-600' }
+            ].map(o => {
+              const sel = norm(val) === norm(o.v);
+              return `
+                <button ${dis} onclick="setWbChoice('${esc(q.id)}', ${jsStr(o.v)})"
+                  class="btn-bounce px-5 py-2.5 rounded-2xl border-2 font-black text-sm transition-all ${
+                    sel ? o.cls + ' shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                  }">${o.label}</button>`;
+            }).join('')}
+            ${isP ? `<button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button>` : ''}
+          </div>`;
+      } else if (q.type === 'tick' || q.type === 'check') {
+        const isMulti = Array.isArray(q.answers);
+        const selList = isMulti ? (Array.isArray(val) ? val : []) : (val ? [val] : []);
+        inputHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${(q.options || []).map(opt => {
+              const sel = selList.some(x => norm(x) === norm(opt));
+              return `
+                <button ${dis} onclick="${isMulti ? `toggleWbMultiChoice('${esc(q.id)}', ${jsStr(opt)})` : `setWbChoice('${esc(q.id)}', ${jsStr(opt)})`}"
+                  class="btn-bounce px-4 py-2.5 rounded-2xl border-2 text-left font-extrabold text-sm flex items-center gap-2.5 transition-all ${
+                    sel ? 'bg-indigo-50 text-indigo-900 border-indigo-500 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                  }">
+                  <span class="text-lg">${sel ? '☑️' : '⬜'}</span>
+                  <span>${esc(opt)}</span>
+                </button>`;
+            }).join('')}
+          </div>
+          ${isP ? `<div class="mt-2.5"><button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button></div>` : ''}`;
+      } else if (q.type === 'match') {
+        const pairs = q.pairs || [];
+        const rightChoices = q.rightOptions || pairs.map(p => p.right);
+        const mapping = (val && typeof val === 'object') ? val : {};
+        const selLeft = wbMatchSelected[q.id] || null;
+        inputHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <div class="text-[11px] font-black uppercase text-indigo-600">Cột A (Chọn trước)</div>
+              ${pairs.map((p, i) => {
+                const chosenRight = mapping[p.left];
+                const isSel = selLeft === p.left;
+                return `
+                  <button ${dis} onclick="pickWbMatchLeft('${esc(q.id)}', ${jsStr(p.left)})"
+                    class="btn-bounce w-full px-3.5 py-2.5 rounded-2xl border-2 text-left font-extrabold text-sm flex items-center justify-between gap-2 ${
+                      isSel ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : chosenRight ? 'bg-sky-50 text-sky-900 border-sky-300' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                    }">
+                    <span>${i + 1}. ${esc(p.left)}</span>
+                    ${chosenRight ? `<span class="text-xs px-2 py-0.5 rounded-lg bg-white/80 text-indigo-700">→ ${esc(chosenRight)}</span>` : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+            <div class="space-y-2">
+              <div class="text-[11px] font-black uppercase text-sky-600">Cột B (Chọn ghép)</div>
+              ${rightChoices.map(r => {
+                const usedBy = Object.keys(mapping).find(k => mapping[k] === r);
+                return `
+                  <button ${dis} onclick="pickWbMatchRight('${esc(q.id)}', ${jsStr(r)})"
+                    class="btn-bounce w-full px-3.5 py-2.5 rounded-2xl border-2 text-left font-extrabold text-sm flex items-center justify-between gap-2 ${
+                      usedBy ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-white text-slate-700 border-slate-200 hover:border-sky-400'
+                    }">
+                    <span>${esc(r)}</span>
+                    ${usedBy ? '<span class="text-xs font-black text-emerald-600">✓ Đã nối</span>' : ''}
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center gap-2">
+            ${!dis ? `<button onclick="clearWbAnswer('${esc(q.id)}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">🔄 Nối lại</button>` : ''}
+            ${isP ? `<button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button>` : ''}
+          </div>`;
+      } else if (q.type === 'order') {
+        const words = q.words || [];
+        const picked = Array.isArray(val) ? val : [];
+        // Track used word indices by counting occurrences
+        const usedCounts = {};
+        picked.forEach(w => { usedCounts[w] = (usedCounts[w] || 0) + 1; });
+        const seenCounts = {};
+        inputHtml = `
+          <div class="space-y-2.5">
+            <div class="min-h-[48px] p-3 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 flex flex-wrap items-center gap-1.5">
+              ${picked.length ? picked.map((w, i) => `
+                <button ${dis} onclick="removeWbOrderWord('${esc(q.id)}', ${i})"
+                  class="btn-bounce px-3 py-1 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-sm hover:bg-rose-500" title="Bấm để bỏ từ này">
+                  ${esc(w)}
+                </button>`).join('') : '<span class="text-xs font-bold text-slate-400">Bấm từng từ bên dưới theo đúng trật tự câu...</span>'}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${words.map(w => {
+                seenCounts[w] = (seenCounts[w] || 0) + 1;
+                const isUsed = seenCounts[w] <= (usedCounts[w] || 0);
+                return `
+                  <button ${dis || isUsed ? 'disabled' : ''} onclick="appendWbOrderWord('${esc(q.id)}', ${jsStr(w)})"
+                    class="btn-bounce px-3 py-1.5 rounded-xl border-2 font-extrabold text-sm ${
+                      isUsed ? 'bg-slate-100 text-slate-400 border-slate-200 opacity-50' : 'bg-white text-slate-800 border-amber-300 hover:bg-amber-50 shadow-sm'
+                    }">${esc(w)}</button>`;
+              }).join('')}
+              ${!dis ? `<button onclick="clearWbAnswer('${esc(q.id)}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-xs">🔄 Xếp lại</button>` : ''}
+              ${isP ? `<button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          </div>`;
+      } else {
+        // complete / write / read_write
+        inputHtml = `
+          <div class="space-y-2.5">
+            ${q.wordBox && q.wordBox.length ? `
+              <div class="flex flex-wrap items-center gap-1.5 p-2.5 rounded-2xl bg-amber-50/80 border border-amber-200">
+                <span class="text-xs font-black text-amber-900">Word Box:</span>
+                ${q.wordBox.map(w => `
+                  <button ${dis} onclick="setWbChoice('${esc(q.id)}', ${jsStr(w)})"
+                    class="btn-bounce px-3 py-1 rounded-xl border font-black text-xs sm:text-sm ${
+                      norm(val) === norm(w) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-900 border-amber-300 hover:bg-amber-100'
+                    }">${esc(w)}</button>`).join('')}
+              </div>` : ''}
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="wb-in-${esc(q.id)}" ${dis} type="text" value="${esc(val || '')}" placeholder="${esc(q.placeholder || 'Nhập đáp án của con...')}"
+                oninput="setWbText('${esc(q.id)}', this.value)"
+                onkeydown="if(event.key==='Enter' && state.workbookMode==='practice') checkWbQuestion('${esc(q.id)}')"
+                class="flex-1 min-w-[220px] px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-blue-400 outline-none font-extrabold text-base text-indigo-950 bg-slate-50"/>
+              ${isP ? `<button onclick="checkWbQuestion('${esc(q.id)}')" class="btn-bounce px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm">Kiểm tra ✓</button>` : ''}
+            </div>
+          </div>`;
+      }
+
+      const displayAns = q.displayAnswer || (q.type === 'match'
+        ? (q.pairs || []).map(p => `${p.left} → ${p.right}`).join(' • ')
+        : (Array.isArray(q.answers) ? q.answers.join(', ') : (q.answer || '')));
+
+      return `
+        <article class="rounded-2xl p-4 border-2 ${borderCls} print-break space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-0.5 rounded-xl bg-blue-600 text-white font-black text-xs">Câu ${idx + 1}</span>
+              ${q.type && typeLabels[q.type] ? `<span class="px-2.5 py-0.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-extrabold text-[11px]">${typeLabels[q.type]}</span>` : ''}
+              ${chk ? (ok ? '<span class="text-emerald-600 font-black text-xs">✓ Chính xác</span>' : '<span class="text-rose-600 font-black text-xs">✗ Chưa đúng</span>') : ''}
+            </div>
+            <div class="flex items-center gap-1.5 no-print">
+              ${speakPayload ? `<button data-speech-key="wbq_${esc(q.id)}" onclick="speakText(${jsStr(speakPayload)}, 'wbq_${esc(q.id)}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-extrabold text-xs border border-sky-200">🔊 Nghe</button>` : ''}
+              <button onclick="toggleWbHint('${esc(q.id)}')" class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-200">💡 Gợi ý</button>
+              <button onclick="toggleWbExpl('${esc(q.id)}', '${esc(unitId)}', '${esc(sectionId)}')" class="btn-bounce px-2.5 py-1 rounded-xl font-extrabold text-xs border ${
+                unlocked ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+              }">${unlocked ? (showExpl ? '📖 Ẩn lời giải' : '📖 Lời giải') : '🔒 Lời giải'}</button>
+            </div>
+          </div>
+
+          <div class="font-extrabold text-slate-800 text-sm sm:text-base whitespace-pre-line leading-relaxed">${esc(q.prompt)}</div>
+          ${q.svg ? `<div class="flex justify-center">${q.svg}</div>` : ''}
+          <div class="no-print">${inputHtml}</div>
+
+          ${chk ? (ok
+            ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-sm">🎉 Chính xác! Con giỏi quá!</div>`
+            : `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-extrabold text-sm">💡 Chưa đúng rồi! Đáp án chuẩn: <span class="px-2 py-0.5 rounded bg-white border border-rose-200 text-rose-600">${esc(displayAns)}</span></div>`) : ''}
+          ${showHint ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs sm:text-sm no-print"><b>💡 Gợi ý:</b> ${esc(q.hint || 'Đọc kỹ yêu cầu đề bài và đối chiếu với từ vựng/ngữ pháp trong Unit nhé!')}</div>` : ''}
+          ${showExpl ? `<div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm"><b>📖 Lời giải chi tiết:</b> ${q.explanation || ('Đáp án đúng là: <b>' + esc(displayAns) + '</b>')}</div>` : ''}
+        </article>`;
+    }
+
+    function getActiveWbSection() {
+      const unitData = window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[state.workbookUnitId];
+      if (!unitData || !unitData.sections) return null;
+      return unitData.sections.find(s => s.id === state.workbookSectionId) || unitData.sections[0] || null;
+    }
+
+    function setWbChoice(qId, val) {
+      state.workbookAnswers[qId] = val;
+      delete state.workbookChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function toggleWbMultiChoice(qId, opt) {
+      const cur = Array.isArray(state.workbookAnswers[qId]) ? [...state.workbookAnswers[qId]] : [];
+      const i = cur.findIndex(x => norm(x) === norm(opt));
+      if (i >= 0) cur.splice(i, 1);
+      else cur.push(opt);
+      state.workbookAnswers[qId] = cur;
+      delete state.workbookChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function setWbText(qId, val) {
+      const sec = getActiveWbSection();
+      const wasUnlocked = sec ? canUnlockWbSection(state.workbookUnitId, sec) : false;
+      state.workbookAnswers[qId] = val;
+      delete state.workbookChecked[qId];
+      saveState();
+      if (sec && wasUnlocked !== canUnlockWbSection(state.workbookUnitId, sec)) {
+        const activeId = document.activeElement && document.activeElement.id;
+        const pos = document.activeElement && document.activeElement.selectionStart;
+        renderModuleContent();
+        if (activeId) {
+          const el = document.getElementById(activeId);
+          if (el) { el.focus(); if (pos != null) el.setSelectionRange(pos, pos); }
+        }
+      }
+    }
+
+    function pickWbMatchLeft(qId, leftVal) {
+      wbMatchSelected[qId] = wbMatchSelected[qId] === leftVal ? null : leftVal;
+      renderModuleContent();
+    }
+
+    function pickWbMatchRight(qId, rightVal) {
+      const selLeft = wbMatchSelected[qId];
+      if (!selLeft) {
+        openConfirmModal('👆', 'Chọn cột A trước nhé!', 'Con hãy bấm một mục ở cột A bên trái trước, rồi bấm chọn mục tương ứng ở cột B bên phải nhé!', null, true);
+        return;
+      }
+      const cur = (state.workbookAnswers[qId] && typeof state.workbookAnswers[qId] === 'object') ? { ...state.workbookAnswers[qId] } : {};
+      Object.keys(cur).forEach(k => { if (cur[k] === rightVal) delete cur[k]; });
+      cur[selLeft] = rightVal;
+      state.workbookAnswers[qId] = cur;
+      wbMatchSelected[qId] = null;
+      delete state.workbookChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function appendWbOrderWord(qId, word) {
+      const cur = Array.isArray(state.workbookAnswers[qId]) ? [...state.workbookAnswers[qId]] : [];
+      cur.push(word);
+      state.workbookAnswers[qId] = cur;
+      delete state.workbookChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function removeWbOrderWord(qId, idx) {
+      const cur = Array.isArray(state.workbookAnswers[qId]) ? [...state.workbookAnswers[qId]] : [];
+      cur.splice(idx, 1);
+      state.workbookAnswers[qId] = cur;
+      delete state.workbookChecked[qId];
+      saveState();
+      renderAll();
+    }
+
+    function clearWbAnswer(qId) {
+      delete state.workbookAnswers[qId];
+      delete state.workbookChecked[qId];
+      delete wbMatchSelected[qId];
+      saveState();
+      renderAll();
+    }
+
+    function checkWbQuestion(qId) {
+      state.workbookChecked[qId] = true;
+      saveState();
+      renderAll();
+      const sec = getActiveWbSection();
+      if (sec && (sec.questions || []).length > 0 && sec.questions.every(isWbQCorrect)) {
+        launchConfetti();
+      }
+    }
+
+    function checkAllWbSection(unitId, sectionId) {
+      const unitData = window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitId];
+      const sec = unitData && (unitData.sections || []).find(s => s.id === sectionId);
+      if (!sec) return;
+      (sec.questions || []).forEach(q => {
+        if (isWbQAnswered(q)) state.workbookChecked[q.id] = true;
+      });
+      saveState();
+      renderAll();
+      if ((sec.questions || []).length > 0 && sec.questions.every(isWbQCorrect)) launchConfetti();
+    }
+
+    function submitWbSection(unitId, sectionId) {
+      const unitData = window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitId];
+      const sec = unitData && (unitData.sections || []).find(s => s.id === sectionId);
+      if (!sec) return;
+      const st = countWbSectionStats(sec);
+      const msg = st.done < st.total
+        ? `Con mới làm ${st.done}/${st.total} câu của phần ${sec.name}. Lưu ý: cần làm đủ ${st.total}/${st.total} câu mới mở khóa được 📖 Lời giải chi tiết. Con vẫn muốn nộp bài chứ?`
+        : `Con đã hoàn thành đủ cả ${st.total}/${st.total} câu phần ${sec.name}! Nộp bài để xem kết quả và mở khóa Lời giải chi tiết nhé!`;
+      openConfirmModal('🚀', `Nộp bài phần ${sec.name}?`, msg, () => {
+        state.workbookSubmitted[wbSectionSubmitKey(unitId, sectionId)] = true;
+        saveState();
+        renderAll();
+        if (st.total > 0 && st.correct / st.total >= 0.7) launchConfetti();
+      });
+    }
+
+    function toggleWbHint(qId) {
+      state.workbookHints[qId] = !state.workbookHints[qId];
+      saveState();
+      renderModuleContent();
+    }
+
+    function toggleWbExpl(qId, unitId, sectionId) {
+      const unitData = window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[unitId];
+      const sec = unitData && (unitData.sections || []).find(s => s.id === sectionId);
+      if (!sec || !canUnlockWbSection(unitId, sec)) {
+        const st = sec ? countWbSectionStats(sec) : { done: 0, total: 0 };
+        const extra = state.workbookMode === 'test' && !state.workbookSubmitted[wbSectionSubmitKey(unitId, sectionId)] ? ' và bấm "Nộp bài phần này"' : '';
+        openConfirmModal('🔒', 'Chưa mở khóa Lời giải', `Con mới hoàn thành ${st.done}/${st.total} câu của phần ${sec ? sec.name : ''}. Hãy làm đủ 100% câu hỏi${extra} để mở khóa 📖 Lời giải chi tiết nhé!`, null, true);
+        return;
+      }
+      state.workbookExpls[qId] = state.workbookExpls[qId] === false ? true : false;
+      saveState();
+      renderModuleContent();
+    }
+
+    // =========================================================================
     // 10. MODALS, RESET, CONFETTI & MASTER RENDER
     // =========================================================================
     let modalCb = null;
@@ -2580,11 +3428,13 @@
     });
 
     function openResetModal() {
+      const wbUnitMeta = state.workbookUnitId ? getWorkbookUnits().find(u => u.id === state.workbookUnitId) : null;
       const labels = {
         daily: `Mini Quiz ngày ${getActiveDailyLesson().dateLabel}`,
         spring: 'Chuyên đề Spring in Japan',
         exam: 'Đề Thi Thử Học Kỳ 1 (30 câu)',
-        speaking: 'tiến độ Luyện Nói Học Kỳ 1'
+        speaking: 'tiến độ Luyện Nói Học Kỳ 1',
+        workbook: wbUnitMeta ? `${wbUnitMeta.label} (Workbook)` : 'toàn bộ tiến độ Workbook'
       };
       openConfirmModal('🔄', `Làm lại ${labels[state.activeTab]}?`, 'Các câu trả lời trong mục đang mở sẽ được đặt lại để con ôn luyện lại từ đầu (không ảnh hưởng các mô-đun khác và các trang Toán).', () => {
         if (state.activeTab === 'daily') {
@@ -2627,6 +3477,27 @@
           state.speakingHints = {};
           state.speakingTips = {};
           state.speakingTranscripts = {};
+        } else if (state.activeTab === 'workbook') {
+          const unitData = state.workbookUnitId && window.ESL_WORKBOOK_UNITS && window.ESL_WORKBOOK_UNITS[state.workbookUnitId];
+          if (unitData && unitData.sections) {
+            unitData.sections.forEach(s => {
+              delete state.workbookSubmitted[wbSectionSubmitKey(state.workbookUnitId, s.id)];
+              (s.questions || []).forEach(q => {
+                delete state.workbookAnswers[q.id];
+                delete state.workbookChecked[q.id];
+                delete state.workbookHints[q.id];
+                delete state.workbookExpls[q.id];
+                delete wbMatchSelected[q.id];
+              });
+            });
+          } else {
+            state.workbookAnswers = {};
+            state.workbookChecked = {};
+            state.workbookSubmitted = {};
+            state.workbookHints = {};
+            state.workbookExpls = {};
+            wbMatchSelected = {};
+          }
         }
         saveState();
         renderAll();
@@ -2673,6 +3544,7 @@
       else if (state.activeTab === 'spring') container.innerHTML = renderModule2();
       else if (state.activeTab === 'exam') container.innerHTML = renderModule3();
       else if (state.activeTab === 'speaking') container.innerHTML = renderModule4();
+      else if (state.activeTab === 'workbook') container.innerHTML = renderModule5();
       updateSpeechUI();
     }
 
@@ -2691,6 +3563,9 @@
       renderAll();
       if (state.activeTab === 'exam' && state.examMode === 'test' && !state.examSubmitted) {
         startTimer();
+      }
+      if (state.activeTab === 'workbook' && state.workbookUnitId) {
+        openWorkbookUnit(state.workbookUnitId, true);
       }
     });
   </script>

@@ -1992,5 +1992,50 @@ window.ESL_GRADE2_DATA = {
         ]
       }
     ]
+  },
+
+  // ==========================================================================
+  // MODULE 5: OXFORD BLUE DOT 2 – WORKBOOK (18 UNITS & WRITING RESOURCE)
+  // --------------------------------------------------------------------------
+  // Hướng dẫn cập nhật từng Unit Workbook:
+  // 1. Tạo file lop2/workbook/unit_XX.js đăng ký dữ liệu vào:
+  //      window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
+  //      window.ESL_WORKBOOK_UNITS['unit_01'] = { id: 'unit_01', sections: [...] };
+  // 2. Đổi `available: true` cho Unit tương ứng bên dưới để mở sáng thẻ trên web!
+  //    (Khi bé bấm vào Unit, trang sẽ tự động nạp lop2/workbook/unit_XX.js.)
+  // ==========================================================================
+  workbook: {
+    title: 'OXFORD BLUE DOT 2 – WORKBOOK',
+    subtitle: '18 Units & Writing Resource • Làm bài theo trang sách Workbook (khóa lời giải 100%)',
+    standardSections: [
+      { id: 'vocab1', name: 'Vocabulary 1', icon: '🔤' },
+      { id: 'grammar', name: 'Grammar', icon: '📐' },
+      { id: 'reading', name: 'Reading', icon: '📖' },
+      { id: 'vocab2', name: 'Vocabulary 2', icon: '🧩' },
+      { id: 'vocab3', name: 'Vocabulary 3', icon: '✨' },
+      { id: 'writing', name: 'Writing study', icon: '✍️' },
+      { id: 'review', name: 'Unit Review', icon: '🏆' }
+    ],
+    units: [
+      { id: 'unit_01', num: 1, label: 'Unit 1', title: 'Why are relationships important?', page: 2, icon: '👨‍👩‍👧‍👦', file: './workbook/unit_01.js', available: false },
+      { id: 'unit_02', num: 2, label: 'Unit 2', title: 'How can we make good relationships?', page: 11, icon: '🤝', file: './workbook/unit_02.js', available: false },
+      { id: 'unit_03', num: 3, label: 'Unit 3', title: 'What relationships are important in nature?', page: 20, icon: '🦁', file: './workbook/unit_03.js', available: false },
+      { id: 'unit_04', num: 4, label: 'Unit 4', title: 'How does form help us?', page: 29, icon: '🔷', file: './workbook/unit_04.js', available: false },
+      { id: 'unit_05', num: 5, label: 'Unit 5', title: 'Why do things have different forms?', page: 38, icon: '🧊', file: './workbook/unit_05.js', available: false },
+      { id: 'unit_06', num: 6, label: 'Unit 6', title: 'Why do we change the form of things?', page: 47, icon: '🎨', file: './workbook/unit_06.js', available: false },
+      { id: 'unit_07', num: 7, label: 'Unit 7', title: 'Why are places special?', page: 56, icon: '🏞️', file: './workbook/unit_07.js', available: false },
+      { id: 'unit_08', num: 8, label: 'Unit 8', title: 'How do places affect people, plants, and animals?', page: 65, icon: '🌴', file: './workbook/unit_08.js', available: false },
+      { id: 'unit_09', num: 9, label: 'Unit 9', title: 'How do places change?', page: 74, icon: '🏗️', file: './workbook/unit_09.js', available: false },
+      { id: 'unit_10', num: 10, label: 'Unit 10', title: 'How can we tell the time?', page: 83, icon: '⏰', file: './workbook/unit_10.js', available: false },
+      { id: 'unit_11', num: 11, label: 'Unit 11', title: 'Why is understanding time important?', page: 92, icon: '📅', file: './workbook/unit_11.js', available: false },
+      { id: 'unit_12', num: 12, label: 'Unit 12', title: 'How can we learn about the past?', page: 101, icon: '🏺', file: './workbook/unit_12.js', available: false },
+      { id: 'unit_13', num: 13, label: 'Unit 13', title: 'Where can we see development?', page: 110, icon: '🌱', file: './workbook/unit_13.js', available: false },
+      { id: 'unit_14', num: 14, label: 'Unit 14', title: 'What do people and animals need to develop skills?', page: 119, icon: '🎯', file: './workbook/unit_14.js', available: false },
+      { id: 'unit_15', num: 15, label: 'Unit 15', title: 'Why are small ideas important?', page: 128, icon: '💡', file: './workbook/unit_15.js', available: false },
+      { id: 'unit_16', num: 16, label: 'Unit 16', title: 'What does a system need to work?', page: 137, icon: '⚙️', file: './workbook/unit_16.js', available: false },
+      { id: 'unit_17', num: 17, label: 'Unit 17', title: 'Why are natural systems important?', page: 146, icon: '🌊', file: './workbook/unit_17.js', available: false },
+      { id: 'unit_18', num: 18, label: 'Unit 18', title: 'Why do people make systems?', page: 155, icon: '🚦', file: './workbook/unit_18.js', available: false },
+      { id: 'unit_19', num: 19, label: 'Writing resource', title: 'Writing resource', page: 164, icon: '📝', file: './workbook/unit_19.js', available: false }
+    ]
   }
 };
