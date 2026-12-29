@@ -2018,7 +2018,7 @@ window.ESL_GRADE2_DATA = {
     ],
     units: [
       { id: 'unit_01', num: 1, label: 'Unit 1', title: 'Why are relationships important?', page: 2, icon: '👨‍👩‍👧‍👦', file: './workbook/unit_01.js', available: false },
-      { id: 'unit_02', num: 2, label: 'Unit 2', title: 'How can we make good relationships?', page: 11, icon: '🤝', file: './workbook/unit_02.js', available: false },
+      { id: 'unit_02', num: 2, label: 'Unit 2', title: 'How can we make good relationships?', page: 11, icon: '🤝', file: './workbook/unit_02.js', available: true, ready: true },
       { id: 'unit_03', num: 3, label: 'Unit 3', title: 'What relationships are important in nature?', page: 20, icon: '🦁', file: './workbook/unit_03.js', available: false },
       { id: 'unit_04', num: 4, label: 'Unit 4', title: 'How does form help us?', page: 29, icon: '🔷', file: './workbook/unit_04.js', available: false },
       { id: 'unit_05', num: 5, label: 'Unit 5', title: 'Why do things have different forms?', page: 38, icon: '🧊', file: './workbook/unit_05.js', available: false },
