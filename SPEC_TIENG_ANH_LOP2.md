@@ -255,3 +255,58 @@ Trang có thanh chọn 4 mô-đun lớn ở phía trên:
    - *Mẫu:* *I can share my glue with my friend.*
 4. **How do you feel when sharing?**
    - *Mẫu:* *I feel happy and excited when sharing!*
+
+---
+
+### MODULE 5: OXFORD BLUE DOT 2 – WORKBOOK (18 UNITS)
+
+#### 1. Danh sách 18 chủ đề (Units) & mục Writing resource
+1. **Unit 1:** Why are relationships important? *(tr. 2)*
+2. **Unit 2:** How can we make good relationships? *(tr. 11)*
+3. **Unit 3:** What relationships are important in nature? *(tr. 20)*
+4. **Unit 4:** How does form help us? *(tr. 29)*
+5. **Unit 5:** Why do things have different forms? *(tr. 38)*
+6. **Unit 6:** Why do we change the form of things? *(tr. 47)*
+7. **Unit 7:** Why are places special? *(tr. 56)*
+8. **Unit 8:** How do places affect people, plants, and animals? *(tr. 65)*
+9. **Unit 9:** How do places change? *(tr. 74)*
+10. **Unit 10:** How can we tell the time? *(tr. 83)*
+11. **Unit 11:** Why is understanding time important? *(tr. 92)*
+12. **Unit 12:** How can we learn about the past? *(tr. 101)*
+13. **Unit 13:** Where can we see development? *(tr. 110)*
+14. **Unit 14:** What do people and animals need to develop skills? *(tr. 119)*
+15. **Unit 15:** Why are small ideas important? *(tr. 128)*
+16. **Unit 16:** What does a system need to work? *(tr. 137)*
+17. **Unit 17:** Why are natural systems important? *(tr. 146)*
+18. **Unit 18:** Why do people make systems? *(tr. 155)*
+19. **Writing resource** *(tr. 164)*
+
+#### 2. Cấu trúc chuẩn mỗi Unit (bám sát sách Workbook)
+- **Phân chia phần học theo trang sách:**
+  - `Vocabulary 1` • `Grammar` • `Reading` • `Vocabulary 2` • `Vocabulary 3` • `Writing study` • `Unit Review`.
+- **Các dạng bài tập tương tác chuẩn Workbook:**
+  - Khoanh tròn đáp án (*Circle*)
+  - Gạch chân (*Underline*)
+  - Điền từ từ hộp (*Complete*)
+  - Nối cặp (*Match*)
+  - Đọc và viết câu trả lời (*Read and write answer*)
+  - Đọc hiểu & Đánh dấu (*Check / Tick*)
+  - Đúng / Sai (*True / False*)
+  - Hoàn thành câu cho đúng trật tự từ (*Write the words in the correct order*)
+- **Tuân thủ quy tắc `HUONG_DAN_AI.md`:**
+  - **Khóa lời giải 100%** cho từng phần (chỉ mở khóa `📖 Lời giải chi tiết` khi bé hoàn thành 100% số câu hỏi của phần đang làm; nút `💡 Gợi ý` và `🔒/📖 Lời giải` luôn hiển thị ở cả Luyện tập & Thi thử).
+  - Hỗ trợ nút **`💡 Gợi ý`** và **loa đọc Web Speech API** (`en-US` / `en-GB`, chỉnh tốc độ `0.75x` / `1.0x`).
+  - Lưu tiến độ vào cùng khóa `localStorage`: **`esl_grade2_review_v1`** (không làm mất tiến độ 4 Module cũ).
+- **Tổ chức dữ liệu tách rời để mở rộng dần:**
+  - Khai báo danh sách mục lục 19 mục (`unit_01` → `unit_19`) trong `lop2/data_tieng_anh.js`.
+  - Nội dung bài tập chi tiết của từng Unit được lưu tách biệt tại:
+    ```text
+    lop2/workbook/
+    ├── unit_01.js
+    ├── unit_02.js
+    ├── ...
+    ├── unit_18.js
+    └── unit_19.js   # Writing resource (tr. 164)
+    ```
+  - Giúp cập nhật dần từng Unit mà **không ảnh hưởng đến 4 Module đã hoàn thiện**.
+
