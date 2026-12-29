@@ -2,6 +2,7 @@
  * ============================================================================
  * OXFORD BLUE DOT 2 – WORKBOOK: UNIT 2 (Trang 11–19)
  * Chủ đề: How can we make good relationships?
+ * Ảnh minh họa cắt gọn chuẩn từ trang sách gốc: lop2/workbook/images/unit_02/
  * Bao gồm đầy đủ 7 phần:
  *   1. Vocabulary 1 (tr. 11)
  *   2. Grammar: Past Tense Be Statements (tr. 12–13)
@@ -16,130 +17,172 @@
 window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
 
 (function () {
-  // --- Inline SVG illustrations so bé can do every picture question without needing the paper book ---
-  const SVG = {
-    swimmingPodium: `<svg viewBox="0 0 380 145" class="w-full max-w-md mx-auto rounded-2xl border-2 border-sky-200 shadow-sm" xmlns="http://www.w3.org/2000/svg">
-      <rect width="380" height="145" fill="#e0f2fe"/>
-      <text x="190" y="20" text-anchor="middle" font-size="12" font-weight="900" fill="#0369a1">🏊 School Swimming Contest — Podium</text>
-      <!-- 2nd place (Blue shark team - 1 girl, 1 boy) -->
-      <rect x="42" y="92" width="88" height="42" rx="6" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
-      <text x="86" y="118" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">2nd 🦈</text>
-      <circle cx="68" cy="56" r="10" fill="#fed7aa"/><rect x="59" y="67" width="18" height="23" rx="5" fill="#2563eb"/>
-      <circle cx="104" cy="56" r="10" fill="#fed7aa"/><rect x="95" y="67" width="18" height="23" rx="5" fill="#3b82f6"/>
-      <text x="86" y="42" text-anchor="middle" font-size="9" font-weight="800" fill="#1d4ed8">Blue Shark</text>
-      <!-- 1st place (Green turtle team - 1 girl, 1 boy) -->
-      <rect x="146" y="76" width="88" height="58" rx="6" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
-      <text x="190" y="109" text-anchor="middle" font-size="14" font-weight="900" fill="#14532d">1st 🐢🥇</text>
-      <circle cx="172" cy="44" r="10" fill="#fed7aa"/><rect x="163" y="55" width="18" height="21" rx="5" fill="#16a34a"/>
-      <circle cx="208" cy="44" r="10" fill="#fed7aa"/><rect x="199" y="55" width="18" height="21" rx="5" fill="#22c55e"/>
-      <text x="190" y="32" text-anchor="middle" font-size="9" font-weight="800" fill="#15803d">Green Turtle</text>
-      <!-- 3rd place (Purple jellyfish team - 1 girl, 1 boy) -->
-      <rect x="250" y="100" width="88" height="34" rx="6" fill="#d8b4fe" stroke="#9333ea" stroke-width="2"/>
-      <text x="294" y="122" text-anchor="middle" font-size="13" font-weight="900" fill="#581c87">3rd 🪼</text>
-      <circle cx="276" cy="64" r="10" fill="#fed7aa"/><rect x="267" y="75" width="18" height="23" rx="5" fill="#9333ea"/>
-      <circle cx="312" cy="64" r="10" fill="#fed7aa"/><rect x="303" y="75" width="18" height="23" rx="5" fill="#a855f7"/>
-      <text x="294" y="50" text-anchor="middle" font-size="9" font-weight="800" fill="#7e22ce">Purple Jellyfish</text>
-    </svg>`,
+  const IMG_BASE = './workbook/images/unit_02/';
 
-    laraSpellingBee: `<svg viewBox="0 0 210 100" class="w-44 h-24 mx-auto rounded-xl border border-amber-200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="210" height="100" fill="#fef3c7"/>
-      <rect x="115" y="12" width="82" height="74" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
-      <text x="156" y="30" text-anchor="middle" font-size="12" font-weight="900" fill="#b45309">A B C</text>
-      <text x="156" y="54" text-anchor="middle" font-size="22">🐝</text>
-      <text x="156" y="76" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">Spelling</text>
-      <!-- Lara with #2 ribbon -->
-      <circle cx="56" cy="36" r="16" fill="#8d5524"/>
-      <circle cx="40" cy="32" r="7" fill="#1e293b"/><circle cx="72" cy="32" r="7" fill="#1e293b"/>
-      <circle cx="51" cy="35" r="2" fill="#fff"/><circle cx="61" cy="35" r="2" fill="#fff"/>
-      <path d="M50 43 Q56 48 62 43" fill="none" stroke="#fff" stroke-width="2"/>
-      <rect x="38" y="54" width="36" height="36" rx="8" fill="#db2777"/>
-      <circle cx="56" cy="69" r="9" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
-      <text x="56" y="73" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">2</text>
-    </svg>`,
+  // --- Shared Tap-to-Zoom Lightbox (hỗ trợ bấm phóng to mượt trên iPad / điện thoại) ---
+  if (!window.openWbImageZoom) {
+    window.closeWbImageZoom = function () {
+      const overlay = document.getElementById('wb-img-lightbox');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      document.body.style.overflow = '';
+    };
 
-    kidsProject: `<svg viewBox="0 0 210 100" class="w-44 h-24 mx-auto rounded-xl border border-indigo-200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="210" height="100" fill="#eef2ff"/>
-      <circle cx="44" cy="34" r="12" fill="#fed7aa"/><rect x="33" y="48" width="22" height="34" rx="6" fill="#ef4444"/>
-      <circle cx="166" cy="34" r="12" fill="#fed7aa"/><rect x="155" y="48" width="22" height="34" rx="6" fill="#16a34a"/>
-      <!-- Robot project -->
-      <rect x="85" y="28" width="40" height="54" rx="8" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
-      <circle cx="98" cy="44" r="4" fill="#fef08a"/><circle cx="112" cy="44" r="4" fill="#fef08a"/>
-      <text x="105" y="68" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">PROJECT</text>
-      <!-- Glue & scissors -->
-      <rect x="64" y="68" width="12" height="18" rx="2" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
-      <text x="140" y="84" font-size="16">✂️</text>
-    </svg>`,
+    window.toggleWbLightboxScale = function () {
+      const img = document.getElementById('wb-img-lightbox-img');
+      const btn = document.getElementById('wb-img-lightbox-scale-btn');
+      if (!img) return;
+      const zoomed = img.getAttribute('data-zoomed') === '1';
+      if (zoomed) {
+        img.setAttribute('data-zoomed', '0');
+        img.style.width = '';
+        img.style.maxWidth = '92vw';
+        img.style.maxHeight = '76vh';
+        img.style.cursor = 'zoom-in';
+        if (btn) btn.textContent = '🔍 Phóng lớn hơn';
+      } else {
+        img.setAttribute('data-zoomed', '1');
+        img.style.maxWidth = 'none';
+        img.style.maxHeight = 'none';
+        img.style.width = 'min(1400px, 155vw)';
+        img.style.cursor = 'zoom-out';
+        if (btn) btn.textContent = '🔎 Thu vừa màn hình';
+      }
+    };
 
-    oceanHabitat: `<svg viewBox="0 0 210 100" class="w-44 h-24 mx-auto rounded-xl border border-sky-200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="210" height="100" fill="#0ea5e9"/>
-      <rect y="78" width="210" height="22" fill="#0369a1"/>
-      <text x="36" y="42" font-size="24">🪼</text>
-      <text x="90" y="58" font-size="30">🦈</text>
-      <text x="156" y="40" font-size="22">🐠</text>
-      <text x="152" y="72" font-size="18">🪸</text>
-    </svg>`,
+    window.openWbImageZoom = function (src, caption) {
+      let overlay = document.getElementById('wb-img-lightbox');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'wb-img-lightbox';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.className = 'fixed inset-0 z-[9999] hidden flex-col items-center justify-center backdrop-blur-sm p-3 sm:p-6';
+        overlay.style.background = 'rgba(2, 6, 23, 0.92)';
+        overlay.innerHTML = `
+          <div class="w-full max-w-4xl flex items-center justify-between gap-2 mb-3 px-3.5 py-2 rounded-2xl bg-slate-900/95 border border-white/15 text-white shadow-lg">
+            <div id="wb-img-lightbox-cap" class="text-xs sm:text-sm font-extrabold text-white truncate"></div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="wb-img-lightbox-scale-btn" type="button" onclick="window.toggleWbLightboxScale()"
+                class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/25 transition-all">
+                🔍 Phóng lớn hơn
+              </button>
+              <button type="button" onclick="window.closeWbImageZoom()"
+                class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xs shadow-md transition-all">
+                ✕ Đóng
+              </button>
+            </div>
+          </div>
+          <div id="wb-img-lightbox-stage" class="w-full flex-1 overflow-auto flex items-center justify-center rounded-2xl">
+            <img id="wb-img-lightbox-img" src="" alt="" onclick="window.toggleWbLightboxScale()"
+              class="rounded-2xl bg-white p-1.5 shadow-2xl object-contain transition-all select-none"
+              style="max-width:92vw; max-height:76vh; cursor:zoom-in;" />
+          </div>
+          <div class="mt-2.5 text-[11px] font-bold text-slate-300 text-center">
+            Chạm vào ảnh để phóng to / thu nhỏ • Chạm vùng tối bên ngoài hoặc nhấn Esc để đóng
+          </div>`;
+        overlay.addEventListener('click', function (e) {
+          if (e.target === overlay || e.target.id === 'wb-img-lightbox-stage') {
+            window.closeWbImageZoom();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') window.closeWbImageZoom();
+        });
+        document.body.appendChild(overlay);
+      }
 
-    singingContest: `<svg viewBox="0 0 210 100" class="w-44 h-24 mx-auto rounded-xl border border-purple-200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="210" height="100" fill="#f5f3ff"/>
-      <rect x="52" y="14" width="106" height="68" rx="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
-      <text x="105" y="48" text-anchor="middle" font-size="24">🎤👩‍🎤🎵</text>
-      <text x="105" y="70" text-anchor="middle" font-size="10" font-weight="900" fill="#fde047">SINGING CONTEST</text>
-      <text x="26" y="72" font-size="24">👧</text><text x="166" y="72" font-size="24">👦</text>
-    </svg>`,
+      const img = document.getElementById('wb-img-lightbox-img');
+      const cap = document.getElementById('wb-img-lightbox-cap');
+      const btn = document.getElementById('wb-img-lightbox-scale-btn');
+      if (img) {
+        img.src = src;
+        img.alt = caption || 'Hình minh họa sách Workbook';
+        img.setAttribute('data-zoomed', '0');
+        img.style.width = '';
+        img.style.maxWidth = '92vw';
+        img.style.maxHeight = '76vh';
+        img.style.cursor = 'zoom-in';
+      }
+      if (cap) cap.textContent = caption || 'Tranh minh họa Oxford Blue Dot 2 Workbook';
+      if (btn) btn.textContent = '🔍 Phóng lớn hơn';
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    };
+  }
 
-    grammarClassroom: `<svg viewBox="0 0 460 175" class="w-full max-w-lg mx-auto rounded-2xl border-2 border-indigo-200 shadow-sm" xmlns="http://www.w3.org/2000/svg">
-      <rect width="460" height="175" fill="#fdf2f8"/>
-      <!-- 1. Joanna friendly with new student -->
-      <rect x="8" y="10" width="96" height="155" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
-      <circle cx="24" cy="26" r="10" fill="#22c55e"/><text x="24" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">1</text>
-      <text x="56" y="78" text-anchor="middle" font-size="28">👧🤝👧</text>
-      <text x="56" y="108" text-anchor="middle" font-size="10" font-weight="900" fill="#1e3a8a">Joanna</text>
-      <text x="56" y="124" text-anchor="middle" font-size="9" font-weight="700" fill="#16a34a">Smiling &amp; friendly</text>
-      <!-- 2. Daniel unhappy with messy project -->
-      <rect x="112" y="10" width="84" height="155" rx="12" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
-      <circle cx="128" cy="26" r="10" fill="#ef4444"/><text x="128" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">2</text>
-      <text x="154" y="76" text-anchor="middle" font-size="28">😟</text>
-      <text x="154" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#1e3a8a">Daniel</text>
-      <text x="154" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">Sad / messy</text>
-      <!-- 4. Penguin polar habitat project (NOT desert!) -->
-      <rect x="204" y="10" width="84" height="155" rx="12" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
-      <circle cx="220" cy="26" r="10" fill="#0284c7"/><text x="220" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">4</text>
-      <text x="246" y="76" text-anchor="middle" font-size="26">🐧❄️</text>
-      <text x="246" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#0369a1">Polar Ice</text>
-      <text x="246" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#0284c7">(Not desert!)</text>
-      <!-- 5. Empty desk (Kayin absent) -->
-      <rect x="296" y="10" width="76" height="155" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-      <circle cx="312" cy="26" r="10" fill="#64748b"/><text x="312" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">5</text>
-      <text x="334" y="78" text-anchor="middle" font-size="26">🪑</text>
-      <text x="334" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#475569">Kayin's desk</text>
-      <text x="334" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">Empty!</text>
-      <!-- 3. Boy with #1 Art Contest ribbon -->
-      <rect x="380" y="10" width="72" height="155" rx="12" fill="#fef9c3" stroke="#facc15" stroke-width="2"/>
-      <circle cx="396" cy="26" r="10" fill="#f59e0b"/><text x="396" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">3</text>
-      <text x="416" y="76" text-anchor="middle" font-size="28">👦🥇</text>
-      <text x="416" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#92400e">1st Place!</text>
-      <text x="416" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">Art contest</text>
-    </svg>`,
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-    revCherries: `<svg viewBox="0 0 130 88" class="w-28 h-20 mx-auto rounded-xl border border-rose-200" xmlns="http://www.w3.org/2000/svg"><rect width="130" height="88" fill="#fff1f2"/><text x="65" y="48" text-anchor="middle" font-size="30">👧🍒</text><text x="65" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#be123c">Box of cherries</text></svg>`,
-    revFirst: `<svg viewBox="0 0 130 88" class="w-28 h-20 mx-auto rounded-xl border border-amber-200" xmlns="http://www.w3.org/2000/svg"><rect width="130" height="88" fill="#fefce8"/><text x="65" y="48" text-anchor="middle" font-size="28">👦🏆👧</text><text x="65" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">Trophy #1</text></svg>`,
-    revPair: `<svg viewBox="0 0 130 88" class="w-28 h-20 mx-auto rounded-xl border border-sky-200" xmlns="http://www.w3.org/2000/svg"><rect width="130" height="88" fill="#f0f9ff"/><text x="65" y="48" text-anchor="middle" font-size="28">👦📖👧</text><text x="65" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">2 students (Pair)</text></svg>`,
-    revAfraid: `<svg viewBox="0 0 130 88" class="w-28 h-20 mx-auto rounded-xl border border-cyan-200" xmlns="http://www.w3.org/2000/svg"><rect width="130" height="88" fill="#ecfeff"/><text x="65" y="48" text-anchor="middle" font-size="28">😨🪼</text><text x="65" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#0e7490">Scared of jellyfish</text></svg>`,
-    revAsk: `<svg viewBox="0 0 130 88" class="w-28 h-20 mx-auto rounded-xl border border-indigo-200" xmlns="http://www.w3.org/2000/svg"><rect width="130" height="88" fill="#eef2ff"/><text x="65" y="48" text-anchor="middle" font-size="28">🙋‍♂️🙋‍♀️</text><text x="65" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#4338ca">Raising hands</text></svg>`,
-    revInvite: `<svg viewBox="0 0 130 88" class="w-28 h-20 mx-auto rounded-xl border border-purple-200" xmlns="http://www.w3.org/2000/svg"><rect width="130" height="88" fill="#faf5ff"/><text x="65" y="48" text-anchor="middle" font-size="28">💌🧺</text><text x="65" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#7e22ce">Card "Mai" (Picnic)</text></svg>`
-  };
+  function jsArg(s) {
+    return JSON.stringify(String(s || '')).replace(/"/g, '&quot;');
+  }
 
-  // Descriptive punctuation options so norm() grades cleanly and teaches English names
+  function imgCard(filename, caption, maxWClass) {
+    const src = IMG_BASE + filename;
+    const widthCls = maxWClass || 'max-w-md';
+    return `
+      <figure class="w-full ${widthCls} mx-auto my-1 text-center">
+        <button type="button" onclick="window.openWbImageZoom(${jsArg(src)}, ${jsArg(caption)})"
+          class="group relative inline-block w-full rounded-2xl overflow-hidden border-2 border-sky-200 hover:border-blue-500 bg-white p-1.5 shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-4 focus:ring-sky-200"
+          title="Bấm để phóng to hình minh họa">
+          <img src="${escHtml(src)}" alt="${escHtml(caption)}" loading="lazy" decoding="async"
+            class="w-full h-auto rounded-xl object-contain mx-auto" />
+          <span class="no-print absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-900/75 group-hover:bg-blue-600 text-white text-[11px] font-extrabold shadow-sm backdrop-blur-xs transition-all">
+            🔍 Chạm phóng to
+          </span>
+        </button>
+        ${caption ? `<figcaption class="mt-1.5 text-xs font-bold text-slate-500">${escHtml(caption)}</figcaption>` : ''}
+      </figure>`;
+  }
+
+  function storyGallery(items) {
+    return `
+      <div class="w-full space-y-2">
+        <div class="text-xs font-black uppercase text-sky-700 text-center">
+          🖼️ Tranh minh họa câu chuyện (Trang 14 — chạm vào từng tranh để phóng to)
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${items.map(it => {
+            const src = IMG_BASE + it.file;
+            return `
+              <figure class="rounded-2xl border-2 border-sky-200 hover:border-blue-500 bg-white p-2 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <button type="button" onclick="window.openWbImageZoom(${jsArg(src)}, ${jsArg(it.caption)})"
+                  class="group relative w-full rounded-xl overflow-hidden focus:outline-none focus:ring-4 focus:ring-sky-200"
+                  title="Bấm để phóng to">
+                  <img src="${escHtml(src)}" alt="${escHtml(it.caption)}" loading="lazy" decoding="async"
+                    class="w-full h-40 object-contain rounded-xl bg-slate-50 mx-auto" />
+                  <span class="no-print absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/75 group-hover:bg-blue-600 text-white text-[10px] font-extrabold transition-all">
+                    🔍 Phóng to
+                  </span>
+                </button>
+                <figcaption class="mt-1.5 text-xs font-extrabold text-slate-700 text-center">${escHtml(it.caption)}</figcaption>
+              </figure>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+
+  // Punctuation option labels (descriptive so norm() in tieng_anh.html distinguishes them cleanly)
   const PUNC = {
     period: '. (period — dấu chấm)',
     excl: '! (exclamation point — dấu chấm than)',
     quest: '? (question mark — dấu chấm hỏi)',
     comma: ', (comma — dấu phẩy)'
   };
-  const PUNC_4 = [PUNC.period, PUNC.excl, PUNC.quest, PUNC.comma];
+  const PUNC_4 = [PUNC.period, PUNC.comma, PUNC.quest, PUNC.excl];
 
   window.ESL_WORKBOOK_UNITS['unit_02'] = {
     id: 'unit_02',
+    num: 2,
     title: 'Unit 2: How can we make good relationships?',
     page: '11–19',
     sections: [
@@ -152,7 +195,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
         icon: '🔤',
         page: '11',
         instruction: 'Bài A: Điền từ từ hộp (Complete) • Bài B: Khoanh tròn đáp án đúng (Circle)',
-        svg: SVG.swimmingPodium,
+        svg: imgCard('p11_vocab1_a_podium.jpg', 'Tranh Bài A (Trang 11) — Bục trao giải School Swimming Contest (1st, 2nd, 3rd)', 'max-w-md'),
         questions: [
           // Part A (5 items)
           {
@@ -214,8 +257,8 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b1',
             type: 'circle',
-            svg: SVG.laraSpellingBee,
-            prompt: '[Bài B – 1] Nhìn tranh bạn Lara đứng cạnh bảng "ABC – Spelling": Lara is in the _____.',
+            svg: imgCard('p11_vocab1_b1_spelling_bee.jpg', 'Tranh Bài B (dùng cho Câu 1–2): Bạn Lara và bảng ABC Spelling', 'max-w-[280px]'),
+            prompt: '[Bài B – 1] Lara is in the _____.',
             speakText: 'Lara is in the spelling bee.',
             options: ['spelling bee', 'habitat'],
             answer: 'spelling bee',
@@ -225,7 +268,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b2',
             type: 'circle',
-            prompt: '[Bài B – 2] Nhìn huy chương số "2" trên áo Lara: She\'s _____ in the contest.',
+            prompt: '[Bài B – 2] Nhìn huy chương trên áo Lara ở tranh trên: She\'s _____ in the contest.',
             speakText: "She's second in the contest.",
             options: ['first', 'second'],
             answer: 'second',
@@ -235,8 +278,8 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b3',
             type: 'circle',
-            svg: SVG.kidsProject,
-            prompt: '[Bài B – 3] Nhìn tranh 2 bạn đang làm mô hình người máy: The children are doing a _____.',
+            svg: imgCard('p11_vocab1_b2_project.jpg', 'Tranh Bài B (dùng cho Câu 3–4): Hai bạn đang làm mô hình cùng nhau', 'max-w-[280px]'),
+            prompt: '[Bài B – 3] The children are doing a _____.',
             speakText: 'The children are doing a project.',
             options: ['pair', 'project'],
             answer: 'project',
@@ -246,7 +289,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b4',
             type: 'circle',
-            prompt: '[Bài B – 4] Nhìn đồ dùng bên cạnh 2 bạn: They need scissors and _____.',
+            prompt: '[Bài B – 4] Nhìn đồ dùng cạnh hai bạn ở tranh trên: They need scissors and _____.',
             speakText: 'They need scissors and glue.',
             options: ['glue', 'jellyfish'],
             answer: 'glue',
@@ -256,8 +299,8 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b5',
             type: 'circle',
-            svg: SVG.oceanHabitat,
-            prompt: '[Bài B – 5] Nhìn tranh đại dương: Fish live in an ocean _____.',
+            svg: imgCard('p11_vocab1_b3_ocean.jpg', 'Tranh Bài B (dùng cho Câu 5–6): Sinh vật dưới đại dương', 'max-w-[280px]'),
+            prompt: '[Bài B – 5] Fish live in an ocean _____.',
             speakText: 'Fish live in an ocean habitat.',
             options: ['contest', 'habitat'],
             answer: 'habitat',
@@ -267,7 +310,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b6',
             type: 'circle',
-            prompt: '[Bài B – 6] Nhìn tranh đại dương: There are sharks and _____ there, too.',
+            prompt: '[Bài B – 6] Nhìn các sinh vật trong tranh đại dương trên: There are sharks and _____ there, too.',
             speakText: 'There are sharks and jellyfish there, too.',
             options: ['projects', 'jellyfish'],
             answer: 'jellyfish',
@@ -277,8 +320,8 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b7',
             type: 'circle',
-            svg: SVG.singingContest,
-            prompt: '[Bài B – 7] Nhìn tranh 2 bạn xem ca sĩ hát trên màn hình: Let\'s watch the singing _____.',
+            svg: imgCard('p11_vocab1_b4_singing.jpg', 'Tranh Bài B (dùng cho Câu 7–8): Xem ca sĩ hát trên màn hình', 'max-w-[280px]'),
+            prompt: '[Bài B – 7] Let\'s watch the singing _____.',
             speakText: "Let's watch the singing contest.",
             options: ['contest', 'bee'],
             answer: 'contest',
@@ -288,7 +331,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_v1_b8',
             type: 'circle',
-            prompt: '[Bài B – 8] Hai bạn rất thích màn trình diễn: The singers are _____!',
+            prompt: '[Bài B – 8] Nhìn màn trình diễn ở tranh trên: The singers are _____!',
             speakText: 'The singers are wonderful!',
             options: ['wonderful', 'second'],
             answer: 'wonderful',
@@ -307,23 +350,23 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
         icon: '📐',
         page: '12–13',
         instruction: 'Thì quá khứ đơn của động từ To be (was / wasn\'t / were / weren\'t)',
-        svg: SVG.grammarClassroom,
+        svg: imgCard('p12_grammar_a_classroom.jpg', 'Tranh Bài A (Trang 12) — Quan sát các tình huống đánh số 1–5 trong lớp học', 'max-w-2xl'),
         questions: [
           // Part A (p. 12 — 5 items)
           {
             id: 'u2_gr_a1',
             type: 'circle',
-            prompt: '[Bài A – Tranh 1] Joanna cười tươi và giới thiệu lớp học cho bạn mới: Joanna _____ friendly with the new student.',
+            prompt: '[Bài A – Tranh 1] Joanna _____ friendly with the new student.',
             speakText: 'Joanna was friendly with the new student.',
             options: ['was', "wasn't"],
             answer: 'was',
-            hint: 'Tranh 1: Joanna rất thân thiện với bạn học sinh mới → dùng khẳng định "was".',
+            hint: 'Tranh 1: Joanna cười tươi, thân thiện với bạn học sinh mới → dùng khẳng định "was".',
             explanation: 'Joanna thân thiện với bạn mới → <b>was</b>.'
           },
           {
             id: 'u2_gr_a2',
             type: 'circle',
-            prompt: '[Bài A – Tranh 2] Daniel cau mày buồn bã nhìn mô hình bị hỏng trên bàn: Daniel _____ happy with his project.',
+            prompt: '[Bài A – Tranh 2] Daniel _____ happy with his project.',
             speakText: "Daniel wasn't happy with his project.",
             options: ['was', "wasn't"],
             answer: "wasn't",
@@ -333,7 +376,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_gr_a3',
             type: 'circle',
-            prompt: '[Bài A – Tranh 3] Bạn nam mặc áo xanh đeo huy chương số 1: I _____ first in the art contest.',
+            prompt: '[Bài A – Tranh 3] I _____ first in the art contest.',
             speakText: 'I was first in the art contest.',
             options: ['was', "wasn't"],
             answer: 'was',
@@ -343,17 +386,17 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_gr_a4',
             type: 'circle',
-            prompt: '[Bài A – Tranh 4] Mô hình trên bàn có tuyết và chim cánh cụt (vùng cực, không phải sa mạc!): The project _____ to make a desert habitat.',
+            prompt: '[Bài A – Tranh 4] The project _____ to make a desert habitat.',
             speakText: "The project wasn't to make a desert habitat.",
             options: ['was', "wasn't"],
             answer: "wasn't",
-            hint: 'Chim cánh cụt 🐧 sống ở vùng băng tuyết chứ KHÔNG phải sa mạc (desert)!',
+            hint: 'Tranh 4 có tuyết và chim cánh cụt 🐧 (vùng băng cực) chứ KHÔNG phải sa mạc (desert)!',
             explanation: 'Dự án làm môi trường băng cực chứ không phải sa mạc → <b>wasn\'t</b>.'
           },
           {
             id: 'u2_gr_a5',
             type: 'circle',
-            prompt: '[Bài A – Tranh 5] Bàn học cạnh cửa sổ trống trơn, không có ai ngồi: My friend Kayin _____ at school.',
+            prompt: '[Bài A – Tranh 5] My friend Kayin _____ at school.',
             speakText: "My friend Kayin wasn't at school.",
             options: ['was', "wasn't"],
             answer: "wasn't",
@@ -364,19 +407,20 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_gr_b1',
             type: 'complete',
+            svg: imgCard('p12_grammar_b_diary.jpg', 'Bài B (Trang 12) — Nhật ký hôm qua của Adriana (dùng cho Câu 1–6)', 'max-w-sm'),
             wordBox: ['was', "wasn't"],
-            prompt: '[Bài B – 1] Nhật ký hôm qua của Adriana: "There\'s a contest today at my chess club. I\'m not nervous. My friend is here to cheer for me. The other team isn\'t very good. There\'s a prize. It\'s a cool board game."\n→ Viết lại ở quá khứ: There _____ a chess contest.',
+            prompt: '[Bài B – 1] Đọc nhật ký hôm qua của Adriana ở hình trên và điền was / wasn\'t:\nThere _____ a chess contest.',
             speakText: 'There was a chess contest.',
             answers: ['was'],
             displayAnswer: 'was',
-            hint: 'Câu gốc: "There\'s a contest today at my chess club." → đổi sang quá khứ!',
+            hint: 'Câu gốc trong nhật ký: "There\'s a contest today at my chess club." → đổi sang quá khứ!',
             explanation: 'Đổi <i>There\'s (There is)</i> sang quá khứ là <b>There was</b>.'
           },
           {
             id: 'u2_gr_b2',
             type: 'complete',
             wordBox: ['was', "wasn't"],
-            prompt: '[Bài B – 2] Theo nhật ký ("I\'m not nervous."): Adriana _____ nervous.',
+            prompt: '[Bài B – 2] Theo nhật ký của Adriana ("I\'m not nervous."):\nAdriana _____ nervous.',
             speakText: "Adriana wasn't nervous.",
             answers: ["wasn't", 'was not'],
             displayAnswer: "wasn't",
@@ -387,7 +431,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
             id: 'u2_gr_b3',
             type: 'complete',
             wordBox: ['was', "wasn't"],
-            prompt: '[Bài B – 3] Theo nhật ký ("My friend is here to cheer for me."): Her friend _____ there.',
+            prompt: '[Bài B – 3] Theo nhật ký của Adriana ("My friend is here to cheer for me."):\nHer friend _____ there.',
             speakText: 'Her friend was there.',
             answers: ['was'],
             displayAnswer: 'was',
@@ -398,7 +442,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
             id: 'u2_gr_b4',
             type: 'complete',
             wordBox: ['was', "wasn't"],
-            prompt: '[Bài B – 4] Theo nhật ký ("The other team isn\'t very good."): The other team _____ very good.',
+            prompt: '[Bài B – 4] Theo nhật ký của Adriana ("The other team isn\'t very good."):\nThe other team _____ very good.',
             speakText: "The other team wasn't very good.",
             answers: ["wasn't", 'was not'],
             displayAnswer: "wasn't",
@@ -409,7 +453,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
             id: 'u2_gr_b5',
             type: 'complete',
             wordBox: ['was', "wasn't"],
-            prompt: '[Bài B – 5] Theo nhật ký ("There\'s a prize."): There _____ a prize.',
+            prompt: '[Bài B – 5] Theo nhật ký của Adriana ("There\'s a prize."):\nThere _____ a prize.',
             speakText: 'There was a prize.',
             answers: ['was'],
             displayAnswer: 'was',
@@ -420,140 +464,142 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
             id: 'u2_gr_b6',
             type: 'complete',
             wordBox: ['was', "wasn't"],
-            prompt: '[Bài B – 6] Theo nhật ký ("It\'s a cool board game."): The prize _____ a board game.',
+            prompt: '[Bài B – 6] Theo nhật ký của Adriana ("It\'s a cool board game."):\nThe prize _____ a board game.',
             speakText: 'The prize was a board game.',
             answers: ['was'],
             displayAnswer: 'was',
             hint: 'Giải thưởng đúng là một bộ trò chơi bàn cờ (board game).',
             explanation: '<i>It\'s a cool board game</i> → quá khứ: <b>The prize was a board game</b>.'
           },
-          // Part C (p. 13 — 6 pictures, 12 clauses grouped cleanly as 6 paired/12 items -> let's make 6 clear pairs or 12 crisp items! Making 12 items ensures bé answers EVERY single circle in Part C!)
+          // Part C (p. 13 — 6 numbered circular pictures cluster + 12 circle items)
           {
             id: 'u2_gr_c1a',
             type: 'circle',
-            prompt: '[Bài C – Tranh 1 🎢🥵] Bé gái đang ngồi xích đu trong công viên, mặt đổ mồ hôi dưới nắng:\n(a) You _____ in the park.',
+            svg: imgCard('p13_grammar_c_cluster.jpg', 'Cụm tranh Bài C (Trang 13) — Quan sát 6 hình đánh số 1–6 (bấm phóng to để xem rõ từng hình)', 'max-w-xs'),
+            prompt: '[Bài C – Tranh 1a] Quan sát hình số 1:\nYou _____ in the park.',
             speakText: 'You were in the park.',
             options: ['were', "weren't"],
             answer: 'were',
-            hint: 'Bạn ấy đang ngồi trên xích đu ở công viên!',
+            hint: 'Hình 1: Bạn ấy đang ngồi trên xích đu ở công viên!',
             explanation: 'Bạn ấy có ở công viên → <b>were</b>.'
           },
           {
             id: 'u2_gr_c1b',
             type: 'circle',
-            prompt: '[Bài C – Tranh 1 🎢🥵] (b) You _____ hot in the sun.',
+            prompt: '[Bài C – Tranh 1b] Quan sát hình số 1:\nYou _____ hot in the sun.',
             speakText: 'You were hot in the sun.',
             options: ['were', "weren't"],
             answer: 'were',
-            hint: 'Mặt bạn ấy đỏ bừng và đổ mồ hôi vì trời nắng nóng!',
+            hint: 'Hình 1: Mặt bạn ấy đỏ bừng và đổ mồ hôi vì trời nắng nóng!',
             explanation: 'Bạn ấy bị nóng dưới nắng → <b>were</b>.'
           },
           {
             id: 'u2_gr_c2a',
             type: 'circle',
-            prompt: '[Bài C – Tranh 2 🏆 2nd place] Hai bạn giơ tay reo vui dưới biển "2nd place":\n(a) They _____ first in the contest.',
+            prompt: '[Bài C – Tranh 2a] Quan sát hình số 2 (biển "2nd place"):\nThey _____ first in the contest.',
             speakText: "They weren't first in the contest.",
             options: ['were', "weren't"],
             answer: "weren't",
-            hint: 'Biển ghi "2nd place" (hạng nhì), KHÔNG phải hạng nhất (first)!',
+            hint: 'Hình 2: Biển ghi "2nd place" (hạng nhì), KHÔNG phải hạng nhất (first)!',
             explanation: 'Hai bạn về nhì nên không phải hạng nhất → <b>weren\'t</b>.'
           },
           {
             id: 'u2_gr_c2b',
             type: 'circle',
-            prompt: '[Bài C – Tranh 2 🏆 2nd place] (b) They _____ happy to be second.',
+            prompt: '[Bài C – Tranh 2b] Quan sát hình số 2:\nThey _____ happy to be second.',
             speakText: 'They were happy to be second.',
             options: ['were', "weren't"],
             answer: 'were',
-            hint: 'Hai bạn cười tươi và giơ tay ăn mừng rất vui!',
+            hint: 'Hình 2: Hai bạn cười tươi và giơ tay ăn mừng rất vui!',
             explanation: 'Hai bạn rất vui khi đạt giải nhì → <b>were</b>.'
           },
           {
             id: 'u2_gr_c3a',
             type: 'circle',
-            prompt: '[Bài C – Tranh 3 💻👧👦👧] Ba bạn (nhóm 3 người) đang cùng làm dự án trên máy tính:\n(a) We _____ in pairs for the project.',
+            prompt: '[Bài C – Tranh 3a] Quan sát hình số 3 (3 bạn bên máy tính):\nWe _____ in pairs for the project.',
             speakText: "We weren't in pairs for the project.",
             options: ['were', "weren't"],
             answer: "weren't",
-            hint: 'Có 3 bạn chứ không phải theo cặp (pairs = 2 bạn)!',
+            hint: 'Hình 3: Có 3 bạn chứ không phải theo cặp (pairs = 2 bạn)!',
             explanation: '3 bạn là một nhóm (group), không phải cặp đôi (pairs) → <b>weren\'t</b>.'
           },
           {
             id: 'u2_gr_c3b',
             type: 'circle',
-            prompt: '[Bài C – Tranh 3 💻👧👦👧] (b) We _____ in a spelling bee.',
+            prompt: '[Bài C – Tranh 3b] Quan sát hình số 3:\nWe _____ in a spelling bee.',
             speakText: "We weren't in a spelling bee.",
             options: ['were', "weren't"],
             answer: "weren't",
-            hint: 'Các bạn đang dùng máy tính làm project, KHÔNG phải thi đánh vần!',
+            hint: 'Hình 3: Các bạn đang dùng máy tính làm project, KHÔNG phải thi đánh vần!',
             explanation: 'Các bạn không thi đánh vần → <b>weren\'t</b>.'
           },
           {
             id: 'u2_gr_c4a',
             type: 'circle',
-            prompt: '[Bài C – Tranh 4 🐕💤🐕] Hai chú chó đang nằm nhắm mắt ngủ ngoan trước chuồng:\n(a) The dogs _____ barking.',
+            prompt: '[Bài C – Tranh 4a] Quan sát hình số 4 (2 chú chó trước chuồng):\nThe dogs _____ barking.',
             speakText: "The dogs weren't barking.",
             options: ['were', "weren't"],
             answer: "weren't",
-            hint: 'Hai chú chó đang ngủ yên, KHÔNG sủa (barking)!',
+            hint: 'Hình 4: Hai chú chó đang nằm yên nhắm mắt ngủ, KHÔNG sủa (barking)!',
             explanation: 'Hai chú chó không sủa → <b>weren\'t</b>.'
           },
           {
             id: 'u2_gr_c4b',
             type: 'circle',
-            prompt: '[Bài C – Tranh 4 🐕💤🐕] (b) They _____ sleeping.',
+            prompt: '[Bài C – Tranh 4b] Quan sát hình số 4:\nThey _____ sleeping.',
             speakText: 'They were sleeping.',
             options: ['were', "weren't"],
             answer: 'were',
-            hint: 'Hai chú chó đang nằm ngủ rất say!',
+            hint: 'Hình 4: Hai chú chó đang nằm ngủ rất say!',
             explanation: 'Hai chú chó đang ngủ → <b>were</b>.'
           },
           {
             id: 'u2_gr_c5a',
             type: 'circle',
-            prompt: '[Bài C – Tranh 5 ⚽🌳] Hai bạn nam đang đá bóng ngoài công viên:\n(a) The boys _____ at home,',
+            prompt: '[Bài C – Tranh 5a] Quan sát hình số 5 (2 bạn đá bóng ngoài sân cỏ):\nThe boys _____ at home,',
             speakText: "The boys weren't at home.",
             options: ['were', "weren't"],
             answer: "weren't",
-            hint: 'Hai bạn đang ở ngoài sân cỏ có cây xanh, KHÔNG ở nhà!',
+            hint: 'Hình 5: Hai bạn đang ở ngoài sân cỏ có cây xanh, KHÔNG ở nhà!',
             explanation: 'Hai bạn không ở nhà → <b>weren\'t</b>.'
           },
           {
             id: 'u2_gr_c5b',
             type: 'circle',
-            prompt: '[Bài C – Tranh 5 ⚽🌳] (b) and they _____ reading books.',
+            prompt: '[Bài C – Tranh 5b] Quan sát hình số 5:\nand they _____ reading books.',
             speakText: "and they weren't reading books.",
             options: ['were', "weren't"],
             answer: "weren't",
-            hint: 'Hai bạn đang đá bóng chứ KHÔNG đọc sách!',
+            hint: 'Hình 5: Hai bạn đang đá bóng chứ KHÔNG đọc sách!',
             explanation: 'Hai bạn không đọc sách → <b>weren\'t</b>.'
           },
           {
             id: 'u2_gr_c6a',
             type: 'circle',
-            prompt: '[Bài C – Tranh 6 📺🧩] Ba người bạn ngồi trong phòng khách, TV đang chiếu hoạt hình mèo-chuột và trên bàn có bộ xếp hình:\n(a) The friends _____ watching cartoons,',
+            prompt: '[Bài C – Tranh 6a] Quan sát hình số 6 (3 bạn trong phòng khách):\nThe friends _____ watching cartoons,',
             speakText: 'The friends were watching cartoons,',
             options: ['were', "weren't"],
             answer: 'were',
-            hint: 'Trên TV đang chiếu phim hoạt hình và câu nối bằng từ "and" (vừa... vừa...).',
+            hint: 'Hình 6: Trên TV đang chiếu phim hoạt hình mèo-chuột!',
             explanation: 'Các bạn đang xem hoạt hình → <b>were</b>.'
           },
           {
             id: 'u2_gr_c6b',
             type: 'circle',
-            prompt: '[Bài C – Tranh 6 📺🧩] (b) and they _____ doing puzzles.',
+            prompt: '[Bài C – Tranh 6b] Quan sát hình số 6:\nand they _____ doing puzzles.',
             speakText: 'and they were doing puzzles.',
             options: ['were', "weren't"],
             answer: 'were',
-            hint: 'Trên tay các bạn đang cầm các mảnh ghép xếp hình (puzzles)!',
+            hint: 'Hình 6: Trên bàn và trên tay các bạn có các mảnh ghép xếp hình (puzzles)!',
             explanation: 'Các bạn cũng đang chơi xếp hình → <b>were</b>.'
           },
-          // Part D (p. 13 — Complete with was or were, 4 items)
+          // Part D (p. 13 — Complete with was or were, 4 real photos)
           {
             id: 'u2_gr_d1',
             type: 'complete',
+            svg: imgCard('p13_grammar_d1_boxes.jpg', 'Tranh Bài D – 1 (Trang 13)', 'max-w-[260px]'),
             wordBox: ['was', 'were'],
-            prompt: '[Bài D – 1 📦🤖] (Tranh 2 chiếc hộp giấy làm trang phục người máy): These _____ boxes. Now they\'re robot costumes.',
+            prompt: '[Bài D – 1] These _____ boxes. Now they\'re robot costumes.',
             speakText: "These were boxes. Now they're robot costumes.",
             answers: ['were'],
             displayAnswer: 'were',
@@ -563,8 +609,9 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_gr_d2',
             type: 'complete',
+            svg: imgCard('p13_grammar_d2_glove.jpg', 'Tranh Bài D – 2 (Trang 13)', 'max-w-[260px]'),
             wordBox: ['was', 'were'],
-            prompt: '[Bài D – 2 🧤🐘] (Tranh 1 chiếc găng tay đỏ khâu thành chú voi): This _____ my old glove. Now it\'s an elephant.',
+            prompt: '[Bài D – 2] This _____ my old glove. Now it\'s an elephant.',
             speakText: "This was my old glove. Now it's an elephant.",
             answers: ['was'],
             displayAnswer: 'was',
@@ -574,8 +621,9 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_gr_d3',
             type: 'complete',
+            svg: imgCard('p13_grammar_d3_bottle.jpg', 'Tranh Bài D – 3 (Trang 13)', 'max-w-[260px]'),
             wordBox: ['was', 'were'],
-            prompt: '[Bài D – 3 🧴🐱] (Tranh 1 chai nhựa cắt thành ống đựng bút hình mèo): This _____ a plastic bottle. Now it\'s a pencil holder.',
+            prompt: '[Bài D – 3] This _____ a plastic bottle. Now it\'s a pencil holder.',
             speakText: "This was a plastic bottle. Now it's a pencil holder.",
             answers: ['was'],
             displayAnswer: 'was',
@@ -585,8 +633,9 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
           {
             id: 'u2_gr_d4',
             type: 'complete',
+            svg: imgCard('p13_grammar_d4_boots.jpg', 'Tranh Bài D – 4 (Trang 13)', 'max-w-[260px]'),
             wordBox: ['was', 'were'],
-            prompt: '[Bài D – 4 🥾🌺] (Tranh đôi ủng đi mưa trồng hoa bên trong): These _____ my old boots. Now they\'re flowerpots.',
+            prompt: '[Bài D – 4] These _____ my old boots. Now they\'re flowerpots.',
             speakText: "These were my old boots. Now they're flowerpots.",
             answers: ['were'],
             displayAnswer: 'were',
@@ -604,7 +653,7 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
         name: 'Reading',
         icon: '📖',
         page: '14–15',
-        instruction: 'Đọc câu chuyện "A Fun Day at School" rồi làm các bài A, B, C, D, E',
+        instruction: 'Đọc câu chuyện "A Fun Day at School", xem tranh minh họa rồi làm các bài A, B, C, D, E',
         passageTitle: 'A Fun Day at School (Sports Day)',
         passage: `Today is a special day at school. It's Sports Day.
 "Welcome to Sports Day, everyone!" says Ms. Santos. "There are four activities in this contest. Do the activities in pairs. You need to work together. Ready?"
@@ -617,6 +666,13 @@ window.ESL_WORKBOOK_UNITS = window.ESL_WORKBOOK_UNITS || {};
 
 The last game is different. "Look at the shapes. We need to make a square." The children are thinking. But the other team is fast. Tiwa and Lionel are second.
 "Good job, everyone!" says Ms. Santos. "You were all wonderful!"`,
+        svg: storyGallery([
+          { file: 'p14_reading_1_start.jpg', caption: '1. Khai mạc Ngày hội Thể thao (Sports Day)' },
+          { file: 'p14_reading_2_running.jpg', caption: '2. Hoạt động chạy giữ túi trên đầu' },
+          { file: 'p14_reading_3_ball.jpg', caption: '3. Trò chơi ném bóng tính điểm' },
+          { file: 'p14_reading_4_target.jpg', caption: '4. Bảng điểm & Xếp hạng (Leaders)' },
+          { file: 'p14_reading_5_puzzle.jpg', caption: '5. Trò chơi cuối: Xếp hình vuông lớn' }
+        ]),
         questions: [
           // Part A (p. 14)
           {
@@ -691,6 +747,7 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rd_d1',
             type: 'circle',
+            svg: imgCard('p15_reading_d_chars.jpg', 'Tranh Bài D (Trang 15) — Từ trên xuống: Tiwa (đeo kính), Lionel (áo đỏ), và cả hai bạn Tiwa & Lionel', 'max-w-[260px]'),
             prompt: '[Bài D – 1] Câu này của nhân vật nào?\n"We were second in the puzzle game." (Chúng tớ về nhì ở trò xếp hình vuông.)',
             speakText: 'We were second in the puzzle game.',
             options: ['👧 Tiwa', '👦 Lionel', '👫 Tiwa and Lionel'],
@@ -732,6 +789,7 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rd_e1',
             type: 'tick',
+            svg: imgCard('p15_reading_e_chars.jpg', 'Tranh Bài E (Trang 15) — Ba nhân vật trong truyện: Ms. Santos, Lionel và Tiwa', 'max-w-lg'),
             prompt: '[Bài E] Check (✓) the main characters. (Đánh dấu các nhân vật chính của câu chuyện):',
             speakText: 'Check the main characters: Ms. Santos, Lionel, Tiwa.',
             options: ['Ms. Santos', 'Lionel', 'Tiwa'],
@@ -751,14 +809,15 @@ The last game is different. "Look at the shapes. We need to make a square." The 
         name: 'Vocabulary 2',
         icon: '🧩',
         page: '16',
-        instruction: 'Bài A: Hoàn thành hội thoại • Bài B: Đọc và chọn 2 đáp án phù hợp cho mỗi nhóm',
+        instruction: 'Bài A: Quan sát tranh & hoàn thành hội thoại • Bài B: Đọc và chọn 2 đáp án phù hợp cho mỗi nhóm',
         questions: [
-          // Part A (6 blanks across 4 dialogues)
+          // Part A (6 blanks across 4 illustrated dialogues)
           {
             id: 'u2_v2_a1',
             type: 'complete',
+            svg: imgCard('p16_vocab2_a1_cave.jpg', 'Tranh Hội thoại 1 (Trang 16)', 'max-w-sm'),
             wordBox: ['take care of', 'hole', 'store', 'dig', 'buy', 'afraid'],
-            prompt: '[Bài A – 1 🕳️🌑] (Tranh 2 bạn đứng trước hang tối)\nA: Why don\'t you want to go inside?\nB: Because I\'m _____ of the dark!',
+            prompt: '[Bài A – 1]\nA: Why don\'t you want to go inside?\nB: Because I\'m _____ of the dark!',
             speakText: "Why don't you want to go inside? Because I'm afraid of the dark!",
             answer: 'afraid',
             displayAnswer: 'afraid',
@@ -768,8 +827,9 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_v2_a2',
             type: 'complete',
+            svg: imgCard('p16_vocab2_a2_dig.jpg', 'Tranh Hội thoại 2 (Trang 16)', 'max-w-sm'),
             wordBox: ['take care of', 'hole', 'store', 'dig', 'buy', 'afraid'],
-            prompt: '[Bài A – 2 🪴⛏️] (Tranh ông cầm xẻng bên cái hố và cây non)\nA: Why do you need to _____ a hole?\nB: I want to plant this new tree.',
+            prompt: '[Bài A – 2]\nA: Why do you need to _____ a hole?\nB: I want to plant this new tree.',
             speakText: 'Why do you need to dig a hole? I want to plant this new tree.',
             answer: 'dig',
             displayAnswer: 'dig',
@@ -779,8 +839,9 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_v2_a3',
             type: 'complete',
+            svg: imgCard('p16_vocab2_a3_notebook.jpg', 'Tranh Hội thoại 3 (Trang 16 — dùng cho Câu 3–4)', 'max-w-sm'),
             wordBox: ['take care of', 'hole', 'store', 'dig', 'buy', 'afraid'],
-            prompt: '[Bài A – 3 📓🛒] (Tranh bố và con gái nói về quyển vở mới)\nA: I need to _____ a new notebook.',
+            prompt: '[Bài A – 3]\nA: I need to _____ a new notebook.',
             speakText: 'I need to buy a new notebook.',
             answer: 'buy',
             displayAnswer: 'buy',
@@ -791,7 +852,7 @@ The last game is different. "Look at the shapes. We need to make a square." The 
             id: 'u2_v2_a4',
             type: 'complete',
             wordBox: ['take care of', 'hole', 'store', 'dig', 'buy', 'afraid'],
-            prompt: '[Bài A – 4 🏪] (Tiếp hội thoại 3)\nB: Don\'t worry! We can go to the _____ later.',
+            prompt: '[Bài A – 4] (Tiếp hội thoại 3)\nB: Don\'t worry! We can go to the _____ later.',
             speakText: "Don't worry! We can go to the store later.",
             answer: 'store',
             displayAnswer: 'store',
@@ -801,8 +862,9 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_v2_a5',
             type: 'complete',
+            svg: imgCard('p16_vocab2_a4_shoe.jpg', 'Tranh Hội thoại 4 (Trang 16 — dùng cho Câu 5–6)', 'max-w-sm'),
             wordBox: ['take care of', 'hole', 'store', 'dig', 'buy', 'afraid'],
-            prompt: '[Bài A – 5 👟] (Tranh bạn nam chỉ vào lỗ thủng trên chiếc giày)\nA: I have a _____ in my shoe!',
+            prompt: '[Bài A – 5]\nA: I have a _____ in my shoe!',
             speakText: 'I have a hole in my shoe!',
             answer: 'hole',
             displayAnswer: 'hole',
@@ -813,14 +875,14 @@ The last game is different. "Look at the shapes. We need to make a square." The 
             id: 'u2_v2_a6',
             type: 'complete',
             wordBox: ['take care of', 'hole', 'store', 'dig', 'buy', 'afraid'],
-            prompt: '[Bài A – 6 👟] (Tiếp hội thoại 4)\nB: Why don\'t you _____ your shoes?',
+            prompt: '[Bài A – 6] (Tiếp hội thoại 4)\nB: Why don\'t you _____ your shoes?',
             speakText: "Why don't you take care of your shoes?",
             answer: 'take care of',
             displayAnswer: 'take care of',
             hint: 'Cụm động từ nghĩa là "giữ gìn / chăm sóc" (3 từ).',
             explanation: '<b>take care of</b> = giữ gìn, chăm sóc (giữ gìn đôi giày của bạn).'
           },
-          // Part B (4 categories, pick 2 answers from the 8-word box)
+          // Part B (4 categories, pick 2 answers from the 8-word box — pure text)
           {
             id: 'u2_v2_b1',
             type: 'tick',
@@ -876,70 +938,71 @@ The last game is different. "Look at the shapes. We need to make a square." The 
         name: 'Vocabulary 3',
         icon: '✨',
         page: '17',
-        instruction: 'Bài A: Sắp xếp chữ cái hoàn thành câu • Bài B: Chọn từ KHÔNG thuộc nhóm (MY PARTY)',
+        instruction: 'Bài A: Quan sát 6 ảnh đánh số 1–6 & sắp xếp chữ cái hoàn thành câu • Bài B: Chọn từ KHÔNG thuộc nhóm (MY PARTY)',
+        svg: imgCard('p17_vocab3_a_cluster.jpg', 'Cụm ảnh Bài A (Trang 17) — Quan sát các hình đánh số 1–6 để hoàn thành từ vựng', 'max-w-xs'),
         questions: [
           // Part A (6 unscrambles)
           {
             id: 'u2_v3_a1',
             type: 'complete',
-            prompt: '[Bài A – 1 🥢] Sắp xếp chữ cái (scktschpio): I eat my dinner with c_____.',
+            prompt: '[Bài A – Hình 1] Sắp xếp chữ cái (scktschpio): I eat my dinner with c_____.',
             speakText: 'I eat my dinner with chopsticks.',
             answer: 'chopsticks',
             displayAnswer: 'chopsticks',
-            hint: 'Đôi đũa dùng để ăn tối, bắt đầu bằng chữ "c".',
+            hint: 'Hình 1: Đôi đũa dùng để ăn tối, bắt đầu bằng chữ "c".',
             explanation: '<b>chopsticks</b> (đôi đũa): <i>I eat my dinner with chopsticks.</i>'
           },
           {
             id: 'u2_v3_a2',
             type: 'complete',
-            prompt: '[Bài A – 2 ✉️] Sắp xếp chữ cái (nvetii): Can you i_____ her to the party?',
+            prompt: '[Bài A – Hình 2] Sắp xếp chữ cái (nvetii): Can you i_____ her to the party?',
             speakText: 'Can you invite her to the party?',
             answer: 'invite',
             displayAnswer: 'invite',
-            hint: 'Động từ "mời", bắt đầu bằng chữ "i".',
+            hint: 'Hình 2: Bạn gái đưa thiệp mời — động từ "mời", bắt đầu bằng chữ "i".',
             explanation: '<b>invite</b> (mời): <i>Can you invite her to the party?</i>'
           },
           {
             id: 'u2_v3_a3',
             type: 'complete',
-            prompt: '[Bài A – 3 🎉] Sắp xếp chữ cái (rcebianlteo): We\'re having a new year c_____.',
+            prompt: '[Bài A – Hình 3] Sắp xếp chữ cái (rcebianlteo): We\'re having a new year c_____.',
             speakText: "We're having a new year celebration.",
             answer: 'celebration',
             displayAnswer: 'celebration',
-            hint: 'Lễ kỷ niệm / tiệc mừng năm mới, bắt đầu bằng "cel...".',
+            hint: 'Hình 3: Lễ kỷ niệm / tiệc mừng năm mới với bóng bay, bắt đầu bằng "cel...".',
             explanation: '<b>celebration</b> (lễ kỷ niệm): <i>We\'re having a new year celebration.</i>'
           },
           {
             id: 'u2_v3_a4',
             type: 'complete',
-            prompt: '[Bài A – 4 🙋] Sắp xếp chữ cái (ksa): I want to a_____ you a question.',
+            prompt: '[Bài A – Hình 4] Sắp xếp chữ cái (ksa): I want to a_____ you a question.',
             speakText: 'I want to ask you a question.',
             answer: 'ask',
             displayAnswer: 'ask',
-            hint: 'Động từ "hỏi", gồm 3 chữ cái bắt đầu bằng "a".',
+            hint: 'Hình 4: Bạn gái giơ tay phát biểu — động từ "hỏi", gồm 3 chữ cái bắt đầu bằng "a".',
             explanation: '<b>ask</b> (hỏi): <i>I want to ask you a question.</i>'
           },
           {
             id: 'u2_v3_a5',
             type: 'complete',
-            prompt: '[Bài A – 5 🍒] Sắp xếp chữ cái (yrhcer): I love c_____ ice cream.',
+            prompt: '[Bài A – Hình 5] Sắp xếp chữ cái (yrhcer): I love c_____ ice cream.',
             speakText: 'I love cherry ice cream.',
             answer: 'cherry',
             displayAnswer: 'cherry',
-            hint: 'Quả anh đào màu đỏ, bắt đầu bằng "ch...".',
+            hint: 'Hình 5: Quả anh đào màu đỏ, bắt đầu bằng "ch...".',
             explanation: '<b>cherry</b> (quả anh đào): <i>I love cherry ice cream.</i>'
           },
           {
             id: 'u2_v3_a6',
             type: 'complete',
-            prompt: '[Bài A – 6 🤩] Sắp xếp chữ cái (cxidete): She\'s very e_____ at the park!',
+            prompt: '[Bài A – Hình 6] Sắp xếp chữ cái (cxidete): She\'s very e_____ at the park!',
             speakText: "She's very excited at the park!",
             answer: 'excited',
             displayAnswer: 'excited',
-            hint: 'Tính từ "hào hứng, phấn khích", bắt đầu bằng "ex...".',
+            hint: 'Hình 6: Bạn gái chơi xích đu rất hào hứng, phấn khích — bắt đầu bằng "ex...".',
             explanation: '<b>excited</b> (hào hứng): <i>She\'s very excited at the park!</i>'
           },
-          // Part B (Cross out the odd one out — 5 items)
+          // Part B (Cross out the odd one out — pure text)
           {
             id: 'u2_v3_b1',
             type: 'circle',
@@ -1003,7 +1066,7 @@ The last game is different. "Look at the shapes. We need to make a square." The 
         page: '18',
         instruction: 'Bài A: Nối câu hoàn chỉnh • Bài B & C: Sửa và điền dấu câu (. , ? !)',
         questions: [
-          // Part A (Match 6 pairs)
+          // Part A (Match 6 pairs — pure text)
           {
             id: 'u2_wr_a1',
             type: 'match',
@@ -1032,7 +1095,8 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_wr_b1',
             type: 'circle',
-            prompt: '[Bài B – 1 🌸] Sửa dấu câu bị sai ở cuối câu:\n"The cherry trees in Japan are wonderful?" (Câu cảm thán khen đẹp!)',
+            svg: imgCard('p18_writing_b_cherry_trees.jpg', 'Ảnh minh họa Bài B (Trang 18): Hoa anh đào tại Nhật Bản', 'max-w-[260px]'),
+            prompt: '[Bài B – 1] Sửa dấu câu bị sai ở cuối câu:\n"The cherry trees in Japan are wonderful?" (Câu cảm thán khen đẹp!)',
             speakText: 'The cherry trees in Japan are wonderful!',
             options: [PUNC.period, PUNC.excl, PUNC.quest],
             answer: PUNC.excl,
@@ -1095,7 +1159,7 @@ The last game is different. "Look at the shapes. We need to make a square." The 
             hint: 'Khi liệt kê 3 đồ vật/con vật trong một câu kể, ta dùng dấu phẩy (,) ngăn cách và dấu chấm (.) ở cuối câu!',
             explanation: 'Câu đúng: <i>In this habitat there are sharks<b>,</b> fish<b>,</b> and jellyfish<b>.</b></i>'
           },
-          // Part C (Pedro's letter — 7 punctuation blanks)
+          // Part C (Pedro's letter — 7 punctuation blanks, pure text)
           {
             id: 'u2_wr_c1',
             type: 'circle',
@@ -1181,14 +1245,14 @@ The last game is different. "Look at the shapes. We need to make a square." The 
         name: 'Unit Review',
         icon: '🏆',
         page: '19',
-        instruction: 'Ôn tập tổng hợp Unit 2 — Bài A: Khoanh tròn • Bài B: Điền was / wasn\'t / were / weren\'t',
+        instruction: 'Ôn tập tổng hợp Unit 2 — Bài A: Quan sát tranh & khoanh tròn • Bài B: Điền was / wasn\'t / were / weren\'t',
         questions: [
-          // Part A (6 illustrated circle items)
+          // Part A (6 real cropped illustrations)
           {
             id: 'u2_rv_a1',
             type: 'circle',
-            svg: SVG.revCherries,
-            prompt: '[Bài A – 1] Nhìn tranh bạn gái cầm hộp quả anh đào đỏ: I\'m at the store to buy _____.',
+            svg: imgCard('p19_review_a1_cherries.jpg', 'Tranh Bài A – 1 (Trang 19)', 'max-w-[200px]'),
+            prompt: '[Bài A – 1] I\'m at the store to buy _____.',
             speakText: "I'm at the store to buy cherries.",
             options: ['chopsticks', 'cherries'],
             answer: 'cherries',
@@ -1198,8 +1262,8 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rv_a2',
             type: 'circle',
-            svg: SVG.revFirst,
-            prompt: '[Bài A – 2] Nhìn tranh cúp vô địch có số "1": Hassan and Emma were _____ in the spelling bee.',
+            svg: imgCard('p19_review_a2_first.jpg', 'Tranh Bài A – 2 (Trang 19)', 'max-w-[200px]'),
+            prompt: '[Bài A – 2] Hassan and Emma were _____ in the spelling bee.',
             speakText: 'Hassan and Emma were first in the spelling bee.',
             options: ['first', 'second'],
             answer: 'first',
@@ -1209,8 +1273,8 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rv_a3',
             type: 'circle',
-            svg: SVG.revPair,
-            prompt: '[Bài A – 3] Nhìn tranh có đúng 2 bạn cùng làm việc ở bàn: Each _____ is working on a different habitat.',
+            svg: imgCard('p19_review_a3_pair.jpg', 'Tranh Bài A – 3 (Trang 19)', 'max-w-[200px]'),
+            prompt: '[Bài A – 3] Each _____ is working on a different habitat.',
             speakText: 'Each pair is working on a different habitat.',
             options: ['group', 'pair'],
             answer: 'pair',
@@ -1220,8 +1284,8 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rv_a4',
             type: 'circle',
-            svg: SVG.revAfraid,
-            prompt: '[Bài A – 4] Nhìn tranh cậu bé đứng trên bãi biển hốt hoảng nhìn con sứa: He\'s _____ jellyfish.',
+            svg: imgCard('p19_review_a4_jellyfish.jpg', 'Tranh Bài A – 4 (Trang 19)', 'max-w-[200px]'),
+            prompt: '[Bài A – 4] He\'s _____ jellyfish.',
             speakText: "He's afraid of jellyfish.",
             options: ['afraid of', 'excited about'],
             answer: 'afraid of',
@@ -1231,8 +1295,8 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rv_a5',
             type: 'circle',
-            svg: SVG.revAsk,
-            prompt: '[Bài A – 5] Nhìn tranh 2 bạn học sinh đang giơ tay phát biểu trong lớp: They want to _____.',
+            svg: imgCard('p19_review_a5_ask.jpg', 'Tranh Bài A – 5 (Trang 19)', 'max-w-[200px]'),
+            prompt: '[Bài A – 5] They want to _____.',
             speakText: 'They want to ask a question.',
             options: ['ask a question', 'have a celebration'],
             answer: 'ask a question',
@@ -1242,15 +1306,15 @@ The last game is different. "Look at the shapes. We need to make a square." The 
           {
             id: 'u2_rv_a6',
             type: 'circle',
-            svg: SVG.revInvite,
-            prompt: '[Bài A – 6] Nhìn tranh tấm thiệp mời màu vàng ghi tên "Mai": Please can you _____ Mai to the picnic?',
+            svg: imgCard('p19_review_a6_invite.jpg', 'Tranh Bài A – 6 (Trang 19)', 'max-w-[200px]'),
+            prompt: '[Bài A – 6] Please can you _____ Mai to the picnic?',
             speakText: 'Please can you invite Mai to the picnic?',
             options: ['take care of', 'invite'],
             answer: 'invite',
-            hint: 'Tấm thiệp mời đi dã ngoại (picnic) dùng động từ "mời".',
+            hint: 'Tấm thiệp mời đi dã ngoại (picnic) ghi tên Mai → động từ "mời".',
             explanation: 'Mời Mai đi dã ngoại → <b>invite</b>.'
           },
-          // Part B (Complete with was, wasn't, were, weren't — 5 items)
+          // Part B (Complete with was, wasn't, were, weren't — pure text)
           {
             id: 'u2_rv_b1',
             type: 'complete',
